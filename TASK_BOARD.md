@@ -3,7 +3,7 @@
 | Card | Tier | Deliverable | Status | Implementation SHA | Annotated tag |
 | --- | --- | --- | --- | --- | --- |
 | CARD-01 | L | App shell, CI and workflow | Done | d27ea567db1662d406c33496ff98e11b09c8ecb0 | checkpoint/card-01 |
-| CARD-02 | H | Worker, timing, redaction and storage | Pending | — | checkpoint/card-02 |
+| CARD-02 | H | Worker, timing, redaction and storage | Done | checkpoint/card-02^{commit} | checkpoint/card-02 |
 | CARD-03 | L | Dashboard, intake, filters and demos | Pending | — | checkpoint/card-03 |
 | CARD-04 | H | Virtualized waterfall and inspector | Pending | — | checkpoint/card-04 |
 | CARD-05 | L | Diagnostics and reports | Pending | — | checkpoint/card-05 |

@@ -1,8 +1,7 @@
-# CARD-01 → CARD-02
+# CARD-02 → CARD-03
 
-Branch `main`, implementation `checkpoint/card-01`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-02`. See TASK_BOARD.md for commit IDs.
 
-- Vite, strict TypeScript with unchecked index protection, Tailwind 4, React, locally bundled typefaces, ESLint, Prettier, Vitest and Testing Library. Node 24 matches CI.
-- `src/app/App.tsx` owns tab and shield state. AppHeader is controlled. Welcome and DropPrompt are the empty state. Demo and browse triggers intentionally report their current availability until CARD-03.
-- Passed typecheck, lint with zero warnings, one smoke test and production build. Inspected Chromium at phone and laptop widths.
-- CARD-02 should add domain types, the worker and client, redaction, IndexedDB storage and engine tests. Keep UI wiring for CARD-03. Never use real HARs as committed fixtures.
+- Added HAR domain models, reusable summarization, redaction and the worker protocol. The parser client returns a cancellable job. A transferred ArrayBuffer is consumed.
+- Four gates passed. 19 tests cover timing, errors, a 5,000-entry archive, privacy, abort and storage. A real browser parsed a synthetic 55 MiB file, sent all five stages and successfully cancelled a separate job.
+- CARD-03 should connect startParse to the UI, add a worker demo source and share filters across tabs. Session storage is optional, and persisted snapshots intentionally cannot reveal masked values. Read the privacy notes in ADR 002.
