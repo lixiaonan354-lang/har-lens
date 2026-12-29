@@ -1,5 +1,6 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslate } from '../i18n/useLocale'
+import { reducedMotion } from '../shared/motion'
 import type { WorkspaceTab } from './navigation'
 import type { TabOrder } from './useTabOrder'
 
@@ -16,6 +17,7 @@ interface Drag {
   start: number
   timer: number
   held: boolean
+  offset: number
   pitch: number
   element: HTMLButtonElement
 }
@@ -26,7 +28,21 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
   const drag = useRef<Drag | null>(null)
   const suppress = useRef(false)
   const hint = tr('Hold and drag to reorder, or press Alt + ↑ / ↓')
-  useEffect(() => () => window.clearTimeout(drag.current?.timer), [])
+  useEffect(() => {
+    const nav = ref.current
+    if (!nav || dock) return
+    // A held tab owns the vertical drag. Letting the browser start a fling here
+    // can make it consume the user's next tap as a request to stop scrolling.
+    const hold = (event: TouchEvent) => {
+      if (drag.current?.held && event.touches.length === 1 && event.cancelable)
+        event.preventDefault()
+    }
+    nav.addEventListener('touchmove', hold, { passive: false })
+    return () => {
+      nav.removeEventListener('touchmove', hold)
+      window.clearTimeout(drag.current?.timer)
+    }
+  }, [dock])
   function begin(e: PointerEvent<HTMLButtonElement>, from: number) {
     suppress.current = false
     if (dock || e.button !== 0 || !e.isPrimary || drag.current) return
@@ -39,7 +55,16 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
       element.dataset.held = ''
       suppress.current = true
     }, 320)
-    drag.current = { timer, start: e.clientY, held: false, from, to: from, pitch, element }
+    drag.current = {
+      timer,
+      start: e.clientY,
+      held: false,
+      offset: 0,
+      from,
+      to: from,
+      pitch,
+      element,
+    }
   }
   function move(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current
@@ -53,10 +78,11 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
       return
     }
     const to = Math.max(0, Math.min(order.length - 1, d.from + Math.round(delta / d.pitch)))
-    d.element.style.translate =
-      '0 ' +
-      Math.max(-d.from * d.pitch - 8, Math.min(delta, (order.length - 1 - d.from) * d.pitch + 8)) +
-      'px'
+    d.offset = Math.max(
+      -d.from * d.pitch - 8,
+      Math.min(delta, (order.length - 1 - d.from) * d.pitch + 8),
+    )
+    d.element.style.translate = '0 ' + d.offset + 'px'
     if (d.to === to) return
     d.to = to
     ref.current?.querySelectorAll('button').forEach((button, i) => {
@@ -73,10 +99,16 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
     if (!d.held) return
     delete d.element.dataset.held
     ref.current?.querySelectorAll('button').forEach((el) => {
-      el.style.transition = 'none'
       el.style.translate = ''
-      requestAnimationFrame(() => el.style.removeProperty('transition'))
     })
+    // The DOM order absorbs whole rows. Settle only the remaining finger offset.
+    const remainder = d.offset - (commit ? (d.to - d.from) * d.pitch : 0)
+    if (Math.abs(remainder) > 1 && !reducedMotion() && typeof d.element.animate === 'function') {
+      d.element.animate([{ transform: 'translateY(' + remainder + 'px)' }, { transform: 'none' }], {
+        duration: 200,
+        easing: 'cubic-bezier(.2,.86,.24,1)',
+      })
+    }
     if (commit) reorder(d.from, d.to)
   }
   return (

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
+import { Suspense, useEffect, useState, type ReactNode } from 'react'
+import { lazyTool } from '../shared/lazyTool'
 import {
   BookOpen,
   CirclePlay,
@@ -22,7 +23,10 @@ import { useTabOrder } from './useTabOrder'
 import { useSidebar } from './useSidebar'
 import { tabs, type WorkspaceTab } from './navigation'
 
-const QuickSearch = lazy(() => import('./QuickSearch'))
+const QuickSearch = lazyTool(
+  () => import('./QuickSearch'),
+  (props) => props.onClose(),
+)
 interface AppHeaderProps {
   tab: WorkspaceTab
   onTab: (tab: WorkspaceTab) => void

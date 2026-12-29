@@ -33,9 +33,18 @@ export function Profiles({ compact = false }: { compact?: boolean }) {
       </div>
       {!compact && (
         <p className="subtle">
-          TTFB {budget.waitMs} ms <span>·</span> {tr('Images')} {budget.imageKiB} KiB <span>·</span>{' '}
-          JS &amp; CSS {budget.bundleKiB} KiB <span>·</span> {tr('Handshake')} {budget.handshakeMs}{' '}
-          ms
+          <span>
+            TTFB <b>{budget.waitMs} ms</b>
+          </span>
+          <span>
+            {tr('Images')} <b>{budget.imageKiB} KiB</b>
+          </span>
+          <span>
+            JS &amp; CSS <b>{budget.bundleKiB} KiB</b>
+          </span>
+          <span>
+            {tr('Handshake')} <b>{budget.handshakeMs} ms</b>
+          </span>
         </p>
       )}
     </div>

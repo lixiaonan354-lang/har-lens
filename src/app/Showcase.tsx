@@ -18,6 +18,7 @@ interface Rect {
   top: number
   width: number
   height: number
+  unavailable: boolean
 }
 const selectors = ['.record-title', '.inspector .inspector-content', '.health', '.diff-kpis']
 const titles = [
@@ -43,6 +44,7 @@ function useSpotlight(step: number) {
       const overlaps = ceiling && box.right + 12 > ceiling.left && left - 12 < ceiling.right
       const limit = overlaps ? ceiling.top - 14 : window.innerHeight - 6
       setRect({
+        unavailable: node.hasAttribute('data-tool-unavailable'),
         left,
         top,
         width: Math.max(1, Math.min(box.right + 8, window.innerWidth - 6) - left),
@@ -56,7 +58,7 @@ function useSpotlight(step: number) {
     }
     const resize = new ResizeObserver(measureSoon)
     const locate = () => {
-      const target = document.querySelector<HTMLElement>(selector)
+      const target = document.querySelector<HTMLElement>(selector + ', [data-tool-unavailable]')
       if (!target) return
       observer.disconnect()
       node = target
@@ -128,7 +130,12 @@ function Step({ tour, go, exit, stress }: Props) {
       ref={ref}
       onCancel={() => exit()}
     >
-      {rect && <div className="tour-spotlight" style={{ ...rect }} />}
+      {rect && (
+        <div
+          className="tour-spotlight"
+          style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height }}
+        />
+      )}
       <article className={'tour-card step-' + step}>
         <div className="tour-top">
           <span>
@@ -145,15 +152,15 @@ function Step({ tour, go, exit, stress }: Props) {
           </button>
         </div>
         <h2>{tr.label(titles[step] ?? '')}</h2>
-        <p>{descriptions[step]}</p>
-        {step === 2 && <TourAdvisor dataset={baseline} />}
-        {step === 1 && (
+        <p>{rect?.unavailable ? tr('Couldn’t load this tool') : descriptions[step]}</p>
+        {step === 2 && !rect?.unavailable && <TourAdvisor dataset={baseline} />}
+        {step === 1 && !rect?.unavailable && (
           <button className="text-btn extra" onClick={stress}>
             <Layers3 size={15} />
             {tr('Try 10,000 requests')}
           </button>
         )}
-        {isLast && (
+        {isLast && !rect?.unavailable && (
           <button
             className="text-btn extra"
             disabled={!rect}

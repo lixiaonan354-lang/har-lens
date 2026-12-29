@@ -85,6 +85,111 @@ test('uses a solid surface and zero motion when system preferences request them'
   await expect(page.getByRole('navigation')).toHaveCSS('backdrop-filter', 'none')
 })
 
+test.describe('with motion enabled', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  test('settles at the drop position and lets an ordinary swipe scroll a short menu', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./')
+    await page.locator('.menu-trigger').tap()
+    const menu = page.locator('.rail')
+    const tab = button(menu, 'Diagnostics')
+    const session = await context.newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x: 140, y, id: 1 }],
+      })
+    const center = (element: typeof tab) =>
+      element.evaluate((button) => {
+        const rect = button.getBoundingClientRect()
+        return rect.y + rect.height / 2
+      })
+    await expect(tab).toBeVisible()
+    const y = await center(tab)
+    const target = await center(button(menu, 'Waterfall'))
+    await touch('touchStart', y)
+    await expect(tab).toHaveAttribute('data-held', '')
+    for (let i = 1; i <= 12; i++) await touch('touchMove', y + ((target - y - 2) * i) / 12)
+    // Sample after the delegated release handler. Merely checking the final
+    // position misses a full-row jump during the first frames of the drop.
+    const positions = await tab.evaluateHandle((el) => {
+      const samples: number[] = []
+      function read() {
+        const rect = el.getBoundingClientRect()
+        samples.push(rect.y + rect.height / 2)
+        if (samples.length < 16) requestAnimationFrame(read)
+      }
+      document.addEventListener('pointerup', () => requestAnimationFrame(read), { once: true })
+      return samples
+    })
+    await touch('touchEnd')
+    await expect.poll(() => positions.evaluate((values) => values.length)).toBe(16)
+    const samples = await positions.jsonValue()
+    await positions.dispose()
+    expect(Math.max(...samples.map((position) => Math.abs(position - target)))).toBeLessThan(5)
+    await expect(menu.locator('nav button').nth(1)).toHaveText('Diagnostics')
+    await page.setViewportSize({ width: 320, height: 568 })
+    const start = await center(tab)
+    await touch('touchStart', start)
+    for (let i = 1; i <= 6; i++) await touch('touchMove', start - i * 19)
+    await touch('touchEnd')
+    await expect
+      .poll(() => page.locator('.rail-scroll').evaluate((el) => el.scrollTop))
+      .toBeGreaterThan(25)
+    await expect(menu.locator('nav button').nth(1)).toHaveText('Diagnostics')
+  })
+
+  test('lets a short pull settle, then dismisses nested sheets one at a time', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./?guide=1')
+    const session = await context.newCDPSession(page)
+    const guide = page.locator('.import-guide')
+    const language = page.locator('.language-dialog')
+    await button(guide, 'I need a HAR').tap()
+    await button(guide, 'Next').tap()
+    await button(guide, 'Choose language · EN').tap()
+    const pull = async (target: typeof guide, distance: number) => {
+      const head = target.locator('.dialog-top')
+      await head.waitFor()
+      await target.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished))
+      })
+      const box = (await head.boundingBox())!
+      const x = box.x + box.width / 2
+      const y = box.y + 10
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [{ x, y, id: 1 }],
+      })
+      for (let i = 1; i <= 6; i++) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x, y: y + (distance * i) / 6, id: 1 }],
+        })
+      }
+      await expect
+        .poll(async () => (await head.boundingBox())!.y)
+        .toBeGreaterThan(box.y + distance / 2)
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+      return box.y
+    }
+    const y = await pull(language, 23)
+    await expect
+      .poll(async () => (await language.locator('.dialog-top').boundingBox())!.y)
+      .toBeCloseTo(y, 0)
+    await pull(language, 109)
+    await expect(language).toHaveCount(0)
+    await expect(guide).toContainText('Step 2 of 5')
+    await pull(guide, 172)
+    await expect(guide).toHaveCount(0)
+    await expect(page.locator('.demo-card.slow')).toBeVisible()
+  })
+})
+
 test('swipes from the edge, holds to move a tab and swipes across the illustrated lesson', async ({
   page,
   context,
@@ -111,8 +216,10 @@ test('swipes from the edge, holds to move a tab and swipes across the illustrate
   for (let i = 1; i <= 8; i++) await touch('touchMove', 140, y - 7 * i)
   await touch('touchEnd')
   await expect(menu.locator('nav button').nth(1)).toHaveText('Diagnostics')
+  // Tap immediately after the drag. A native fling must not consume this action.
   await button(menu, 'Get started').tap()
   const guide = page.locator('.import-guide')
+  await expect(guide).toBeVisible()
   await button(guide, 'I need a HAR').tap()
   const image = (await guide.locator('.lesson-stage').boundingBox())!
   const mid = image.y + image.height / 2

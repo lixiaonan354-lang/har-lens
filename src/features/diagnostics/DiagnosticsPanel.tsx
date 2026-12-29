@@ -1,5 +1,6 @@
 import { adviceText, findingText } from './localize'
 import { useTranslate } from '../../i18n/useLocale'
+import { reducedMotion } from '../../shared/motion'
 import { useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -313,9 +314,7 @@ function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, stri
       panel?.querySelector<HTMLButtonElement>('.finding-trigger')?.focus({ preventScroll: true })
       panel?.scrollIntoView({
         block: 'start',
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
-          ? 'instant'
-          : 'smooth',
+        behavior: reducedMotion() ? 'instant' : 'smooth',
       })
     })
   }

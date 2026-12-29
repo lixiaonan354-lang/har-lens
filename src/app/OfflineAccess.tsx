@@ -11,8 +11,9 @@ export function OfflineAccess() {
   const [state, setState] = useState<OfflineStatus>('checking')
   const ready = state === 'ready'
   const supported = window.isSecureContext && 'serviceWorker' in navigator && 'caches' in window
+  const saving = state === 'saving'
   useEffect(() => {
-    if (!open || !supported) return
+    if (!open || !supported || state !== 'checking') return
     let live = true
     void hasOfflineCopy().then(
       (available) => {
@@ -25,7 +26,7 @@ export function OfflineAccess() {
     return () => {
       live = false
     }
-  }, [open, supported])
+  }, [open, supported, state])
   async function toggle() {
     setState('saving')
     try {
@@ -38,7 +39,13 @@ export function OfflineAccess() {
   }
   return (
     <>
-      <button aria-label={tr('Offline access')} onClick={() => setOpen(true)}>
+      <button
+        aria-label={tr('Offline access')}
+        onClick={() => {
+          if (!saving) setState('checking')
+          setOpen(true)
+        }}
+      >
         {ready ? <CircleCheck size={15} /> : <CloudDownload size={16} />}
         {tr(ready ? 'Saved offline' : 'Offline access')}
       </button>

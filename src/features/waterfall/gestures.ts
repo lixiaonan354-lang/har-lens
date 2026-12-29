@@ -27,9 +27,3 @@ export function pinchWindow(
 export function panWindow(range: TimeWindow, extent: number, offset: number) {
   return clampWindow(range.start + offset, range.end + offset, extent)
 }
-export function dismissSheet(distance: number, elapsed: number, height: number) {
-  return (
-    distance >= Math.min(132, height * 0.22) ||
-    (distance >= 38 && distance / Math.max(1, elapsed) > 0.65)
-  )
-}

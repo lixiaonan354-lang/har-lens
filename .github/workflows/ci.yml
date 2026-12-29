@@ -1,12 +1,13 @@
 name: CI
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
+
 permissions:
   contents: read
 
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
@@ -20,3 +21,19 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+      - run: npm run build:offline
+      - name: Install browser engines
+        if: github.ref_type != 'tag'
+        run: npx playwright install --with-deps chromium webkit
+      - name: Exercise the production builds in Chromium and WebKit
+        if: github.ref_type != 'tag'
+        run: npx playwright test
+
+  pages:
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

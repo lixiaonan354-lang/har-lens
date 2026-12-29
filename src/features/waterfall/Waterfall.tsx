@@ -63,7 +63,7 @@ export default function Waterfall({
         e.metaKey ||
         e.altKey ||
         e.ctrlKey ||
-        document.querySelector('dialog[open]')
+        document.querySelector('dialog[open], .app-shell[data-open]')
       )
         return
       if (e.key === 'Escape' && selected) {

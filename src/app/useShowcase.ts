@@ -75,6 +75,7 @@ export function useShowcase(intake: Importer) {
   }
   function exit(finished = false) {
     if (!tour) return
+    intake.cancel()
     const original = tour.original
     if (!finished || original.primaryDataset || original.comparisonDataset)
       useWorkspace.setState(original)
@@ -82,7 +83,9 @@ export function useShowcase(intake: Importer) {
     setTour(null)
   }
   function go(step: number) {
-    if (tour) present({ ...tour, step, stress: false })
+    if (!tour) return
+    intake.cancel()
+    present({ ...tour, step, stress: false })
   }
   return { tour, start, stress, exit, go }
 }

@@ -1,4 +1,4 @@
-import { IDBFactory } from 'fake-indexeddb'
+import { IDBFactory, IDBObjectStore } from 'fake-indexeddb'
 import { afterEach, expect, it, vi } from 'vitest'
 import { parseArchive } from './parse'
 import {
@@ -56,4 +56,24 @@ it('returns a usable fallback when the browser disables storage', async () => {
   expect(await readSession('no-access')).toBeUndefined()
   expect(await listSessions()).toEqual([])
   expect(await clearSessions()).toBe(false)
+})
+
+it('rolls back both stores and preserves prior history if the metadata write runs out of space', async () => {
+  vi.stubGlobal('indexedDB', new IDBFactory())
+  const item = await example()
+  expect(await persistSession(item)).toBe(true)
+  const put = IDBObjectStore.prototype.put
+  const writes = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (
+    this: IDBObjectStore,
+    value: unknown,
+  ) {
+    if (this.name === 'metadata') throw new DOMException('Quota reached', 'QuotaExceededError')
+    return put.call(this, value)
+  })
+  expect(await persistSession({ ...item, id: 'interrupted' })).toBe(false)
+  expect(writes).toHaveBeenCalledTimes(2)
+  writes.mockRestore()
+  expect(await readSession('interrupted')).toBeUndefined()
+  expect((await listSessions()).map((row) => row.id)).toEqual([item.id])
+  expect((await readSession(item.id))?.entries).toHaveLength(1)
 })

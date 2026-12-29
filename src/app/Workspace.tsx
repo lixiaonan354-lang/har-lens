@@ -1,5 +1,6 @@
 import { useTranslate } from '../i18n/useLocale'
-import { lazy, Suspense } from 'react'
+import type { WorkspaceTab } from './navigation'
+import { lazyTool } from '../shared/lazyTool'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
 import { Dashboard } from '../features/dashboard/Dashboard'
@@ -7,15 +8,20 @@ import { FilterBar } from '../shared/FilterBar'
 import type { HarDataset } from '../shared/types/har'
 import { count, duration } from '../shared/format'
 
-const Waterfall = lazy(() => import('../features/waterfall/Waterfall'))
-const DiagnosticsPanel = lazy(() => import('../features/diagnostics/DiagnosticsPanel'))
+const Waterfall = lazyTool(() => import('../features/waterfall/Waterfall'))
+const DiagnosticsPanel = lazyTool(() => import('../features/diagnostics/DiagnosticsPanel'))
 
-export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse: () => void }) {
+interface Props {
+  dataset: HarDataset
+  tab: Exclude<WorkspaceTab, 'diff'>
+  onBrowse: () => void
+}
+
+export function Workspace({ dataset, tab, onBrowse }: Props) {
   const tr = useTranslate()
 
   const entries = useFilteredEntries(dataset)
   const close = useWorkspace((s) => s.close)
-  const tab = useWorkspace((s) => s.activeTab)
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
   const s = dataset.summary
   const masked = shield || dataset.snapshot
@@ -81,16 +87,8 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
         <FilterBar dataset={dataset} matched={entries.length} />
       )}
       {tab === 'overview' && <Dashboard dataset={dataset} entries={entries} />}
-      <Suspense
-        fallback={
-          <p role="status" className="subtle">
-            {tr('Opening tool…')}
-          </p>
-        }
-      >
-        {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
-        {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
-      </Suspense>
+      {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
+      {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
     </>
   )
 }

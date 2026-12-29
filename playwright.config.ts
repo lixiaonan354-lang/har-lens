@@ -4,6 +4,16 @@ import { existsSync } from 'node:fs'
 const executablePath =
   process.env.CHROMIUM_PATH || (existsSync('/usr/bin/chromium') ? '/usr/bin/chromium' : undefined)
 const baseURL = 'http://127.0.0.1:4174/har-lens/'
+const preview = (url: string) => {
+  const { port, pathname } = new URL(url)
+  return {
+    env: { FORCE_COLOR: '0' },
+    command: `npm run preview -- --host 127.0.0.1 --port ${port} --strictPort --bypass-lock --base ${pathname}`,
+    url,
+    reuseExistingServer: false,
+    timeout: 30_000,
+  }
+}
 
 export default defineConfig({
   testDir: './tests',
@@ -31,6 +41,7 @@ export default defineConfig({
     {
       name: 'webkit',
       testMatch: [
+        '**/root.spec.ts',
         '**/mobile.spec.ts',
         '**/portable.spec.ts',
         '**/language.spec.ts',
@@ -40,12 +51,5 @@ export default defineConfig({
       use: { browserName: 'webkit', launchOptions: { executablePath: process.env.WEBKIT_PATH } },
     },
   ],
-  webServer: {
-    env: { FORCE_COLOR: '0' },
-    command:
-      'npm run preview -- --host 127.0.0.1 --port 4174 --strictPort --bypass-lock --base /har-lens/',
-    url: baseURL,
-    reuseExistingServer: false,
-    timeout: 30_000,
-  },
+  webServer: [preview(baseURL), preview('http://127.0.0.1:4175/')],
 })

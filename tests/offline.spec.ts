@@ -1,5 +1,32 @@
 import { button, expect, test } from './fixtures'
 
+test('repairs a missing worker even if the offline index is still cached', async ({
+  page,
+  context,
+}) => {
+  await page.goto('./')
+  await button(page, 'Offline access').click()
+  const dialog = page.getByRole('dialog')
+  await button(dialog, 'Enable offline access').click()
+  await expect(dialog).toContainText('Ready to use offline')
+  await button(dialog, 'Close').click()
+  await page.waitForFunction(() => !!navigator.serviceWorker.controller)
+  expect(
+    await page.evaluate(async () => {
+      const key = (await caches.keys()).find((name) => name.startsWith('har-lens:'))!
+      const build = await caches.open(key)
+      const worker = (await build.keys()).find((r) => r.url.includes('harParser.worker'))!
+      return await build.delete(worker)
+    }),
+  ).toBe(true)
+  await button(page, 'Offline access').click()
+  await button(dialog, 'Enable offline access').click()
+  await expect(dialog).toContainText('Ready to use offline')
+  await context.setOffline(true)
+  await page.goto('./?demo=slow')
+  await expect(page.locator('.record-meta')).toContainText('6 fields masked')
+})
+
 test('keeps only opted-in build assets and runs every worker offline under a subpath', async ({
   page,
   context,

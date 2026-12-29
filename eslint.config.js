@@ -26,5 +26,9 @@ export default defineConfig(
     },
   },
   { files: ['**/*.{js,mjs}'], languageOptions: { globals: globals.node } },
+  {
+    files: ['scripts/benchmark.mjs'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
+  },
   { files: ['scripts/service-worker.js'], languageOptions: { globals: globals.serviceworker } },
 )

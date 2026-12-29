@@ -13,16 +13,36 @@ async function registration() {
     : null
 }
 
+function checkBuild(active: ServiceWorker, repair = false) {
+  return new Promise<boolean>((resolve) => {
+    const { port1, port2 } = new MessageChannel()
+    const finish = (ready: boolean) => {
+      window.clearTimeout(timer)
+      port1.close()
+      resolve(ready)
+    }
+    const timer = window.setTimeout(() => finish(false), repair ? 30_000 : 4_000)
+    port1.onmessage = (event) => finish(event.data === true)
+    port1.onmessageerror = () => finish(false)
+    try {
+      active.postMessage(repair ? 'repair-build' : 'check-build', [port2])
+    } catch {
+      finish(false)
+    }
+  })
+}
+
 export async function hasOfflineCopy(): Promise<boolean> {
-  if (!(await registration())) return false
-  const keys = (await caches.keys()).filter((key) => key.startsWith(cachePrefix()))
-  for (const cacheName of keys) {
-    if (await caches.match(scope() + 'index.html', { cacheName })) return true
-  }
-  return false
+  const active = (await registration())?.active
+  return active ? checkBuild(active) : false
 }
 
 export async function saveOfflineCopy() {
+  const active = (await registration())?.active
+  if (active) {
+    if (!(await checkBuild(active, true))) throw new Error('Could not restore offline assets')
+    return
+  }
   const reg = await navigator.serviceWorker.register('./sw.js', {
     scope: './',
     updateViaCache: 'none',

@@ -131,6 +131,15 @@
 .guide-page[data-direction='back'] {
   --direction: -1;
 }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-reduce-motion]) .guide-page {
+    translate: var(--swipe, 0px) 0;
+    transition: translate 0.25s var(--spring);
+  }
+  html:not([data-reduce-motion]) .guide-page[style*='--swipe'] {
+    transition: none;
+  }
+}
 .guide-page h3 {
   margin-top: 20px;
   font-size: 21px;
@@ -160,10 +169,15 @@
   min-height: 40px;
   font-size: 13px;
   color: #f3f3f3;
-  margin-top: 7px;
+  margin: 1px var(--edge) 5px;
+  flex: none;
+  align-self: flex-start;
   gap: 7px;
 }
-.guide-download span,
+.guide-download .download-short {
+  display: none;
+}
+.guide-download .download-meta,
 .guide-downloaded {
   font-size: 12px;
   color: #afafaf;
@@ -643,11 +657,30 @@
   .guide-actions .btn {
     padding-inline: 14px;
   }
-  .guide-download span {
+  .guide-download .download-meta {
     display: none;
   }
 }
-@media (max-height: 675px) {
+@media (max-height: 699px) {
+  .guide-content {
+    position: relative;
+  }
+  .guide-dots,
+  .guide-download .download-meta,
+  .guide-download .download-full {
+    display: none;
+  }
+  .guide-download .download-short {
+    display: inline;
+  }
+  .import-guide .guide-download.text-btn {
+    position: absolute;
+    bottom: 8px;
+    min-height: 44px;
+    left: calc(var(--edge) + 55px);
+    gap: 4px;
+    margin: 0;
+  }
   .guide-page h3 {
     margin-top: 12px;
     font-size: 18px;
@@ -666,6 +699,7 @@
   }
   .guide-actions {
     padding-block: 8px;
+    justify-content: space-between;
   }
   .guide-progress {
     min-height: 43px;
@@ -818,7 +852,7 @@ html[data-reduce-motion] .lesson-replay {
 
 @media (min-height: 700px) {
   .import-guide .modal-body {
-    height: min(600px, var(--max-guide-height));
+    height: min(664px, var(--max-guide-height));
   }
   .guide-content {
     flex: 1;
@@ -833,9 +867,6 @@ html[data-reduce-motion] .lesson-replay {
   }
   .guide-scroll .guide-page {
     flex: 1;
-  }
-  .guide-download {
-    align-self: flex-start;
   }
 }
 @media (min-height: 700px) and (max-width: 540px), (min-height: 700px) and (pointer: coarse) {

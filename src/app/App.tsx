@@ -1,6 +1,7 @@
 import { useTranslate, useDocumentLanguage } from '../i18n/useLocale'
 import { OfflineAccess } from './OfflineAccess'
-import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { Suspense, useDeferredValue, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { lazyTool } from '../shared/lazyTool'
 import { useShowcase } from './useShowcase'
 import { Shortcuts } from './Shortcuts'
 import { demos, type DemoPreset } from '../features/demo/presets'
@@ -15,21 +16,51 @@ import { DemoList } from '../features/demo/DemoList'
 import { Dialog } from '../shared/Dialog'
 import './workspace.css'
 
-const VersionDiff = lazy(() => import('../features/diff/VersionDiff'))
-const ImportGuide = lazy(() => import('../features/guide/ImportGuide'))
-const Showcase = lazy(() => import('./Showcase'))
+const VersionDiff = lazyTool(() => import('../features/diff/VersionDiff'))
+const ImportGuide = lazyTool(
+  () => import('../features/guide/ImportGuide'),
+  (props) => props.onClose(),
+)
+const Showcase = lazyTool(
+  () => import('./Showcase'),
+  (props) => props.exit(),
+)
+
+// Avoid flashing a second dialog or wiping out a chart during a fast code split.
+function Loading({ onClose }: { onClose?: () => void }) {
+  const tr = useTranslate()
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const timer = window.setTimeout(() => setVisible(true), 350)
+    return () => window.clearTimeout(timer)
+  }, [])
+  if (!visible) return null
+  if (onClose)
+    return (
+      <Dialog title={tr('Opening guide…')} onClose={onClose}>
+        {null}
+      </Dialog>
+    )
+  return (
+    <p role="status" className="tool-loading">
+      {tr('Opening tool…')}
+    </p>
+  )
+}
 
 export function App() {
   useDocumentLanguage()
   const tr = useTranslate()
 
   const [showGuide, setShowGuide] = useState(false)
+  const visibleGuide = useDeferredValue(showGuide)
   const [help, setHelp] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [demosOpen, setDemosOpen] = useState(false)
   const [hover, setHover] = useState(false)
   const dataset = useWorkspace((s) => s.primaryDataset)
   const tab = useWorkspace((s) => s.activeTab)
+  const visibleTab = useDeferredValue(tab)
   const navigate = useWorkspace((s) => s.navigate)
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
   const toggle = useWorkspace((s) => s.toggleShield)
@@ -102,7 +133,7 @@ export function App() {
   }, [])
   useEffect(() => {
     if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
-  }, [tab, dataset?.id])
+  }, [visibleTab, dataset?.id])
 
   return (
     <>
@@ -118,6 +149,7 @@ export function App() {
         onBrowse={browse}
       >
         <main
+          aria-busy={visibleTab !== tab}
           className={hover ? 'dragging' : ''}
           onDragOver={(e) => {
             e.preventDefault()
@@ -165,6 +197,7 @@ export function App() {
               />
             </Dialog>
           )}
+          {tab !== visibleTab && <Loading />}
           <Suspense
             fallback={
               <div className="empty-message" role="status">
@@ -172,15 +205,15 @@ export function App() {
               </div>
             }
           >
-            {tab === 'diff' ? (
+            {visibleTab === 'diff' ? (
               <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
             ) : dataset ? (
               <div className="workspace">
-                <Workspace dataset={dataset} onBrowse={browse} />
+                <Workspace dataset={dataset} tab={visibleTab} onBrowse={browse} />
               </div>
             ) : (
               <Welcome
-                tab={tab}
+                tab={visibleTab}
                 onTour={guide.start}
                 onGuide={() => setShowGuide(true)}
                 onOpen={openSample}
@@ -209,20 +242,15 @@ export function App() {
             }}
           />
         )}
-        {showGuide && (
-          <Suspense
-            fallback={
-              <Dialog title={tr('Opening guide…')} onClose={() => setShowGuide(false)}>
-                {null}
-              </Dialog>
-            }
-          >
+        {showGuide && !visibleGuide && <Loading onClose={() => setShowGuide(false)} />}
+        <Suspense fallback={null}>
+          {showGuide && visibleGuide && (
             <ImportGuide
               onClose={() => setShowGuide(false)}
               onFile={(file) => intake.loadFile(file, 'overview')}
             />
-          </Suspense>
-        )}
+          )}
+        </Suspense>
         <footer className="site-footer">
           <span>
             <LockKeyhole size={14} /> {tr('Your data stays on this device')}

@@ -1,6 +1,6 @@
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 import { useTranslate } from '../../i18n/useLocale'
-import { useSheet } from './useSheet'
+import { useSheet } from '../../shared/useSheet'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, LockKeyhole, ShieldCheck, ShieldAlert, X } from 'lucide-react'
 import { phaseKeys, type NameValue, type NormalizedEntry } from '../../shared/types/har'

@@ -1,5 +1,40 @@
 import { test, expect, button, clipboard, downloaded } from './fixtures'
 
+test('cancels the stress sample, then exits the tour and restores the user session', async ({
+  page,
+}) => {
+  await page.goto('./?demo=fast')
+  const title = page.locator('.record-title')
+  await expect(title).toContainText('Optimized E-Commerce v2')
+  await button(page, 'Interactive showcase tour').first().click()
+  const tour = page.locator('.tour-card')
+  await button(tour, 'Next').click()
+  await expect(page.locator('.inspector')).toContainText('1620 ms')
+  // Stall this job so the test never races the real parser on fast machines.
+  await page.route(
+    '**/harParser.worker-*.js',
+    (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: 'self.onmessage = () => {}',
+      }),
+    { times: 1 },
+  )
+  const started = page.waitForEvent('worker', (worker) => worker.url().includes('harParser.worker'))
+  await button(tour, 'Try 10,000 requests').click()
+  const worker = await started
+  const stopped = worker.waitForEvent('close')
+  await expect(page.getByRole('progressbar')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await stopped
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect(tour).toContainText('Follow the slowest phase')
+  await button(tour, 'Exit tour').click()
+  await expect(tour).toHaveCount(0)
+  await expect(title).toContainText('Optimized E-Commerce v2')
+  await expect(page.locator('.metrics')).toContainText('95')
+})
+
 test('walks all four steps including stress, live settings, snippet copy and export', async ({
   page,
 }) => {

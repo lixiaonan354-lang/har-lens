@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { dismissSheet, panWindow, pinch, pinchWindow } from './gestures'
+import { dismissSheet } from '../../shared/useSheet'
+import { panWindow, pinch, pinchWindow } from './gestures'
 
 const start = { start: 0, end: 1000 }
 it('keeps the midpoint under the fingers when zooming and moving', () => {

@@ -6,13 +6,41 @@ const manifest = '__PRECACHE__'
 const files = new Set(manifest.map((name) => new URL(name, scope).href))
 const home = new URL('index.html', scope).href
 
-self.addEventListener('install', (event) => {
+async function saveAssets() {
   // addAll commits only if every tab, worker, font and icon was fetched successfully.
   const requests = Array.from(
     files,
     (url) => new Request(url, { cache: 'reload', redirect: 'error' }),
   )
-  event.waitUntil(caches.open(version).then((cache) => cache.addAll(requests)))
+  const cache = await caches.open(version)
+  await cache.addAll(requests)
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(saveAssets())
+})
+
+// A phone may evict Cache Storage independently of the registration.
+// Only the active worker knows the exact asset list for its application version.
+self.addEventListener('message', (event) => {
+  const port = event.ports[0]
+  if (!port || !event.source?.url?.startsWith(scope)) return
+  if (event.data !== 'check-build' && event.data !== 'repair-build') return
+  event.waitUntil(
+    (async () => {
+      try {
+        const stored = (await caches.has(version)) ? await (await caches.open(version)).keys() : []
+        const urls = new Set(stored.map((request) => request.url))
+        const complete = manifest.every((name) => urls.has(new URL(name, scope).href))
+        if (!complete && event.data === 'repair-build') {
+          await saveAssets()
+          port.postMessage(true)
+        } else port.postMessage(complete)
+      } catch {
+        port.postMessage(false)
+      }
+    })(),
+  )
 })
 
 self.addEventListener('activate', (event) => {

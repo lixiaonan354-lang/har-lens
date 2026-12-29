@@ -1,5 +1,9 @@
 // Only application-owned messages belong here. Values captured from a HAR are never dictionary keys.
 export const chinese = {
+  'Couldn’t load this tool': '暂时无法打开这项功能',
+  'Check your connection. Reloading updates the app and closes the current recording.':
+    '请检查网络连接。刷新后会载入最新版，并关闭当前录制。',
+  'Reload app': '刷新页面',
   'Preview {0}': '预览{0}',
   'Open menu': '打开菜单',
   'Hide sidebar': '收起侧栏',

@@ -56,6 +56,9 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
     setDirection(by)
     setIndex(index + by)
   }
+  const downloadLabel = practice
+    ? t('Download the practice HAR again', '重新下载练习文件')
+    : t('Download a practice HAR', '下载练习文件')
   const progress = t(
     'Step ' + (index + 1) + ' of ' + steps.length,
     '第 ' + (index + 1) + ' / ' + steps.length + ' 步',
@@ -116,10 +119,22 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
               const f = e.touches[0]
               finger.current = f && e.touches.length === 1 ? { x: f.clientX, y: f.clientY } : null
             }}
-            onTouchCancel={() => {
+            onTouchMove={(e) => {
+              const f = e.touches[0]
+              const start = finger.current
+              if (!f || !start || e.touches.length !== 1) return
+              const dx = f.clientX - start.x
+              if (Math.abs(dx) < Math.abs(f.clientY - start.y) * 1.7) return
+              const atEdge = (last && dx < 0) || (index === 0 && dx > 0)
+              const shift = Math.tanh(dx / 135) * (atEdge ? 13 : 46)
+              e.currentTarget.style.setProperty('--swipe', shift + 'px')
+            }}
+            onTouchCancel={(e) => {
               finger.current = null
+              e.currentTarget.style.removeProperty('--swipe')
             }}
             onTouchEnd={(e) => {
+              e.currentTarget.style.removeProperty('--swipe')
               const end = e.changedTouches[0],
                 a = finger.current
               finger.current = null
@@ -155,20 +170,6 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
               </p>
             </div>
           </div>
-          <button
-            className="guide-download text-btn"
-            onClick={() => {
-              download(practiceName, practiceArchive())
-              setPractice(true)
-              start(false)
-            }}
-          >
-            <Download size={16} />
-            {practice
-              ? t('Download the practice HAR again', '重新下载练习文件')
-              : t('Download a practice HAR', '下载练习文件')}
-            <span>· {t('6 requests', '6 条请求')}</span>
-          </button>
           {practice && step === 'find' && (
             <p className="guide-downloaded" role="status">
               {t('Look for ', '请查找 ')}
@@ -176,6 +177,23 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
             </p>
           )}
         </div>
+        <button
+          className="guide-download text-btn"
+          title={downloadLabel}
+          onClick={() => {
+            download(practiceName, practiceArchive())
+            setPractice(true)
+            start(false)
+          }}
+        >
+          <Download size={16} />
+          <span className="download-full">{downloadLabel}</span>
+          <span className="download-short">
+            {t('Sample', '练习')}
+            <span className="sr-only"> · {downloadLabel}</span>
+          </span>
+          <span className="download-meta">· {t('6 requests', '6 条请求')}</span>
+        </button>
         <div className="guide-actions">
           <button
             className="lesson-back"

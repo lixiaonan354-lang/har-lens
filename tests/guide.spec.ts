@@ -8,6 +8,10 @@ test('links browser-specific diagrams to the right desktop export action and pre
   await button(page, 'New to HAR?').click()
   const guide = page.locator('.import-guide')
   await expect(guide).toBeVisible()
+  await expect(guide.locator('.guide-download')).toBeInViewport({ ratio: 1 })
+  await expect(guide.locator('.guide-download')).toHaveAccessibleName(
+    'Download a practice HAR · 6 requests',
+  )
   await page.keyboard.press('ArrowRight')
   await expect(guide).toContainText('Step 2')
   await page.keyboard.press('ArrowLeft')
@@ -30,6 +34,7 @@ test('links browser-specific diagrams to the right desktop export action and pre
   await button(page, '简体中文').click()
   await expect(guide).toContainText('第 3 / 5 步')
   await expect(guide).toContainText('导出并保存 .har 文件')
+  await expect(guide.locator('.guide-download')).toHaveAccessibleName('下载练习文件 · 6 条请求')
   await button(guide, '下一步').click()
   await expect(guide).toContainText('访达')
   await guide.getByRole('combobox', { name: '设备' }).selectOption('Android')
@@ -115,6 +120,8 @@ test.describe('on a small iPhone', () => {
     await expect(guide).toContainText('iCloud 云盘')
     await expect(guide).toContainText('手机浏览器通常无法直接导出 HAR')
     await expect(button(guide, '下一步')).toBeInViewport()
+    await expect(guide.locator('.guide-download')).toBeInViewport({ ratio: 1 })
+    await expect(guide.locator('.guide-download')).toHaveAccessibleName('练习 · 下载练习文件')
     await button(guide, '下一步').tap()
     await expect(guide).toContainText('6 条请求')
     await expect(button(guide, '浏览文件')).toBeInViewport()

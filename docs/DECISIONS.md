@@ -83,3 +83,9 @@ Split recording and finding into two paths that share the same final steps. The 
 ## 014 · CARD-VISUAL — Move the workspace, keep the recording in place
 
 Use the same tabs in a pinned desktop rail, a mobile drawer and a floating tab bar. The rail and the content move together using two CSS properties coalesced with requestAnimationFrame. The gesture starts near the left edge and defers to the inspector, timeline, input fields and multi-touch. No per-frame operation scans the dataset. Tab order persists as validated IDs and remains accessible with Alt + Arrow. The command palette searches only domain and pathname and caps visible matches at ten. Animated lesson close-ups end in a readable still that also serves as the reduced-motion view. Neutral surfaces reserve color for the data. Six real rows per sample are prepared at build time so switching a preview does not trigger a large import.
+
+## 015 · CARD-FINAL — Keep active work visible and measure transitions separately
+
+Keep the active workspace visible while a code-split tool loads. Delay the busy indicator for 350 ms, report failed imports in place and leave reload under the user's control. Cancelling a tour job terminates its worker before restoring the original data. The offline check asks the current worker to validate its complete asset list and repair missing files on request.
+
+During a tab drag, only displaced neighbors transition. At release the new order accounts for complete rows. Animating only the remaining offset avoids a second full-row jump. Sample 16 frames after release to catch transient errors that an end-state assertion misses. Keep motion optional and allow ordinary swipes to scroll a short menu. The release benchmarks isolate worker time, UI readiness, retained heap, frame cadence and CPU draw commands. A single aggregate timing would hide the cost of generating the sample.

@@ -1,9 +1,26 @@
-# CARD-VISUAL → CARD-FINAL
+# v1.0.0 release summary
 
-Branch `main`, implementation `checkpoint/card-visual`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `v1.0.0-showcase`. See TASK_BOARD.md for commit IDs.
 
-The user supplied a dark, minimal navigation reference. The desktop sidebar collapses. On a phone the same workspace slides to the right. Hold and drag or use Alt + ↑ / ↓ to order tabs. Settings offers reset, language, local masking and reduced motion. Ctrl/Cmd + K opens local search. The home preview can switch v1, v2 and 10k. The illustrated guide accepts left/right keys and swipes, with one-shot motion, replay and a readable final frame.
+## What ships
 
-Type checking, lint and formatting, 102 unit tests, the static build and the standalone HTML build passed. Browser checks cover the drawer, long press, local search, keyboard shortcuts, practice file and the main tools. An axe scan covered the main workspaces, guide, settings and search. A layout sweep covered six views in both languages at 32 widths between 320 and 1440 pixels. This is simulated mobile input with Chromium and WebKit. No physical-device measurements have been made.
+HAR Lens is a local HAR 1.2 analyzer with an English and Simplified Chinese interface. The static web build uses React, TypeScript, Vite, Tailwind and Zustand. The landing page opens the import guide, real recordings, deterministic samples and a four-step tour. Use `?guide=1`, `?tour=1` or `?demo=diff` for a quick start. The desktop rail collapses. On touch screens the workspace slides aside and tabs can be reordered by holding and dragging. A short swipe scrolls the menu.
 
-For CARD-FINAL, audit production chunks and lifecycle cleanup. Add reproducible benchmark and publication configuration, finish the English README, showcase script and release assets. Run the full production test suite and verify remote branch and annotated tag. GitHub Pages must be enabled in repository settings by the owner.
+The disposable parser posts redacted metadata in batches of 256. Native scrolling moves a virtual table and a DPR-aware canvas together. Eight rules prepare three audit profiles. What-If uses overlap-aware estimates and local server signals to propose fixes. A worker pairs two captures, then the UI applies regression thresholds and identifies the dominant timing delta. The guided tour covers sensitivity, simulation, copy and Markdown export. See [architecture decisions](docs/DECISIONS.md) for the scoring, simulation and matching assumptions.
+
+History and static asset caching are separate, opt-in features. The single-file distribution uses embedded workers, fonts and styles. Request paths, custom fields and domain names may still identify users. Review every report before sharing. The parser decodes the full JSON file. Its temporary memory use grows with input size.
+
+## Verification
+
+- Passed `npm run typecheck`, `npm run lint`, 106 Vitest tests, `npm run build` and `npm run build:offline`. The release build matched the HTML, service worker and portable artifact used for the benchmark. The workflow files passed actionlint.
+- Passed 47 Playwright checks across Chromium and WebKit against Vite production previews at `/` and `/har-lens/`. They include an axe scan, a 55 MiB synthetic response, cancellation, keyboard and touch navigation, a frame-by-frame drop test, two languages, partial cache repair, the guided tour and report export. WebKit opened the standalone file from disk. Managed local Chromium used the same bytes through an offline response. GitHub-hosted tests use a file URL in both engines.
+- A layout sweep exercised six views at 32 widths from 320 to 1440 pixels in both languages. Phone interactions used simulated viewports and touch input. Physical iPhone and iPad testing remains useful.
+- [Benchmark results](docs/BENCHMARKS.md) include five measured Chromium runs after one warm-up. The 10,000-request sample took a median 690.2 ms to parse and index. The scroll test reached 60.00 fps at the median with at most 35 request buttons and no uncovered rows across 900 samples. These measurements apply to the documented environment.
+
+## Distribution and maintenance
+
+Use Node 24 and `npm ci`. Rebuild the web app before the portable file. Run `npx playwright install --with-deps chromium webkit` and `npx playwright test` for the browser suite. Run `npm run benchmark` on an idle machine before updating the recorded metrics. Use only synthetic data in screenshots and release fixtures.
+
+CI runs on pushes and pull requests. After verification on `main`, the Pages workflow deploys if Pages is enabled. For initial setup select GitHub Actions under Settings → Pages and run the deployment workflow on `main`. The repository integration could push code and tags but lacked permission to enable Pages at release preparation. The optional Vercel build serves `dist/`.
+
+The planned cards are complete. Preserve the release tag. Start future work from the latest `main` and use a new milestone for any follow-up. See [the demo script](docs/SHOWCASE_SCRIPT.md) and [Chinese guide](docs/README.zh-CN.md).

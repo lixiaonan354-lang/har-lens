@@ -1,6 +1,7 @@
 import { useTranslate } from '../i18n/useLocale'
 import { useEffect, useId, useRef, type ReactNode, type KeyboardEventHandler } from 'react'
 import { X } from 'lucide-react'
+import { useSheet } from './useSheet'
 
 interface DialogProps {
   title: string
@@ -22,6 +23,7 @@ export function Dialog({
   const tr = useTranslate()
 
   const ref = useRef<HTMLDialogElement>(null)
+  const sheet = useSheet(ref, onClose)
   const titleId = useId()
   useEffect(() => {
     const element = ref.current
@@ -43,7 +45,7 @@ export function Dialog({
       }}
     >
       <div className="modal-body">
-        <div className="flex items-center justify-between gap-3">
+        <div className="dialog-top flex items-center justify-between gap-3" {...sheet}>
           <h2 id={titleId}>{title}</h2>
           {tools}
           <button className="icon-btn" aria-label={tr('Close')} onClick={onClose}>

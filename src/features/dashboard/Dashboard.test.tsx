@@ -37,7 +37,7 @@ it('exposes progress, cancellation and recoverable errors', () => {
 it('updates KPIs with filters, handles empty states and sends request IDs to the timeline', async () => {
   const dataset = await parseArchive(demoArchive('slow'), 'Slow fixture')
   useWorkspace.getState().open(dataset)
-  render(<Workspace dataset={dataset} onBrowse={() => {}} />)
+  render(<Workspace dataset={dataset} tab="overview" onBrowse={() => {}} />)
   const metrics = () => within(screen.getByRole('region', { name: 'Performance metrics' }))
   expect(metrics().getByText('120')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: '4xx' }))

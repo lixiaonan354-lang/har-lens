@@ -162,12 +162,20 @@ body:has(.app-shell[data-open]) {
   border-radius: 13px;
   transition:
     background-color 0.16s,
-    translate 0.23s var(--spring),
     scale 0.2s var(--press),
     box-shadow 0.2s;
 }
 .rail-tabs button {
-  touch-action: none;
+  touch-action: pan-y;
+}
+/* Only animate displaced neighbors during the drag. After the DOM moves,
+   the old translation would otherwise play again from the new row. */
+.rail-tabs:has([data-held]) button:not([data-held]) {
+  transition:
+    translate 0.23s var(--spring),
+    background-color 0.16s,
+    scale 0.2s var(--press),
+    box-shadow 0.2s;
 }
 .rail button svg.lucide {
   width: 21px;

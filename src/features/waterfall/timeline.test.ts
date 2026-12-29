@@ -67,6 +67,24 @@ describe('timeline coordinates', () => {
       expect(end).toBeLessThanOrEqual(10000)
     }
   })
+  it('covers fractional scroll positions and keeps a bounded window when filters shrink the table', () => {
+    for (const length of [0, 1, 8, 23, 10000]) {
+      for (const height of [41.5, 369, 540.25, 1024]) {
+        const endOfList = Math.max(0, rowHeight * length - height)
+        for (const scroll of [0, 8 * rowHeight - 0.5, endOfList * 0.65, endOfList, 440000]) {
+          const slice = visibleSlice(scroll, height, length)
+          const position = Math.min(endOfList, scroll)
+          expect(slice.start).toBeGreaterThanOrEqual(0)
+          expect(slice.start * rowHeight).toBeLessThanOrEqual(position)
+          expect(slice.end * rowHeight).toBeGreaterThanOrEqual(
+            Math.min(position + height, rowHeight * length),
+          )
+          expect(slice.end).toBeLessThanOrEqual(length)
+          expect(slice.end - slice.start).toBeLessThanOrEqual(Math.ceil(height / rowHeight) + 24)
+        }
+      }
+    }
+  })
 })
 
 it('sorts stably, with numeric filename ordering and secondary sort criteria', () => {
