@@ -1,6 +1,6 @@
-import type { NameValue, NormalizedEntry, ResourceCategory } from '../../shared/types/har'
-import { protectFields } from './privacyShield'
-import { nonNegative, normalizeTimings } from './timing'
+import type { NameValue, NormalizedEntry, ResourceCategory } from '../../shared/types/har.ts'
+import { protectFields } from './privacyShield.ts'
+import { nonNegative, normalizeTimings } from './timing.ts'
 
 export function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)

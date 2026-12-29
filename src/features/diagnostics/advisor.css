@@ -39,8 +39,8 @@
   font-size: 12px;
 }
 .audit-profiles .segmented button[aria-pressed='true'] {
-  color: #d2c7ff;
-  background: #383051;
+  color: #d0e9ff;
+  background: #254463;
 }
 .diagnostic-summary {
   grid-template-columns: minmax(0, 1.38fr) minmax(458px, 1fr);
@@ -69,15 +69,15 @@
 .simulation {
   margin-top: var(--gutter);
   gap: clamp(14px, 2.6vw, 40px);
-  background: linear-gradient(108deg, #211e31, #161620 50%, #171723);
-  border-color: #38304d;
+  background: #19222d;
+  border-color: #344153;
   padding: 15px clamp(16px, 2vw, 32px);
   justify-content: space-between;
   z-index: 4;
 }
 .sim-title h2 {
   gap: 8px;
-  color: #e2dcff;
+  color: #d4e9ff;
   margin-bottom: 5px;
 }
 .sim-values {
@@ -114,15 +114,15 @@
   justify-items: center;
 }
 .sim-actions .btn {
-  background: #342b54;
-  border-color: #594b82;
-  color: #ded3ff;
+  background: #203957;
+  border-color: #365d87;
+  color: #cbe4ff;
   font-size: 12px;
   min-height: 32px;
   padding: 7px 12px;
 }
 .sim-actions .btn:enabled:hover {
-  background: #463871;
+  background: #2a496c;
 }
 .sim-actions .text-btn {
   font-size: 11.5px;
@@ -163,7 +163,7 @@
 .action-link .rank {
   color: var(--color-accent);
   font: 500 12px var(--font-mono);
-  background: #29233c;
+  background: #1f3449;
   padding: 8px;
   border-radius: 9px;
 }
@@ -225,13 +225,13 @@
   transition: transform 0.18s;
 }
 .fix-toggle[aria-checked='true'] i {
-  background: #7759de;
+  background: #246bc7;
 }
 .fix-toggle[aria-checked='true'] i:after {
   transform: translateX(14px);
 }
 .finding-bar:has(.fix-toggle[aria-checked='true']) {
-  background: #211f31;
+  background: #192531;
 }
 .finding-content {
   gap: 16px 26px;
@@ -264,7 +264,7 @@
 .fix-snippet h4 span {
   font: 11px var(--font-mono);
   color: var(--color-accent);
-  background: #29233c;
+  background: #1f3449;
   border-radius: 6px;
   padding: 4px 7px;
 }

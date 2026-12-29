@@ -42,8 +42,13 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
           </div>
         </div>
         <div className="flex items-center gap-2">
-          <button className="btn secondary" onClick={onBrowse}>
-            <FileUp size={16} /> Import HAR
+          <button
+            className="btn secondary"
+            onClick={onBrowse}
+            aria-label="Import HAR"
+            title="Import HAR"
+          >
+            <FileUp size={16} /> <span>Import HAR</span>
           </button>
           <button
             className="icon-btn"

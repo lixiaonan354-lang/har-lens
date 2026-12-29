@@ -1,4 +1,4 @@
-import { ChevronDown, Play, ShieldCheck, ShieldOff, Route } from 'lucide-react'
+import { ChevronDown, Play, ShieldCheck, ShieldOff, Compass } from 'lucide-react'
 import { tabs, type WorkspaceTab } from './navigation'
 
 interface AppHeaderProps {
@@ -39,7 +39,7 @@ export function AppHeader({ tab, onTab, shield, onToggle, onDemo, onTour }: AppH
             title="Interactive showcase tour"
             aria-label="Showcase tour"
           >
-            <Route size={17} />
+            <Compass size={17} />
             <span>Tour</span>
           </button>
           <button

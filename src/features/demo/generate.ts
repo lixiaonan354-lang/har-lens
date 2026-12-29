@@ -1,5 +1,5 @@
-import { demos, type DemoId } from './presets'
-import type { ResourceCategory } from '../../shared/types/har'
+import { demos, type DemoId } from './presets.ts'
+import type { ResourceCategory } from '../../shared/types/har.ts'
 
 interface Spec {
   domain: string

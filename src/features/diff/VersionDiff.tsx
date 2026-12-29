@@ -71,12 +71,8 @@ function Slot({
           e.target.value = ''
         }}
       />
-      <button
-        type="button"
-        className="slot-load"
-        onClick={() => ref.current?.click()}
-        aria-label={(dataset ? 'Replace ' : 'Load ') + label}
-      >
+      <button type="button" className="slot-load" onClick={() => ref.current?.click()}>
+        <span className="sr-only">{dataset ? 'Replace ' : 'Load '}</span>
         <span className="file-icon">
           <Icon size={21} />
         </span>

@@ -42,8 +42,8 @@ export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; s
           >
             <defs>
               <linearGradient id="activity" x2="0" y2="1">
-                <stop stopColor="#b49bff" />
-                <stop offset="1" stopColor="#8055ed" stopOpacity=".58" />
+                <stop stopColor="#7fc2ff" />
+                <stop offset="1" stopColor="#3a90df" stopOpacity=".58" />
               </linearGradient>
             </defs>
             {[0, 1, 2, 3, 4].map((i) => (

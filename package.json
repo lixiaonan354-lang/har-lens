@@ -14,7 +14,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0 && prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test --project=chromium",
+    "test:webkit": "playwright test --project=webkit"
   },
   "dependencies": {
     "@fontsource-variable/instrument-sans": "^6.0.0",

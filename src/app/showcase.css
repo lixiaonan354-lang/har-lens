@@ -15,17 +15,17 @@
 .tour-spotlight {
   pointer-events: none;
   border-radius: 15px;
-  outline: 2px solid #aa92ff;
+  outline: 2px solid #7cbeff;
   transition: all 0.18s;
   position: fixed;
   box-shadow:
     0 0 0 200vmax #03040bac,
-    0 0 20px #8f71ff80;
+    0 0 20px #65aaff66;
 }
 .tour-card,
 .tour-stress {
-  background: #191a25;
-  border: 1px solid #4b4567;
+  background: #1e2127;
+  border: 1px solid #424a57;
   border-radius: 16px;
   flex-direction: column;
   width: 372px;
@@ -56,7 +56,7 @@
 .tour-top span {
   font: 11px var(--font-mono);
   letter-spacing: 0.055em;
-  color: #bfadff;
+  color: #89c3ff;
 }
 .tour-top > div {
   gap: 4px;
@@ -162,4 +162,86 @@ body:has(.tour-layer) .inspector {
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.tour-card.step-2 {
+  width: 395px;
+}
+.tour-advisor {
+  margin-top: 15px;
+  padding: 13px 15px;
+  display: grid;
+  gap: 12px;
+  background: #11121b;
+  border-radius: 10px;
+  border: 1px solid #323246;
+}
+.tour-advisor .audit-profiles {
+  margin: 0;
+}
+.tour-advisor .segmented {
+  width: 100%;
+}
+.tour-advisor .segmented button {
+  flex: 1;
+  padding: 4px 6px;
+}
+.tour-fix {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12.5px;
+}
+.tour-fix strong {
+  font-weight: 520;
+}
+.tour-fix .fix-toggle {
+  padding: 3px 0 3px 6px;
+  flex-direction: row;
+  border: 0;
+}
+.tour-advisor p {
+  color: var(--color-teal);
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.tour-advisor .btn {
+  min-height: 32px;
+  font-size: 12px;
+  padding: 8px;
+}
+.tour-advisor .copy-toast {
+  position: static;
+  padding: 4px 6px;
+  line-height: 1.4;
+  font-size: 11px;
+}
+@media (max-width: 959px), (max-height: 660px) {
+  .tour-advisor {
+    gap: 7px;
+    margin-top: 10px;
+    padding: 9px;
+  }
+  .tour-card.step-2 .tour-actions {
+    margin-top: 10px;
+  }
+  .tour-fix {
+    font-size: 12px;
+  }
+  .tour-card.step-2 p {
+    font-size: 12px;
+  }
+}
+@media (max-height: 530px) and (min-width: 640px) {
+  .tour-card {
+    max-height: 93dvh;
+  }
+  .tour-card.step-2 {
+    width: 355px;
+    bottom: 3.5dvh;
+    padding: 10px 15px;
+  }
+  .tour-card.step-2 h2 {
+    margin: 3px 0;
+  }
 }

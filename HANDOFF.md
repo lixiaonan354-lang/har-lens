@@ -1,7 +1,5 @@
-# CARD-06-ADDON → CARD-FINAL
+# CARD-TOUCH → CARD-FINAL
 
-Branch `main`, implementation `checkpoint/card-06-addon`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-touch`. See TASK_BOARD.md for commit IDs.
 
-- Every regression now has a one-line hint in the table, including collapsed rows, and the PR export reuses the same text. The demo reviews API shows +184 ms TTFB offset by −12 ms queuing. A size-only regression directs attention to the payload.
-- All four gates passed with 88 tests. Chromium checked the hint, export, filters, swapping, ten viewport widths and a 10,000-pair comparison with changed build hashes.
-- CARD-FINAL can now complete the tour with profile, simulation and copy controls, add the production browser suite, measure stress performance, finish static delivery and publish the release notes. The existing `?tour=1` route and lazy tabs are at the preview checkpoint. Keep all previous tags.
+The recording browser, reversible four-step guide, mobile navigation and request sheet are in place. TypeScript, lint, 91 unit tests, production build and nine Playwright checks passed across Chromium and WebKit at /har-lens/. A separate root scan found no automated WCAG A/AA issues in nine states. Real iPhone hardware has not been tested. Next finish offline distribution, file and accessibility regression coverage, benchmark measurements, documentation and GitHub Pages automation. Pages is currently disabled at the repository level.

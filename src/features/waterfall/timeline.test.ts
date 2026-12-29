@@ -59,7 +59,7 @@ describe('timeline coordinates', () => {
     expect(hitTest(rows, 0, 90, 240, 500, window)).toBeNull()
   })
   it('keeps a bounded overscan window at the top, middle, and bottom of 10k rows', () => {
-    for (const top of [0, 319, 320, 235780, 399520]) {
+    for (const top of [0, 319, 320, 235780, 10000 * rowHeight - 480]) {
       const { start, end } = visibleSlice(top, 480, 10000)
       expect(start * rowHeight).toBeLessThanOrEqual(top)
       expect(end * rowHeight).toBeGreaterThanOrEqual(top + 480)

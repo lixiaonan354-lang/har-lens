@@ -1,3 +1,4 @@
+import { useSheet } from './useSheet'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, LockKeyhole, ShieldCheck, ShieldAlert, X } from 'lucide-react'
 import { phaseKeys, type NameValue, type NormalizedEntry } from '../../shared/types/har'
@@ -138,6 +139,7 @@ function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
 export function RequestInspector({ entry, onClose, previous, next, snapshot }: Props) {
   const [tab, setTab] = useState<InspectorTab>('Timing')
   const panel = useRef<HTMLElement>(null)
+  const sheet = useSheet(panel, onClose)
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
   const toggle = useWorkspace((s) => s.toggleShield)
   const fields = displayedFields(entry, shield || snapshot)
@@ -154,82 +156,90 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
     if (panel.current) panel.current.scrollTop = 0
   }, [entry.id])
   return (
-    <aside className="inspector" aria-label="Request inspector" tabIndex={-1} ref={panel}>
-      <div className="inspector-top">
-        <h2>Request inspector</h2>
-        <div className="flex items-center gap-1">
-          <button
-            className="icon-btn"
-            title="Previous request"
-            aria-label="Previous request"
-            disabled={!previous}
-            onClick={previous}
-          >
-            <ChevronUp />
-          </button>
-          <button
-            className="icon-btn"
-            title="Next request"
-            aria-label="Next request"
-            disabled={!next}
-            onClick={next}
-          >
-            <ChevronDown />
-          </button>
-          <button
-            className="icon-btn"
-            title="Close inspector (Esc)"
-            aria-label="Close inspector"
-            onClick={onClose}
-          >
-            <X />
-          </button>
-        </div>
-      </div>
-      <div className="inspector-content">
-        <div className="request-id">
-          <span style={{ color: categoryColor[entry.resourceCategory] }}>
-            {categoryShort[entry.resourceCategory]}
-          </span>
-          <h3>{entryName(entry)}</h3>
-        </div>
-        <span className="inspector-url">{fields.url}</span>
-        <div className="request-meta">
-          <span>{entry.method}</span>
-          <strong className={entry.status >= 400 || !entry.status ? 'text-danger' : 'text-teal'}>
-            {entry.status || 'Failed'} {entry.statusText}
-          </strong>
-          <span>{duration(entry.startTimeMs)} start</span>
-        </div>
-        <div className="inspector-tabs">
-          {tabs.map((t) => (
-            <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-              {t}
-            </button>
-          ))}
-        </div>
-        {tab === 'Timing' ? (
-          <Timing entry={entry} />
-        ) : tab === 'Summary' ? (
-          <Summary entry={entry} url={fields.url} />
-        ) : (
-          <>
+    <>
+      <button
+        className="inspector-scrim"
+        tabIndex={-1}
+        aria-label="Dismiss request"
+        onClick={onClose}
+      />
+      <aside className="inspector" aria-label="Request inspector" tabIndex={-1} ref={panel}>
+        <div className="inspector-top" {...sheet}>
+          <h2>Request inspector</h2>
+          <div className="flex items-center gap-1">
             <button
-              className={'inspector-shield ' + (shield || snapshot ? '' : 'off')}
-              onClick={toggle}
-              disabled={snapshot}
+              className="icon-btn"
+              title="Previous request"
+              aria-label="Previous request"
+              disabled={!previous}
+              onClick={previous}
             >
-              <Shield size={16} />
-              {snapshot ? 'Masked snapshot' : shield ? 'Privacy Shield on' : 'Privacy Shield off'}
+              <ChevronUp />
             </button>
-            <Pairs title="Request headers" pairs={fields.requestHeaders} />
-            <Pairs title="Response headers" pairs={fields.responseHeaders} />
-            {fields.queryString.length > 0 && (
-              <Pairs title="Query parameters" pairs={fields.queryString} />
-            )}
-          </>
-        )}
-      </div>
-    </aside>
+            <button
+              className="icon-btn"
+              title="Next request"
+              aria-label="Next request"
+              disabled={!next}
+              onClick={next}
+            >
+              <ChevronDown />
+            </button>
+            <button
+              className="icon-btn"
+              title="Close inspector (Esc)"
+              aria-label="Close inspector"
+              onClick={onClose}
+            >
+              <X />
+            </button>
+          </div>
+        </div>
+        <div className="inspector-content">
+          <div className="request-id">
+            <span style={{ color: categoryColor[entry.resourceCategory] }}>
+              {categoryShort[entry.resourceCategory]}
+            </span>
+            <h3>{entryName(entry)}</h3>
+          </div>
+          <span className="inspector-url">{fields.url}</span>
+          <div className="request-meta">
+            <span>{entry.method}</span>
+            <strong className={entry.status >= 400 || !entry.status ? 'text-danger' : 'text-teal'}>
+              {entry.status || 'Failed'} {entry.statusText}
+            </strong>
+            <span>{duration(entry.startTimeMs)} start</span>
+          </div>
+          <div className="inspector-tabs">
+            {tabs.map((t) => (
+              <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+                {t}
+              </button>
+            ))}
+          </div>
+          {tab === 'Timing' ? (
+            <Timing entry={entry} />
+          ) : tab === 'Summary' ? (
+            <Summary entry={entry} url={fields.url} />
+          ) : (
+            <>
+              <button
+                className={'inspector-shield ' + (shield || snapshot ? '' : 'off')}
+                onClick={toggle}
+                disabled={snapshot}
+              >
+                <Shield size={16} />
+                {snapshot ? 'Masked snapshot' : shield ? 'Privacy Shield on' : 'Privacy Shield off'}
+              </button>
+              <Pairs title="Request headers" pairs={fields.requestHeaders} />
+              <Pairs title="Response headers" pairs={fields.responseHeaders} />
+              {fields.queryString.length > 0 && (
+                <Pairs title="Query parameters" pairs={fields.queryString} />
+              )}
+            </>
+          )}
+        </div>
+      </aside>
+    </>
   )
 }

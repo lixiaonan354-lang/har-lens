@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Download, Layers3, X } from 'lucide-react'
 import { count, duration } from '../shared/format'
 import type { TourState } from './useShowcase'
+import { TourAdvisor } from './TourAdvisor'
 import './showcase.css'
 
 interface Props {
@@ -102,7 +103,7 @@ function Step({ tour, go, exit, stress }: Props) {
       info.protectedCount +
       ' sensitive fields. The file stayed in this browser.',
     'Waiting for the first byte took 1,620 ms on the recommendations API. The green segment separates server wait from download time.',
-    'Each finding links to the requests behind its score. Start with the six responses that took more than 600 ms to return a first byte.',
+    'Change sensitivity, switch on What-If and copy a fix generated from the server headers.',
     'The reviews API waited 184 ms longer despite a faster page load. Expand a matched pair or export a Markdown table for a pull request.',
   ]
   const [saved, setSaved] = useState(false)
@@ -134,6 +135,7 @@ function Step({ tour, go, exit, stress }: Props) {
         </div>
         <h2>{titles[step]}</h2>
         <p>{descriptions[step]}</p>
+        {step === 2 && <TourAdvisor dataset={baseline} />}
         {step === 1 && (
           <button className="text-btn extra" onClick={stress}>
             <Layers3 size={15} />
@@ -186,7 +188,7 @@ export default function Showcase(props: Props) {
   useEffect(() => {
     if (!tour.stress) return
     const handle = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !document.querySelector('.inspector')) exit()
+      if (e.key === 'Escape' && !document.querySelector('.inspector,dialog[open]')) exit()
     }
     document.addEventListener('keydown', handle, true)
     return () => document.removeEventListener('keydown', handle, true)

@@ -1,3 +1,4 @@
+import { useTimelineTouch } from './useTimelineTouch'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useWorkspace } from '../../app/store/workspace'
@@ -19,6 +20,8 @@ import {
 } from './timeline'
 
 interface Props {
+  extent: number
+  onRange: (range: TimeWindow) => void
   entries: NormalizedEntry[]
   selectedIndex: number
   sort: SortRule[]
@@ -42,12 +45,12 @@ const RequestRow = memo(function RequestRow({
     <button
       className="request-row"
       aria-pressed={selected}
-      aria-label={'Inspect ' + entryName(e) + ' at ' + duration(e.startTimeMs)}
       onClick={() => inspect(e.id)}
       data-index={index}
       tabIndex={-1}
       style={{ height: rowHeight }}
     >
+      <span className="sr-only">Inspect request </span>
       <span className="request-columns">
         <span className="row-name">
           <span style={{ color: categoryColor[e.resourceCategory] }}>
@@ -158,11 +161,21 @@ function BarTooltip({
   )
 }
 
-export function TimelineTable({ entries, selectedIndex, sort, onSort, range, markers }: Props) {
+export function TimelineTable({
+  entries,
+  selectedIndex,
+  sort,
+  onSort,
+  range,
+  markers,
+  extent,
+  onRange,
+}: Props) {
   const view = useRef<HTMLDivElement>(null)
   const header = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const { start, end, width, gutter, dpr } = useViewport(view, header, entries.length)
+  const touch = useTimelineTouch('table', range, extent, onRange, width)
   const ticks = useMemo(() => ticksFor(range, width), [range, width])
   const last = Math.min(end, entries.length)
   useLayoutEffect(() => {
@@ -223,6 +236,12 @@ export function TimelineTable({ entries, selectedIndex, sort, onSort, range, mar
       <div
         ref={view}
         className="scroll-viewport"
+        onPointerDown={touch.down}
+        onPointerMove={touch.move}
+        onPointerUp={touch.end}
+        onPointerCancel={touch.end}
+        onLostPointerCapture={touch.end}
+        onClickCapture={touch.blockAfterDrag}
         tabIndex={0}
         role="region"
         aria-label="Network requests. Use arrow keys to select a request."

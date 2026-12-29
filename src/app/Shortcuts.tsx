@@ -3,6 +3,7 @@ import { Dialog } from '../shared/Dialog'
 export function Shortcuts({ close }: { close: () => void }) {
   const keys = [
     ['?', 'Show keyboard shortcuts'],
+    ['⌘ / Ctrl + O', 'Open a HAR file'],
     ['/', 'Focus the request search'],
     ['↑ ↓', 'Select a request in Waterfall'],
     ['Esc', 'Close the inspector or current dialog'],

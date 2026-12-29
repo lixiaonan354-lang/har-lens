@@ -3,62 +3,9 @@
     --gutter: 16px;
   }
 }
-.samples,
 .sessions {
   margin-top: 30px;
 }
-.samples h2,
-.sessions h2 {
-  font-size: 16px;
-  font-weight: 570;
-  margin-bottom: 15px;
-}
-.demo-list {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--gutter);
-}
-.demo-list.compact {
-  grid-template-columns: auto;
-  gap: 10px;
-}
-.demo-card {
-  display: flex;
-  align-items: center;
-  text-align: left;
-  gap: 14px;
-  padding: 20px;
-  min-height: 90px;
-  border-radius: 14px;
-  border: 1px solid #2b2d39;
-  background: var(--color-surface);
-}
-.demo-card.slow {
-  --tone: #f2ae66;
-}
-.demo-card.fast {
-  --tone: #4fd9b0;
-}
-.demo-card.stress {
-  --tone: #78b0ff;
-}
-.demo-card:hover {
-  background: color-mix(in srgb, var(--tone) 5%, var(--color-surface));
-  border-color: color-mix(in srgb, var(--tone) 36%, #2b2d39);
-}
-.demo-card strong {
-  display: block;
-  letter-spacing: -0.012em;
-  font-size: 14px;
-  font-weight: 560;
-}
-.demo-detail {
-  display: block;
-  color: var(--color-muted);
-  font-size: 12px;
-  margin-top: 4px;
-}
-.demo-icon,
 .file-icon {
   height: 42px;
   width: 42px;
@@ -68,17 +15,6 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-}
-.demo-arrow {
-  color: #86889e;
-  margin-left: auto;
-  transition:
-    transform 0.2s,
-    color 0.2s;
-}
-.demo-card:hover .demo-arrow {
-  color: var(--tone);
-  transform: translate(2px, -2px);
 }
 .footer-tools,
 .footer-tools label,
@@ -101,8 +37,8 @@ input[type='checkbox'] {
   height: 14px;
 }
 .dragging .dropzone {
-  background-color: #57457a;
-  border-color: #ad92ff;
+  background-color: #356296;
+  border-color: #76baff;
 }
 .dragging .workspace:not(:empty) {
   outline: 1px dashed var(--color-accent);
@@ -203,7 +139,7 @@ body:has(.workspace) .site-footer {
   --tone: var(--color-accent);
   width: 45px;
   height: 45px;
-  background: #27213f;
+  background: #1d3047;
 }
 .record-title h1 {
   font-size: 22px;
@@ -227,7 +163,7 @@ body:has(.workspace) .site-footer {
 }
 .panel {
   background: var(--color-surface);
-  border-radius: 14px;
+  border-radius: 11px;
   border: 1px solid var(--color-line);
   padding: 20px;
   min-width: 0;
@@ -375,8 +311,8 @@ input.input[type='number'] {
 .chip-set button[aria-pressed='true'],
 .filter-more[aria-expanded='true'],
 .filter-details .text-btn[aria-pressed='true'] {
-  color: #c1afff;
-  background: #322849;
+  color: #90c8ff;
+  background: #1c3653;
 }
 .type-chips {
   border-right: 1px solid #313340;
@@ -404,7 +340,7 @@ input.input[type='number'] {
   font-size: 12px;
 }
 .segmented {
-  background: #0d0e15;
+  background: #101114;
   border-radius: 8px;
   padding: 3px;
   border: 1px solid #252635;
@@ -419,30 +355,6 @@ input.input[type='number'] {
   color: #ebebf8;
 }
 @media (min-width: 1170px) and (max-height: 840px) {
-  .hero {
-    padding: 18px 0;
-  }
-  .hero-loupe {
-    height: min(38vh, 311px);
-    min-height: 234px;
-  }
-  .hero h1 {
-    font-size: clamp(48px, 7.6vh, 65px);
-  }
-  .hero-text p {
-    font-size: 16px;
-    margin-top: 12px;
-  }
-  .help-link {
-    margin-top: 15px;
-  }
-  .dropzone {
-    min-height: 145px;
-    padding: 27px 24px;
-  }
-  .samples {
-    margin-top: 25px;
-  }
   .site-footer {
     margin-top: 29px;
     padding: 17px 0;
@@ -451,13 +363,6 @@ input.input[type='number'] {
 @media (max-width: 1099px) {
   :root {
     --gutter: 13px;
-  }
-  .demo-card {
-    padding: 14px;
-    gap: 10px;
-  }
-  .demo-card strong {
-    font-size: 13px;
   }
   .filter-row {
     flex-wrap: wrap;
@@ -475,19 +380,6 @@ input.input[type='number'] {
   }
   .panel {
     padding: 17px;
-  }
-}
-@media (max-width: 900px) {
-  .demo-list {
-    grid-template-columns: auto;
-    gap: 10px;
-  }
-  .demo-card {
-    min-height: 72px;
-    gap: 14px;
-  }
-  .demo-card strong {
-    font-size: 14px;
   }
 }
 @media (max-width: 720px) {
@@ -519,9 +411,6 @@ input.input[type='number'] {
   }
   .footer-tools label {
     white-space: nowrap;
-  }
-  .samples {
-    margin-top: 24px;
   }
   .type-chips button {
     padding-inline: 9px;
@@ -576,5 +465,22 @@ input.input[type='number'] {
   }
   .type-chips button {
     padding-inline: 6px;
+  }
+}
+/* A single metric strip keeps related readings on one baseline. */
+#root :is(.metrics, .diff-kpis) {
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-line);
+}
+#root :is(.metrics, .diff-kpis) > .panel {
+  border: 0;
+  border-radius: 0;
+}
+@media (min-width: 901px) {
+  #root :is(.metrics, .diff-kpis) > .panel {
+    padding: 18px clamp(12px, 1.55vw, 25px);
   }
 }

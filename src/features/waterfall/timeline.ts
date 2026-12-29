@@ -1,7 +1,7 @@
 import { phaseKeys, type NormalizedEntry, type PhaseKey } from '../../shared/types/har'
 import { entryName } from '../../shared/format'
 
-export const rowHeight = 40
+export const rowHeight = 44
 const overscan = 8
 export interface TimeWindow {
   start: number

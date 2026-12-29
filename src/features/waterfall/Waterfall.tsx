@@ -117,6 +117,8 @@ export default function Waterfall({
         </select>
       </div>
       <TimelineTable
+        extent={extent}
+        onRange={setRange}
         entries={rows}
         selectedIndex={index}
         sort={sort}

@@ -1,3 +1,5 @@
+import { useTimelineTouch } from './useTimelineTouch'
+import { panWindow } from './gestures'
 import { useCallback, useEffect, useMemo, useRef, type PointerEvent } from 'react'
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import type { NormalizedEntry } from '../../shared/types/har'
@@ -13,6 +15,7 @@ interface Props {
 }
 
 export function Minimap({ entries, extent, range, onChange }: Props) {
+  const touch = useTimelineTouch('overview', range, extent, onChange)
   const ref = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
   const queue = useCallback(
@@ -48,6 +51,8 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
     return Math.max(0, Math.min(extent, ((e.clientX - rect.left) / rect.width) * extent))
   }
   function startDrag(e: PointerEvent<HTMLDivElement>) {
+    touch.down(e)
+    if (e.pointerType === 'touch') return
     if (e.button !== 0) return
     e.currentTarget.setPointerCapture(e.pointerId)
     const anchor = time(e)
@@ -63,6 +68,7 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
     drag.current = { anchor, window: range, mode }
   }
   function move(e: PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === 'touch') return touch.move(e)
     if (!drag.current) return
     const now = time(e)
     const { window: w, mode, anchor } = drag.current
@@ -78,7 +84,16 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
       e.preventDefault()
       const time = ((e.clientX - el.getBoundingClientRect().left) / el.clientWidth) * extent
       const anchor = Math.max(0, Math.min(1, (time - range.start) / (range.end - range.start)))
-      queue(zoom(range, e.deltaY < 0 ? 0.78 : 1.28, extent, anchor))
+      const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientHeight : 1
+      const span = range.end - range.start
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        queue(panWindow(range, extent, (span * e.deltaX * scale) / el.clientWidth))
+        return
+      }
+      const factor = Math.exp(
+        Math.max(-0.7, Math.min(0.7, e.deltaY * scale * (e.ctrlKey ? 0.013 : 0.003))),
+      )
+      queue(zoom(range, factor, extent, anchor))
     }
     el.addEventListener('wheel', wheel, { passive: false })
     return () => el.removeEventListener('wheel', wheel)
@@ -121,10 +136,16 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
         ref={ref}
         onPointerDown={startDrag}
         onPointerMove={move}
-        onLostPointerCapture={() => {
+        onPointerCancel={(e) => {
+          touch.end(e)
           drag.current = null
         }}
-        onPointerUp={() => {
+        onLostPointerCapture={(e) => {
+          touch.end(e)
+          drag.current = null
+        }}
+        onPointerUp={(e) => {
+          touch.end(e)
           drag.current = null
         }}
         onDoubleClick={reset}
@@ -133,14 +154,14 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
         <svg viewBox={'0 0 ' + slots * 10 + ' 40'} aria-hidden="true" preserveAspectRatio="none">
           <defs>
             <linearGradient id="map-fill" x2="0" y2="1">
-              <stop stopColor="#9572f0" stopOpacity=".65" />
-              <stop offset="1" stopColor="#6550ac" stopOpacity=".19" />
+              <stop stopColor="#65aeed" stopOpacity=".65" />
+              <stop offset="1" stopColor="#3d79ad" stopOpacity=".19" />
             </linearGradient>
           </defs>
           <path
             d={activityPath}
             fill="url(#map-fill)"
-            stroke="#ad96ff"
+            stroke="#73baff"
             strokeWidth="1.4"
             vectorEffect="non-scaling-stroke"
           />
@@ -153,6 +174,7 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
           }}
         />
       </div>
+      <p className="touch-tip">Pinch to zoom · Drag to pan · Double-tap here to reset</p>
     </div>
   )
 }

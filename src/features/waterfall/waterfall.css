@@ -1,6 +1,6 @@
 .panel.waterfall {
   padding: 0;
-  background: #12131a;
+  background: #17191d;
   --meta-width: clamp(590px, 45vw, 715px);
   --columns: minmax(0, 1fr) 66px 82px 74px 94px 78px;
 }
@@ -43,7 +43,7 @@
   position: relative;
   overflow: hidden;
   border-radius: 6px;
-  background: #0c0d15;
+  background: #101215;
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -57,10 +57,10 @@
 .brush-selection {
   position: absolute;
   inset-block: 0;
-  border: 1px solid #9476f2;
+  border: 1px solid #5c9ee7;
   border-inline-width: 2px;
   box-shadow: 0 0 0 200vw #0a0916aa;
-  background: #8f63ff13;
+  background: #57a2ee18;
   border-radius: 5px;
   pointer-events: none;
 }
@@ -72,7 +72,7 @@
   top: 20%;
   height: 60%;
   width: 5px;
-  background: #b598ff;
+  background: #75beff;
   border-radius: 3px;
 }
 .brush-selection::before {
@@ -179,7 +179,7 @@
   overflow: auto;
   position: relative;
   max-height: clamp(360px, calc(100svh - 445px), 820px);
-  scrollbar-color: #3e3f51 #151620;
+  scrollbar-color: #3e3f51 #181a1f;
   scrollbar-width: thin;
   border-radius: 0 0 14px 14px;
   overscroll-behavior: contain;
@@ -201,17 +201,17 @@
   font: 11.8px var(--font-mono);
   color: #b5b7cb;
   border-bottom: 1px solid #242531;
-  background: #13141c;
+  background: #17191d;
   transition: none;
 }
 .request-row:nth-child(even) {
-  background: #161720;
+  background: #1b1d21;
 }
 .request-row:hover {
   background: #222331;
 }
 .request-row[aria-pressed='true'] {
-  background: #302948;
+  background: #193452;
   box-shadow: inset 3px 0 var(--color-violet);
 }
 .request-row .status-2 {
@@ -291,7 +291,7 @@
   position: fixed;
   inset: 0 0 0 auto;
   width: min(474px, 100%);
-  background: #14151d;
+  background: #191b1f;
   border-left: 1px solid #36364a;
   overflow: auto;
   box-shadow: -24px 0 70px #04050b7a;
@@ -312,7 +312,7 @@
 .inspector-top {
   position: sticky;
   top: 0;
-  background: #161720;
+  background: #1b1d21;
   z-index: 1;
   height: 62px;
   border-bottom: 1px solid var(--color-line);
@@ -422,7 +422,7 @@
 .timing-note {
   padding: 16px;
   margin-top: 23px;
-  background: #221f35;
+  background: #172433;
   border-radius: 11px;
   border: 1px solid #363151;
   font-size: 13px;

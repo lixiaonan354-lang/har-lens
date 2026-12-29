@@ -63,3 +63,7 @@ Preserve the earlier commits and their annotated tags. The additional scope arri
 - CARD-05-ADDON [H] upgrades diagnostics to Relaxed, Standard and Strict profiles. Recompute eight rules, four subscores and the health score. Generate ROI-ranked fixes using observed stack, origin, filename, MIME type and phase evidence. Include a three-action plan, copyable snippets, per-finding simulation, quick wins, reset and bounded score, byte and time estimates. Provide privacy-safe Markdown, JSON and compact AI context. Enrich synthetic Demo A with Nginx and hashed asset headers. Test all modes, estimates, snippets and redaction.
 - CARD-06-ADDON [H] gives every regression a one-line hint based on the dominant phase increase, with tests. Distinguish a size-only regression from a timing change.
 - CARD-FINAL [H] connects sensitivity switching, What-If previews and snippet copy to the four-step tour and browser tests. Verify both root and subpath loading. Publish measured benchmarks with reproduction details. Keep recommendations local and require human review before applying changes.
+
+## Touch and visual design
+
+Keep the same browser application on iPhone, iPad and desktop. Preserve native vertical scrolling, anchored pinch zoom and pan, a dismissible request sheet, safe-area spacing, keyboard alternatives and reduced motion. Use functional data previews and concise controls. Prefer measured WebKit and Chromium behavior over unsupported performance claims. Ship an installable, offline-capable static build with no capture data in the application cache.

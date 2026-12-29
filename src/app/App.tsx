@@ -4,7 +4,7 @@ import { Shortcuts } from './Shortcuts'
 import { demos } from '../features/demo/presets'
 import { LockKeyhole, ArrowUpRight, Keyboard } from 'lucide-react'
 import { AppHeader } from './AppHeader'
-import { Welcome, DropPrompt } from './Welcome'
+import { Welcome } from './Welcome'
 import { useWorkspace } from './store/workspace'
 import { Workspace } from './Workspace'
 import { useImport } from '../features/parser/useImport'
@@ -31,6 +31,13 @@ export function App() {
   const intake = useImport()
   const browse = () => fileInput.current?.click()
   const guide = useShowcase(intake)
+  async function openSample(id?: string) {
+    if (await intake.loadDemo(demos[0])) {
+      const state = useWorkspace.getState()
+      if (id) state.inspect(id)
+      else state.navigate('waterfall')
+    }
+  }
   const launch = useEffectEvent(() => {
     const args = new URLSearchParams(window.location.search)
     if (args.get('tour') === '1') {
@@ -51,8 +58,13 @@ export function App() {
   useEffect(() => {
     const handle = window.setTimeout(() => launch(), 0)
     const shortcuts = (event: KeyboardEvent) => {
-      if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]'))
+      if (document.querySelector('dialog[open]')) return
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'o') {
+        event.preventDefault()
+        fileInput.current?.click()
         return
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return
       if (
         event.target instanceof HTMLElement &&
         event.target.closest('input,textarea,select,[contenteditable=true]')
@@ -153,12 +165,14 @@ export function App() {
               <Workspace dataset={dataset} onBrowse={browse} />
             </div>
           ) : (
-            <Welcome tab={tab} onTour={guide.start}>
-              <DropPrompt onBrowse={browse} />
-              <section className="samples">
-                <h2>Try a demo</h2>
-                <DemoList onSelect={intake.loadDemo} />
-              </section>
+            <Welcome
+              tab={tab}
+              onTour={guide.start}
+              onOpen={openSample}
+              onCompare={intake.compareDemo}
+              onBrowse={browse}
+            >
+              <DemoList onSelect={intake.loadDemo} />
             </Welcome>
           )}
         </Suspense>
