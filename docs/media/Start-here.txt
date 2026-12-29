@@ -1,0 +1,36 @@
+HAR Lens
+========
+
+中文
+
+1. 把整个压缩包解压到一个文件夹。电脑上双击 HAR-Lens.html，用桌面浏览器打开。
+2. 点右上角地球图标选择简体中文。在左侧的「版本对比」里打开两个文件。
+   基准版本 v1     har-lens-practice.har
+   目标版本 v2     har-lens-practice-slower.har
+3. 找到变慢的那条请求，展开检查等待响应和下载分别变化了多少。
+4. 点「导出 Markdown 对比报告」，对照随附的 har-lens-practice-report.md。
+
+参考结果
+
+两份模拟记录各有 6 条请求，只有 products 的等待时间从 840 增至 1040 毫秒。
+这一条请求总耗时增加 200 毫秒，传输量没变。
+
+看自己的网页时点「新手图解」，跟着示意操作即可。在手机上建议使用 HTTPS 网页。
+若企业浏览器禁止运行本地 HTML，请使用获准的网页部署或本地开发版，保留浏览器安全设置。
+真实 HAR 可能包含私密信息，只在可信设备本地打开，分享报告前检查域名和路径。
+
+English
+
+1. Extract the files. Open HAR-Lens.html in a desktop browser.
+2. Select Version Diff. Load har-lens-practice.har as the baseline and har-lens-practice-slower.har as the target.
+3. Expand the regression and review its timing breakdown. Export the Markdown report in your chosen language.
+4. Compare the values with har-lens-practice-report.md. The reference report is in Simplified Chinese.
+
+Both recordings contain six fictional requests. Only the products request changed.
+Waiting for the first byte rose from 840 to 1040 ms. Duration increased by 200 ms with no transfer change.
+
+For your own capture, follow New to HAR? on the landing screen. Keep private HAR files on a trusted device and review hostnames and paths before sharing a report.
+If your browser blocks local HTML, use a trusted HTTPS deployment or the local development build.
+
+Source and instructions
+https://github.com/lixiaonan354-lang/har-lens

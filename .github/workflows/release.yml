@@ -1,0 +1,78 @@
+name: Prepare release downloads
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag with a draft on GitHub
+        type: string
+        required: true
+        default: v1.0.0-showcase
+
+permissions:
+  contents: read
+concurrency:
+  group: showcase-downloads
+  cancel-in-progress: false
+env:
+  TAG_NAME: ${{ inputs.tag }}
+
+jobs:
+  package:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check the selected release tag
+        run: |
+          [[ "$TAG_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[a-z0-9.-]+)?$ ]]
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - name: Build the portable app from the tag
+        run: |
+          git worktree add --detach "$RUNNER_TEMP/source" "refs/tags/$TAG_NAME"
+          cd "$RUNNER_TEMP/source"
+          npm ci
+          npm run build:offline
+      - name: Assemble and verify the six downloads
+        run: |
+          node scripts/package-showcase.mjs "$RUNNER_TEMP/source"
+          mv .cache/showcase/files "$RUNNER_TEMP/showcase"
+          cd "$RUNNER_TEMP/showcase"
+          sha256sum -c HAR-Lens-SHA256SUMS.txt
+          unzip -t HAR-Lens-Starter.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: showcase
+          path: ${{ runner.temp }}/showcase/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  attach:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: showcase
+          path: downloads
+      - name: Attach verified files to an existing draft
+        working-directory: downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum -c HAR-Lens-SHA256SUMS.txt
+          test "$(gh release view "$TAG_NAME" --json isDraft --jq '.isDraft')" = true
+          gh release upload "$TAG_NAME" HAR-Lens.html HAR-Lens-Starter.zip HAR-Lens-mobile.mp4 \
+            har-lens-demo-en.mp4 har-lens-demo.mp4 har-lens-practice.har HAR-Lens-SHA256SUMS.txt
+          gh release view "$TAG_NAME" --json assets --jq '.assets[] | [.name,.size] | @tsv' >> "$GITHUB_STEP_SUMMARY"

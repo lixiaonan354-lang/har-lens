@@ -4,6 +4,8 @@ HAR Lens 帮你看清一次网页加载中，每个请求的时间花在哪里�
 
 [返回项目首页](../README.md) · [下载离线版和演示录像](https://github.com/lixiaonan354-lang/har-lens/releases) · [查看对比报告](examples/comparison.md)
 
+[40 秒手机操作](media/HAR-Lens-mobile.mp4) · [60 秒中文演示](media/har-lens-demo.mp4) · [练习文件参考答案](examples/practice.zh-CN.md)
+
 ## 第一次用，先试这 3 步
 
 1. 在电脑浏览器打开下载好的 `HAR-Lens.html`，或打开已经部署的网页。点右上角的地球图标，选择「简体中文」。

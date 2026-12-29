@@ -8,6 +8,8 @@
 
 [Portable HTML and videos](https://github.com/lixiaonan354-lang/har-lens/releases) · [中文使用指南](docs/README.zh-CN.md) · [Example comparison](docs/examples/comparison.md) · [Measurements](docs/BENCHMARKS.md)
 
+[Watch the 60-second investigation](docs/media/har-lens-demo-en.mp4) · [See the touch controls](docs/media/HAR-Lens-mobile.mp4)
+
 ![A request waterfall for an e-commerce page. Request names, transfer sizes and timings line up with the colored network phases.](docs/images/waterfall.png)
 
 ## A regression hidden by the page total

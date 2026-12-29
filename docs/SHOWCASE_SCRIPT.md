@@ -33,3 +33,21 @@ Use 1440 × 900 for desktop and 390 × 844 at 2× for the phone. Move the cursor
 - [x] [Report](examples/comparison.md) · inspect the exported comparison for masked or omitted fields before publishing
 
 For a separate touch clip, open the rail from the left edge, hold Diagnostics and drag it above Waterfall. Close the rail, swipe through the import lesson and open the language sheet. Pull down to dismiss each layer. Finish by selecting and dismissing a request on the timeline. Keep vertical scrolling visible during the recording.
+
+## Rebuild the downloads
+
+The [desktop walkthrough](media/har-lens-demo-en.mp4), [Chinese walkthrough](media/har-lens-demo.mp4) and [touch recording](media/HAR-Lens-mobile.mp4) use the built-in samples. The touch overlay visualizes contact points during playback. The screen recordings are documentation and stay outside the application bundle.
+
+On Linux with Node 24 and Info-ZIP, run these commands after installing dependencies.
+
+```sh
+npm run build:offline
+node scripts/package-showcase.mjs
+cd .cache/showcase/files
+sha256sum -c HAR-Lens-SHA256SUMS.txt
+unzip -t HAR-Lens-Starter.zip
+```
+
+The starter kit contains the portable app and a controlled comparison. Both recordings have six synthetic requests. For the second file, increase the wait of `/products` by 200 ms and adjust its total duration by the same amount. The script does this automatically and includes the [reference result](examples/practice.zh-CN.md).
+
+For a tagged version, the manual [Prepare release downloads](../.github/workflows/release.yml) workflow builds the application and sample data from the specified tag. Documentation media and the packaging script come from `main`. Run it on `main` for an existing draft, check its file digests and publish after review. This workflow never publishes a draft, replaces an existing attachment or moves a tag.

@@ -23,4 +23,10 @@ Use Node 24 and `npm ci`. Rebuild the web app before the portable file. Run `npx
 
 CI runs on pushes and pull requests. After verification on `main`, the Pages workflow deploys if Pages is enabled. For initial setup select GitHub Actions under Settings → Pages and run the deployment workflow on `main`. The repository integration could push code and tags but lacked permission to enable Pages at release preparation. The optional Vercel build serves `dist/`.
 
+### Release downloads
+
+The tagged application is unchanged. The follow-up `checkpoint/card-distribution` adds documentary recordings, bilingual starter instructions, a clean-room packaging script and a manually dispatched draft-attachment workflow. The original GitHub connection accepted release metadata but the separate asset endpoint refused an upload. Use [the documented release procedure](docs/SHOWCASE_SCRIPT.md#rebuild-the-downloads) to assemble files and verify checksums. Keep the application version and the documentation checkpoint separate.
+
+The release tag was checked out from a restored Git bundle. With fresh locked dependencies it reproduced the tested HTML and the same starter ZIP as the working copy. Both attachments passed checksum and archive verification. Two real file picker imports of the controlled fixtures yielded one regression with +200 ms waiting and an unchanged transfer size. The distribution follow-up passed typecheck, lint, all 106 unit and component checks, the web and portable builds and actionlint. The application and deployment outputs are byte-identical to the build exercised by the 47 browser checks.
+
 The planned cards are complete. Preserve the release tag. Start future work from the latest `main` and use a new milestone for any follow-up. See [the demo script](docs/SHOWCASE_SCRIPT.md) and [Chinese guide](docs/README.zh-CN.md).
