@@ -1,8 +1,9 @@
+import type { DemoId } from '../features/demo/presets'
 import type { DatasetInfo, NormalizedEntry } from '../shared/types/har'
 import type { ParserInput, ParseProgress } from '../features/parser/parse'
 
 export interface ParseTask {
-  input: ParserInput
+  input: ParserInput | { demo: DemoId }
   name: string
   save: boolean
 }

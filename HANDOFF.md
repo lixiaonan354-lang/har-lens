@@ -1,7 +1,7 @@
-# CARD-02 → CARD-03
+# CARD-03 → CARD-04
 
-Branch `main`, implementation `checkpoint/card-02`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-03`. See TASK_BOARD.md for commit IDs.
 
-- Added HAR domain models, reusable summarization, redaction and the worker protocol. The parser client returns a cancellable job. A transferred ArrayBuffer is consumed.
-- Four gates passed. 19 tests cover timing, errors, a 5,000-entry archive, privacy, abort and storage. A real browser parsed a synthetic 55 MiB file, sent all five stages and successfully cancelled a separate job.
-- CARD-03 should connect startParse to the UI, add a worker demo source and share filters across tabs. Session storage is optional, and persisted snapshots intentionally cannot reveal masked values. Read the privacy notes in ADR 002.
+- Dashboard, intake, synthetic recordings, opt-in local history and shared filters are wired through the workspace store.
+- All four gates passed with 28 tests. Chromium verified three demos, malformed input recovery, a file drop, toggling the shield, reloading a snapshot and clearing history at a 390 px viewport.
+- CARD-04 should replace the temporary timeline summary in Workspace. Use the existing filtered entries and the store's inspect action. Overview spotlight items already select the request and navigate. Respect snapshot redaction in the inspector and always sanitize copy actions.

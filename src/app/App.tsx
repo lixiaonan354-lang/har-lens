@@ -1,41 +1,119 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { LockKeyhole, ArrowUpRight } from 'lucide-react'
 import { AppHeader } from './AppHeader'
 import { Welcome, DropPrompt } from './Welcome'
-import type { WorkspaceTab } from './navigation'
+import { useWorkspace } from './store/workspace'
+import { Workspace } from './Workspace'
+import { useImport } from '../features/parser/useImport'
+import { ImportStatus, Sessions } from '../features/parser/Intake'
+import { DemoList } from '../features/demo/DemoList'
+import { Dialog } from '../shared/Dialog'
+import './workspace.css'
 
 export function App() {
-  const [tab, setTab] = useState<WorkspaceTab>('overview')
-  const [shield, setShield] = useState(true)
-  const [notice, setNotice] = useState('')
+  const fileInput = useRef<HTMLInputElement>(null)
+  const [demosOpen, setDemosOpen] = useState(false)
+  const [hover, setHover] = useState(false)
+  const dataset = useWorkspace((s) => s.primaryDataset)
+  const tab = useWorkspace((s) => s.activeTab)
+  const navigate = useWorkspace((s) => s.navigate)
+  const shield = useWorkspace((s) => s.privacyShieldEnabled)
+  const toggle = useWorkspace((s) => s.toggleShield)
+  const remember = useWorkspace((s) => s.remember)
+  const setRemember = useWorkspace((s) => s.setRemember)
+  const intake = useImport()
+  const browse = () => fileInput.current?.click()
   return (
     <>
       <AppHeader
         tab={tab}
-        onTab={setTab}
+        onTab={navigate}
         shield={shield}
-        onToggle={() => setShield(!shield)}
-        onDemo={() => setNotice('Demo recordings will be available with the dashboard.')}
+        onToggle={toggle}
+        onDemo={() => setDemosOpen(true)}
       />
-      <main>
-        <Welcome tab={tab}>
-          <DropPrompt
-            onBrowse={() =>
-              setNotice('Local import will be available when the parser is connected.')
-            }
-          />
-          <p role="status" className="subtle mt-5 text-center">
-            {notice}
-          </p>
-        </Welcome>
+      <main
+        className={hover ? 'dragging' : ''}
+        onDragOver={(e) => {
+          e.preventDefault()
+          if (e.dataTransfer.types.includes('Files')) setHover(true)
+        }}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(false)
+        }}
+        onDrop={(e) => {
+          e.preventDefault()
+          setHover(false)
+          if (e.dataTransfer.files.length > 1)
+            intake.setError('Please drop one recording at a time.')
+          else if (e.dataTransfer.files[0]) intake.loadFile(e.dataTransfer.files[0])
+        }}
+      >
+        <input
+          ref={fileInput}
+          type="file"
+          hidden
+          aria-label="Import recording"
+          accept=".har,.json"
+          onChange={(e) => {
+            if (e.target.files?.[0]) intake.loadFile(e.target.files[0])
+            e.target.value = ''
+          }}
+        />
+        <ImportStatus
+          progress={intake.progress}
+          error={intake.error}
+          onCancel={intake.cancel}
+          onDismiss={() => intake.setError('')}
+        />
+        {demosOpen && (
+          <Dialog title="Load a demo" onClose={() => setDemosOpen(false)}>
+            <p className="subtle mt-2 mb-5">
+              Try a synthetic recording using the same local parser as your files.
+            </p>
+            <DemoList
+              compact
+              onSelect={(demo) => {
+                setDemosOpen(false)
+                intake.loadDemo(demo)
+              }}
+            />
+          </Dialog>
+        )}
+        {dataset ? (
+          <div className="workspace">
+            <Workspace dataset={dataset} onBrowse={browse} />
+          </div>
+        ) : (
+          <Welcome tab={tab}>
+            <DropPrompt onBrowse={browse} />
+            <section className="samples">
+              <h2>Try a demo</h2>
+              <DemoList onSelect={intake.loadDemo} />
+            </section>
+          </Welcome>
+        )}
+        <div className={dataset ? 'workspace' : 'welcome'}>
+          <Sessions onRestore={intake.restore} onError={intake.setError} />
+        </div>
       </main>
       <footer className="site-footer">
         <span>
           <LockKeyhole size={14} /> Your data stays on this device
         </span>
-        <a href="https://github.com/lixiaonan354-lang/har-lens" target="_blank" rel="noreferrer">
-          GitHub <ArrowUpRight size={14} />
-        </a>
+        <div className="footer-tools">
+          <label title="Keep up to five masked snapshots of imported files in this browser. Demo recordings are never saved.">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+            />{' '}
+            Save masked history
+          </label>
+          <a href="https://github.com/lixiaonan354-lang/har-lens" target="_blank" rel="noreferrer">
+            GitHub <ArrowUpRight size={14} />
+          </a>
+        </div>
       </footer>
     </>
   )

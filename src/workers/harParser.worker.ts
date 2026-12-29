@@ -1,3 +1,4 @@
+import { demoArchive } from '../features/demo/generate'
 import { parseArchive } from '../features/parser/parse'
 import { persistSession } from '../features/parser/sessionStorage'
 import type { ParseTask, ParserEvent } from './messages'
@@ -8,7 +9,11 @@ function emit(event: ParserEvent) {
 
 self.onmessage = async ({ data }: MessageEvent<ParseTask>) => {
   try {
-    const dataset = await parseArchive(data.input, data.name, (progress) =>
+    const input =
+      typeof data.input === 'object' && 'demo' in data.input
+        ? demoArchive(data.input.demo)
+        : data.input
+    const dataset = await parseArchive(input, data.name, (progress) =>
       emit({ kind: 'progress', progress }),
     )
     const { entries, ...info } = dataset
