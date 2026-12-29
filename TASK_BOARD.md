@@ -10,7 +10,7 @@
 | CARD-06 | H | Matching and version comparison | Done | a7a7eaaec37960914f3e108fdf069735ab52142d | checkpoint/card-06 |
 | CARD-PREVIEW | H | Guided demo shell, lazy tabs and shortcuts | Done | ad827582f51648e66f248a9ff38b3370290f90d1 | checkpoint/card-preview |
 | CARD-05-ADDON | H | Sensitivity, context-aware fixes, Top 3, What-If and redacted exports | Done | ae17410ab5c1de9f775b5816fea9f28b315c0660 | checkpoint/card-05-addon |
-| CARD-06-ADDON | H | Per-regression root-cause hints and tests | Done | checkpoint/card-06-addon^{commit} | checkpoint/card-06-addon |
+| CARD-06-ADDON | H | Per-regression root-cause hints and tests | Done | 81d896fac49e6003dbb15eb9629ef269879b1270 | checkpoint/card-06-addon |
 | CARD-FINAL | H | Interactive fix tour, E2E, benchmarks and delivery | Pending | — | v1.0.0-showcase |
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.
