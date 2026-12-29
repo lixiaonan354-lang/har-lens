@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+!.env.example
+*.log
+*.har
+*.har.*
+*.tsbuildinfo
+playwright-report/
+test-results/
+.cache/
+.DS_Store
+.idea/
+.vscode/
