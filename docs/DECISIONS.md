@@ -25,3 +25,9 @@ A 40 CSS pixel row and one native scroll container drive both the React table an
 Zoom, hit testing and rendering use the same linear projection. CSS geometry is measured before rounding bitmap dimensions for the device pixel ratio. Drawing costs O(v × p + t) for v rendered rows, p phases and t ticks. The virtual DOM and backing bitmap depend on viewport size, not total row count. Sorting takes O(n log n) and the ordered copy takes O(n) space. Hold Shift while clicking another column to add a sort key.
 
 Copy uses only a masked HTTP(S) URL, a validated verb and a small allowlist of headers. It never includes the body or credential headers, regardless of the live inspection preference.
+
+## 005 · CARD-05 — Explain each finding and limit exported data
+
+Treat thresholds as configurable code-level heuristics. Each rule emits IDs, a measured or estimated magnitude, context and a concrete action. The four categories start at 100. Subtract 32, 21 or 10 for a critical, warning or informational finding, then 4 per additional request with a 20-point cap on that addition. Clamp the category at zero, record the applied penalty, then round the unweighted average. Scores apply to the whole capture, independently of display filters. A 100 means none of the eight rules fired, not that a page passes Web Vitals.
+
+The duplicate check lists successful repeats after the first occurrence. Intentional polling is possible. The compression estimate assumes a 60% body reduction. Time and byte impacts can overlap, so the dashboard does not sum them as predicted savings. The report builds a new projection containing origin and path only for affected URLs. It excludes filenames, headers, query strings, credentials, fragments and bodies. Review paths before sharing. Markdown lists five examples per finding, JSON includes all IDs.

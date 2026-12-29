@@ -1,0 +1,340 @@
+.diagnostic-summary {
+  display: grid;
+  grid-template-columns: 1.68fr 1fr;
+  gap: var(--gutter);
+}
+.health {
+  display: flex;
+  align-items: center;
+  gap: clamp(25px, 3vw, 50px);
+  padding: 23px 32px;
+}
+.score-meter {
+  position: relative;
+  width: clamp(100px, 10vw, 140px);
+  flex-shrink: 0;
+}
+.score-meter > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-meter strong {
+  font: 600 39px/1.15 var(--font-display);
+  letter-spacing: -0.045em;
+}
+.score-meter span {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+.score-details {
+  flex: 1;
+}
+.diagnostics h2 {
+  font-size: 17px;
+  font-weight: 560;
+}
+.subscores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 32px;
+  margin-top: 19px;
+}
+.subscores > div > div,
+.penalty {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-secondary);
+  font-size: 12.5px;
+  text-transform: capitalize;
+}
+.subscores strong {
+  font: 13px var(--font-mono);
+  color: var(--color-ink);
+}
+.subscores span {
+  border-radius: 8px;
+  display: block;
+  height: 6px;
+  background: #2b2d3b;
+  margin-top: 8px;
+}
+.subscores i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+}
+.score-help {
+  display: grid;
+  gap: 13px;
+  margin-top: 18px;
+  color: var(--color-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+.export-options {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 21px 25px;
+}
+.export-options .panel-heading {
+  margin: 0;
+}
+.export-options p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  max-width: 450px;
+  line-height: 1.6;
+}
+.export-options p svg {
+  color: var(--color-teal);
+  transform: translateY(3px);
+}
+.export-options .btn {
+  font-size: 12.5px;
+  padding: 9px 13px;
+}
+.findings-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin: 26px 0 16px;
+}
+.findings-heading .chip-set button {
+  text-transform: capitalize;
+  gap: 6px;
+}
+.findings-heading .chip-set span {
+  font: 11px var(--font-mono);
+  opacity: 0.85;
+}
+.findings {
+  display: grid;
+  gap: 11px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel.finding {
+  padding: 0;
+  overflow: hidden;
+}
+.finding.critical {
+  --tone: var(--color-danger);
+}
+.finding.warning {
+  --tone: var(--color-warn);
+}
+.finding.info {
+  --tone: var(--color-sky);
+}
+.finding-trigger {
+  display: grid;
+  grid-template-columns: 98px minmax(0, 1fr) 130px 130px 22px;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+  padding: 16px 20px;
+}
+.finding-trigger:hover {
+  background: #1c1d27;
+}
+.finding-trigger strong {
+  font-size: 14px;
+  font-weight: 550;
+}
+.severity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 530;
+  color: var(--tone);
+  width: fit-content;
+  background: color-mix(in srgb, var(--tone) 10%, transparent);
+  padding: 5px 8px;
+  border-radius: 6px;
+  text-transform: capitalize;
+}
+.penalty {
+  color: var(--color-muted);
+}
+.issue-count {
+  font-size: 12.5px;
+  color: var(--color-secondary);
+}
+.finding-trigger > svg {
+  color: var(--color-muted);
+  transition: transform 0.15s;
+}
+.finding-trigger[aria-expanded='true'] > svg {
+  transform: rotate(180deg);
+}
+.finding-content {
+  display: grid;
+  grid-template-columns: 1.04fr 1fr;
+  gap: 30px;
+  border-top: 1px solid var(--color-line);
+  padding: 20px 24px 23px;
+}
+.advice h3 {
+  color: var(--tone);
+  font-size: 14px;
+}
+.advice h4,
+.issue-entries h4 {
+  font-size: 13.5px;
+  letter-spacing: 0;
+  font-weight: 550;
+}
+.advice h4 {
+  margin-top: 19px;
+}
+.advice p {
+  color: #abadc2;
+  font-size: 13px;
+  line-height: 1.65;
+  margin-top: 7px;
+  max-width: 66ch;
+}
+.issue-entries {
+  min-width: 0;
+  padding-left: 27px;
+  border-left: 1px solid var(--color-line);
+}
+.issue-entries h4 {
+  margin-bottom: 7px;
+}
+.issue-entries button:not(.text-btn) {
+  display: flex;
+  gap: 10px;
+  text-align: left;
+  align-items: center;
+  padding: 5px 0;
+  max-width: 100%;
+  color: #b5b8cf;
+  font: 11.5px/1.5 var(--font-mono);
+}
+.issue-entries button:not(.text-btn):hover {
+  color: var(--color-accent);
+}
+.issue-entries button span:first-child {
+  color: var(--color-muted);
+}
+.issue-entries .text-btn {
+  margin-top: 13px;
+}
+@media (max-width: 1050px) {
+  .diagnostic-summary {
+    grid-template-columns: 1.36fr 1fr;
+  }
+  .health {
+    padding: 17px;
+    gap: 18px;
+  }
+  .score-meter strong {
+    font-size: 30px;
+  }
+  .subscores {
+    gap: 16px;
+  }
+  .export-options {
+    padding: 17px;
+  }
+}
+@media (max-width: 900px) {
+  .diagnostic-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .export-options {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+  .export-options .panel-heading {
+    justify-content: start;
+  }
+  .export-options p {
+    grid-row: 2;
+    grid-column: 1/-1;
+    max-width: none;
+  }
+  .finding-trigger {
+    grid-template-columns: 89px minmax(0, 1fr) 100px 110px 17px;
+    gap: 10px;
+    padding-inline: 15px;
+  }
+}
+@media (max-width: 730px) {
+  .finding-content,
+  .export-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .finding-content {
+    padding: 17px;
+    gap: 18px;
+  }
+  .issue-entries {
+    padding: 16px 0 0;
+    border: none;
+    border-top: 1px solid var(--color-line);
+  }
+  .export-options .panel-heading {
+    justify-content: space-between;
+  }
+  .finding-trigger {
+    grid-template-columns: auto 1fr 19px;
+    gap: 9px;
+  }
+  .finding-trigger > svg {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .issue-count {
+    grid-column: 1;
+    font-size: 11.5px;
+  }
+  .penalty {
+    font-size: 11.5px;
+  }
+  .findings-heading .chip-set {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 510px) {
+  .health {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .score-details {
+    width: 100%;
+  }
+  .subscores {
+    margin-top: 12px;
+  }
+  .findings-heading .chip-set button {
+    padding-inline: 7px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .finding-trigger strong {
+    font-size: 13px;
+  }
+  .export-options .btn {
+    padding: 9px;
+  }
+  .export-options h2 {
+    font-size: 14px;
+  }
+  .export-options .segmented button {
+    padding-inline: 7px;
+  }
+}

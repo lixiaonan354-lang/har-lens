@@ -6,7 +6,7 @@
 | CARD-02 | H | Worker, timing, redaction and storage | Done | 868572699acadc53157527fbdeb24a50021fe86e | checkpoint/card-02 |
 | CARD-03 | L | Dashboard, intake, filters and demos | Done | 8c72e33af882d9c549f6344de5def3736be0cb50 | checkpoint/card-03 |
 | CARD-04 | H | Virtualized waterfall and inspector | Done | 8f34e70770bbf1fc4c0e0c600bf345061ea3932d | checkpoint/card-04 |
-| CARD-05 | L | Diagnostics and reports | Pending | — | checkpoint/card-05 |
+| CARD-05 | L | Diagnostics and reports | Done | checkpoint/card-05^{commit} | checkpoint/card-05 |
 | CARD-06 | H | Matching and version comparison | Pending | — | checkpoint/card-06 |
 | CARD-FINAL | H | Showcase, benchmarks and delivery | Pending | — | v1.0.0-showcase |
 

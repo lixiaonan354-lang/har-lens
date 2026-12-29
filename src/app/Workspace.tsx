@@ -1,3 +1,4 @@
+import DiagnosticsPanel from '../features/diagnostics/DiagnosticsPanel'
 import Waterfall from '../features/waterfall/Waterfall'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
@@ -63,12 +64,7 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
       )}
       {tab === 'overview' && <Dashboard dataset={dataset} entries={entries} />}
       {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
-      {tab === 'diagnostics' && (
-        <div className="empty-message panel">
-          <h2>HTTP errors</h2>
-          <p>{s.errorCount} requests returned 4xx or 5xx</p>
-        </div>
-      )}
+      {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
       {tab === 'diff' && (
         <div className="empty-message panel">
           <h2>Baseline loaded</h2>
