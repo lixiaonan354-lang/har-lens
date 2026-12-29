@@ -1,3 +1,4 @@
+import { OfflineAccess } from './OfflineAccess'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useShowcase } from './useShowcase'
 import { Shortcuts } from './Shortcuts'
@@ -125,7 +126,7 @@ export function App() {
           type="file"
           hidden
           aria-label="Import recording"
-          accept=".har,.json"
+          accept=".har,.json,application/json,application/octet-stream"
           onChange={(e) => {
             if (e.target.files?.[0]) intake.loadFile(e.target.files[0])
             e.target.value = ''
@@ -199,6 +200,7 @@ export function App() {
             />{' '}
             Save masked history
           </label>
+          {import.meta.env.PROD && import.meta.env.MODE !== 'standalone' && <OfflineAccess />}
           <button
             title="Keyboard shortcuts (?)"
             aria-label="Keyboard shortcuts"

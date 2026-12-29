@@ -192,3 +192,37 @@ describe('archive parser', () => {
     expect(summary.parseTimeMs).toBeGreaterThan(0)
   }, 15000)
 })
+
+it('protects relative and encoded return addresses, custom authentication fields and HAR-only query parameters', () => {
+  const redirects = [
+    '/login?ticket=canary',
+    '//u:canary@shop.example/',
+    '/next%3Fsid%3Dcanary',
+    '/#token=canary',
+  ]
+  const url =
+    'https://shop.example/?' + new URLSearchParams(redirects.map((value) => ['return', value]))
+  const visible = normalizeEntry(
+    {
+      request: {
+        url,
+        headers: [
+          { name: 'x-custom', value: 'Bearer canary' },
+          { name: 'x-session-id', value: 'canary' },
+        ],
+      },
+    },
+    '1',
+    0,
+  )!
+  expect(visible.protectedCount).toBe(6)
+  expect(visible.url).not.toContain('canary')
+  expect(JSON.stringify(visible.queryString)).not.toContain('canary')
+  expect(JSON.stringify(visible.requestHeaders)).not.toContain('canary')
+  const pair = normalizeEntry(
+    { request: { url: 'https://shop.example/', queryString: [{ name: 'sid', value: 'canary' }] } },
+    '2',
+    0,
+  )!
+  expect(pair.queryString[0]?.redacted).toBe(true)
+})

@@ -6,6 +6,7 @@ const stores = ['metadata', 'datasets']
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    let blocked = false
     const request = indexedDB.open(databaseName, 1)
     request.onupgradeneeded = () => {
       const db = request.result
@@ -13,8 +14,16 @@ function open(): Promise<IDBDatabase> {
       db.createObjectStore('datasets', { keyPath: 'id' })
     }
     request.onerror = () => reject(request.error)
-    request.onblocked = () => reject(new Error('Session storage is blocked'))
-    request.onsuccess = () => resolve(request.result)
+    request.onblocked = () => {
+      blocked = true
+      reject(new Error('Session storage is blocked'))
+    }
+    request.onsuccess = () => {
+      const db = request.result
+      if (blocked) return db.close()
+      db.onversionchange = () => db.close()
+      resolve(db)
+    }
   })
 }
 

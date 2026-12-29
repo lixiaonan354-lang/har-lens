@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import CompareWorker from '../../workers/diff.worker.ts?worker'
 import type { HarDataset, NormalizedEntry } from '../../shared/types/har'
 import type { ComparisonInput, ComparisonOutput } from './protocol'
 import type { Comparison } from './diffEngine'
@@ -18,46 +19,56 @@ export function useComparison(baseline: HarDataset, target: HarDataset, ignoreOr
   const [comparison, setComparison] = useState<Comparison | null>(null)
   const [failed, setFailed] = useState(false)
   useEffect(() => {
-    const worker = new Worker(new URL('../../workers/diff.worker.ts', import.meta.url), {
-      type: 'module',
-    })
     const { entries: left, ...a } = baseline
     const { entries: right, ...b } = target
     let slot: 0 | 1 = 0
     let index = 0
     let timer = 0
-    const send = (message: ComparisonInput) => worker.postMessage(message)
+    let worker: Worker | undefined
     const finish = () => {
       window.clearTimeout(timer)
-      worker.terminate()
+      worker?.terminate()
+      worker = undefined
     }
-    worker.onmessage = ({ data }: MessageEvent<ComparisonOutput>) => {
-      finish()
-      if (data.kind === 'result') setComparison(data.comparison)
-      else setFailed(true)
-    }
-    worker.onmessageerror = worker.onerror = () => {
+    const fail = () => {
       finish()
       setFailed(true)
     }
     // Yield between bursts of structured cloning so a large comparison remains interruptible.
     const batch = () => {
-      const start = performance.now()
-      do {
-        const list = slot === 0 ? left : right
-        if (index >= list.length) {
-          if (slot === 1) {
-            send({ kind: 'compare', a, b, ignoreOrigin })
-            return
+      try {
+        if (!worker) {
+          worker = new CompareWorker()
+          worker.onmessage = ({ data }: MessageEvent<ComparisonOutput>) => {
+            finish()
+            if (data.kind === 'result') setComparison(data.comparison)
+            else setFailed(true)
           }
-          slot = 1
-          index = 0
-        } else {
-          send({ kind: 'batch', slot, entries: list.slice(index, index + 256).map(project) })
-          index += 256
+          worker.onmessageerror = worker.onerror = fail
         }
-      } while (performance.now() - start < 4)
-      timer = window.setTimeout(batch, 0)
+        const start = performance.now()
+        do {
+          const list = slot === 0 ? left : right
+          if (index >= list.length) {
+            if (slot === 1) {
+              worker.postMessage({ kind: 'compare', a, b, ignoreOrigin } satisfies ComparisonInput)
+              return
+            }
+            slot = 1
+            index = 0
+          } else {
+            worker.postMessage({
+              kind: 'batch',
+              slot,
+              entries: list.slice(index, index + 256).map(project),
+            } satisfies ComparisonInput)
+            index += 256
+          }
+        } while (performance.now() - start < 4)
+        timer = window.setTimeout(batch, 0)
+      } catch {
+        fail()
+      }
     }
     timer = window.setTimeout(batch, 0)
     return finish

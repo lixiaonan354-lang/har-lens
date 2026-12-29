@@ -1,5 +1,5 @@
-# CARD-TOUCH → CARD-FINAL
+# CARD-OFFLINE → CARD-LANGUAGE
 
-Branch `main`, implementation `checkpoint/card-touch`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-offline`. See TASK_BOARD.md for commit IDs.
 
-The recording browser, reversible four-step guide, mobile navigation and request sheet are in place. TypeScript, lint, 91 unit tests, production build and nine Playwright checks passed across Chromium and WebKit at /har-lens/. A separate root scan found no automated WCAG A/AA issues in nine states. Real iPhone hardware has not been tested. Next finish offline distribution, file and accessibility regression coverage, benchmark measurements, documentation and GitHub Pages automation. Pages is currently disabled at the repository level.
+Production and portable builds passed, along with typecheck, lint, 92 unit tests and six focused browser tests. These include an on-demand 55 MiB body, cancellation, masked history, offline workers, accessibility, and the portable artifact on disk in WebKit. Local managed Chromium blocks file URLs, so the Chromium test fulfills the single file in an offline context here. CI also tests a direct local file. Next add the language selector, translations and subtle glass on overlays. Keep raw recording data and snippets unchanged. Final delivery will include both static and self-contained builds.

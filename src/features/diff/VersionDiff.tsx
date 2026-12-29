@@ -63,7 +63,7 @@ function Slot({
       <input
         type="file"
         aria-label={label + ' HAR file'}
-        accept=".har,.json"
+        accept=".har,.json,application/json,application/octet-stream"
         ref={ref}
         hidden
         onChange={(e) => {

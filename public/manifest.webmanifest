@@ -1,0 +1,17 @@
+{
+  "name": "HAR Lens",
+  "short_name": "HAR Lens",
+  "description": "Inspect HAR recordings, diagnose slow requests and compare releases on your device.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101113",
+  "theme_color": "#101113",
+  "categories": ["developer", "utilities", "productivity"],
+  "icons": [
+    { "src": "app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

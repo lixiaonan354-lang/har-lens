@@ -16,7 +16,12 @@ export function AppHeader({ tab, onTab, shield, onToggle, onDemo, onTour }: AppH
     <header className="app-header">
       <div className="header-inner">
         <button className="brand" onClick={() => onTab('overview')} aria-label="HAR Lens home">
-          <img alt="" src={import.meta.env.BASE_URL + 'lens.svg'} width="35" height="35" />
+          <img
+            alt=""
+            src={document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.href ?? './lens.svg'}
+            width="35"
+            height="35"
+          />
           HAR Lens
         </button>
         <nav aria-label="Workspace">

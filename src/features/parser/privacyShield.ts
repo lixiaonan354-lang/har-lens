@@ -36,7 +36,14 @@ const queryKeys = new Set([
   'passwd',
   'authkey',
   'authorization',
-  'auth_token',
+  'authtoken',
+  'csrf',
+  'xsrf',
+  'sid',
+  'sessionkey',
+  'passphrase',
+  'ticket',
+  'privatekey',
   'xamzsignature',
   'xamzcredential',
   'xamzsecuritytoken',
@@ -50,8 +57,21 @@ function sensitive(name: string, header: boolean) {
   return (
     (header && headerKeys.has(key)) ||
     queryKeys.has(compact) ||
-    /(?:token|password|secret|apikey|signature|credential)$/.test(compact)
+    /(?:token|password|secret|apikey|signature|credential|sessionid|cookie|authorization)$/.test(
+      compact,
+    )
   )
+}
+
+// Mask nested redirects as a whole, including relative URLs and one extra layer of encoding.
+function hiddenQuery(name: string, value: string) {
+  if (sensitive(name, false)) return true
+  const path = value
+    .trim()
+    .replace(/%3[fF]/g, '?')
+    .replace(/%23/g, '#')
+    .replace(/%40/g, '@')
+  return /[?#]/.test(path) || /^(?:[a-z]+:)?\/\/[^/]*@/i.test(path)
 }
 
 export function safeUrl(raw: string): string {
@@ -65,10 +85,7 @@ export function safeUrl(raw: string): string {
     const query = new URLSearchParams()
     let changed = false
     for (const [key, value] of url.searchParams) {
-      if (sensitive(key, false)) {
-        query.append(key, mask)
-        changed = true
-      } else if (/^https?:\/\//i.test(value) && value.includes('?')) {
+      if (hiddenQuery(key, value)) {
         query.append(key, mask)
         changed = true
       } else query.append(key, value)
@@ -87,10 +104,10 @@ export function protectFields(fields: RequestFields) {
     return { name: pair.name, value: mask, redacted: true }
   }
   const header = (pair: NameValue): NameValue => {
-    if (sensitive(pair.name, true)) return hide(pair)
+    if (sensitive(pair.name, true) || /^\s*(?:Bearer|Basic)\s+/i.test(pair.value)) return hide(pair)
     if (
       ['referer', 'referrer', 'location', 'content-location', ':path', 'link'].includes(
-        pair.name.toLowerCase(),
+        pair.name.trim().toLowerCase(),
       ) &&
       /[?#@]/.test(pair.value)
     )
@@ -101,11 +118,7 @@ export function protectFields(fields: RequestFields) {
     url: safeUrl(fields.url),
     requestHeaders: fields.requestHeaders.map(header),
     responseHeaders: fields.responseHeaders.map(header),
-    queryString: fields.queryString.map((p) =>
-      sensitive(p.name, false) || (/^https?:\/\//i.test(p.value) && p.value.includes('?'))
-        ? hide(p)
-        : p,
-    ),
+    queryString: fields.queryString.map((p) => (hiddenQuery(p.name, p.value) ? hide(p) : p)),
   }
   return { visible, count }
 }

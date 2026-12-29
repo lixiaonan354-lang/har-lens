@@ -1,3 +1,4 @@
+import AuditWorker from '../../workers/diagnostics.worker.ts?worker'
 import { useEffect, useMemo, useState } from 'react'
 import type { HarDataset } from '../../shared/types/har'
 import { preparePlans, projectEntry, type AuditInput, type AuditOutput } from './plans'
@@ -40,9 +41,7 @@ export function usePlans(dataset: HarDataset) {
     }
     timer = window.setTimeout(() => {
       try {
-        worker = new Worker(new URL('../../workers/diagnostics.worker.ts', import.meta.url), {
-          type: 'module',
-        })
+        worker = new AuditWorker()
         worker.onmessage = ({ data }: MessageEvent<AuditOutput>) => finish(data)
         worker.onerror = worker.onmessageerror = () => finish({ failed: true })
         batch()

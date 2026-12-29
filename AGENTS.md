@@ -67,3 +67,9 @@ Preserve the earlier commits and their annotated tags. The additional scope arri
 ## Touch and visual design
 
 Keep the same browser application on iPhone, iPad and desktop. Preserve native vertical scrolling, anchored pinch zoom and pan, a dismissible request sheet, safe-area spacing, keyboard alternatives and reduced motion. Use functional data previews and concise controls. Prefer measured WebKit and Chromium behavior over unsupported performance claims. Ship an installable, offline-capable static build with no capture data in the application cache.
+
+## Distribution and language
+
+Complete CARD-OFFLINE [H] for home-screen installation, opt-in static caching and a portable HTML build. CARD-LANGUAGE [H] adds a compact language chooser with English, Simplified Chinese and the system preference. Keep request values, filenames, code and active workspace state intact. Both use the same verification and backup protocol before CARD-FINAL.
+
+Apply restrained glass surfaces to floating panels and navigation. Preserve opaque chart and table surfaces, contrast, reduced motion, reduced transparency and responsive touch targets. Verify in both languages.
