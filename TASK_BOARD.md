@@ -20,6 +20,8 @@
 | CARD-DISTRIBUTION | L | Reproducible starter kit, demo media and draft release downloads | Done | 85aff041a0bd4727801217295c7d6336533789a6 | checkpoint/card-distribution |
 | CARD-LIVE | L | Public GitHub Pages demo and direct links for the guided walkthrough | Done | ca14c2b0c25cc37236e6be566b37b67f8d585fe8 | checkpoint/card-live |
 | CARD-SIDEBAR | H | Interruptible mobile sidebar motion, flicks and touch ownership | Done | 85963b8b6e1fe825f3171126db44b808c9295b99 | checkpoint/card-sidebar |
-| CARD-INSPECTOR | H | Two-height mobile request inspector with a live waterfall | Done | 7ced76eec23762f4130ab9f8b7998c3b9ca57db0 | checkpoint/card-inspector |
+| CARD-INSPECTOR | H | Two-height mobile request inspector with a live waterfall | Done | pending commit | checkpoint/card-inspector-webkit |
+
+The original CARD-INSPECTOR checkpoint remains at `7ced76eec23762f4130ab9f8b7998c3b9ca57db0` (`checkpoint/card-inspector`). The table includes the follow-up fix for repeated WebKit drags.
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.

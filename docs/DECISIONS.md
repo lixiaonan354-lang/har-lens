@@ -109,3 +109,5 @@ Read the current workspace offset on contact. Drive the menu, page, corners and 
 Keep the virtual rows, time axis and canvas mounted when a phone opens a request. A placeholder preserves the document height. Bottom padding lets the last row scroll above the sheet. This draws a few extra rows behind the sheet but avoids cloning the chart or resizing it on each gesture frame. A resize observer reveals the selection after rotation.
 
 Only the handle starts a pull. Sample the visible edge on contact and coalesce height updates on the fixed sheet with requestAnimationFrame. Its contents still use native scrolling. Gesture bookkeeping is constant in time and space per event, independent of the recording size. Browser layout of the sheet still has a cost. Pulling down from full height stops at the list first, so one accidental flick cannot discard the selection.
+
+WebKit could begin a native mouse drag on a later pull and stop delivering pointer movements. Cancel the browser default only after the grip has accepted the primary pointer. This preserves button activation, text selection and native scrolling in the body.

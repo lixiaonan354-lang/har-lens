@@ -62,6 +62,9 @@ export function useInspectorSheet(panel: RefObject<HTMLElement | null>, close: (
     // the event to that button when the finger is actually over the controls.
     const control = e.target.closest('button')
     if (control && e.clientY >= control.getBoundingClientRect().top) return
+    // WebKit can start a native drag on a later pull and stop sending pointer
+    // moves. Suppress that default only once the handle owns the gesture.
+    e.preventDefault()
     // Pick up an interrupted animation at the visible edge. No layout reads during moves.
     const height = window.innerHeight - sheet.getBoundingClientRect().top
     e.currentTarget.setPointerCapture(e.pointerId)

@@ -1,6 +1,6 @@
 # HAR Lens · Mobile request inspector
 
-Branch `main` · `checkpoint/card-inspector` · [Milestones and implementation SHAs](TASK_BOARD.md)
+Branch `main` · `checkpoint/card-inspector-webkit` · [Milestones and implementation SHAs](TASK_BOARD.md)
 
 [Open HAR Lens](https://lixiaonan354-lang.github.io/har-lens/) · [Slow store](https://lixiaonan354-lang.github.io/har-lens/?demo=slow) · [Four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Compare two versions](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
 
@@ -20,7 +20,7 @@ A disposable worker parses the full JSON document, drops raw bodies and sends re
 ## Verification
 
 - Passed `npm run typecheck`, `npm run lint`, 111 Vitest tests in 18 files, `npm run build` and `npm run build:offline`.
-- Passed 58 Playwright checks in Chromium and WebKit on production builds at `/` and `/har-lens/`. New coverage includes the last of 10,000 requests, rotation, keyboard controls, long masked URLs and missing timings. Chromium touch input covers drag tracking, cancellation, a second contact, native scrolling and dismissal. Both engines also opened the portable inspector offline without extra network requests.
+- Passed 60 Playwright checks in Chromium and WebKit on production builds at `/` and `/har-lens/`. New coverage includes the last of 10,000 requests, rotation, keyboard controls, long masked URLs and missing timings. Chromium touch input covers drag tracking, cancellation, a second contact, native scrolling and dismissal. Repeated mouse pulls check the handle position before each release, including a WebKit case where native drag and drop interrupted the third pull. Both engines also opened the portable inspector offline without extra network requests.
 - In a separate Chromium check at 390 × 844 and DPR 2, the stress demo mounted 33 rows. Four pulls delivered 96 pointer moves with no changes to the row window or calls to the canvas drawing routine. In a separate burst, 120 pointer moves dispatched in one task produced one height update at the final position. Scrolling past the overscan window triggered a redraw. This measures application work during dragging. It does not establish a device frame rate.
 - Browser checks covered phone and tablet layouts, including simulated safe areas. Physical iPhone and iPad testing remains useful. The [published benchmark](docs/BENCHMARKS.md) describes the original release build.
 

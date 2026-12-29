@@ -96,6 +96,45 @@ test('keeps a live waterfall above the inspector and the active tab across heigh
   await expect(button(page, 'Open menu')).toBeVisible()
 })
 
+test.describe('with a mouse or trackpad on a narrow screen', () => {
+  test.use({ reducedMotion: 'no-preference' })
+  test('keeps the grip through consecutive pulls without starting native drag and drop', async ({
+    page,
+  }) => {
+    await page.goto('./')
+    await page.locator('button.trace-record').filter({ hasText: 'recommendations' }).tap()
+    const panel = page.locator('.inspector')
+    const top = () => panel.evaluate((el) => el.getBoundingClientRect().top)
+    const settle = () =>
+      panel.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished))
+      })
+    const pull = async (dy: number) => {
+      const start = await top()
+      const handle = (await panel.locator('.inspector-top').boundingBox())!
+      const x = handle.x + handle.width / 2
+      const y = handle.y + 10
+      await page.mouse.move(x, y)
+      await page.mouse.down()
+      await page.mouse.move(x, y + dy, { steps: 10 })
+      await expect.poll(top).toBeCloseTo(start + dy, 0)
+      await page.mouse.up()
+    }
+    await settle()
+    const peek = await top()
+    await pull(-155)
+    await expect(panel).toHaveAttribute('data-level', 'expanded')
+    await settle()
+    await expect.poll(top).toBeLessThan(30)
+    await pull(188)
+    await expect(panel).toHaveAttribute('data-level', 'peek')
+    await settle()
+    await expect.poll(top).toBeCloseTo(peek, 0)
+    await pull(150)
+    await expect(panel).toHaveCount(0)
+  })
+})
+
 test('shows a missing duration without phase estimates or leaking long query values', async ({
   page,
 }) => {
