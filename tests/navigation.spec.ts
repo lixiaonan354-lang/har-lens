@@ -1,5 +1,47 @@
 import { test, expect, button } from './fixtures'
 
+test('keeps the first filter click when a delayed overview opens', async ({ page }) => {
+  let resume = () => {}
+  const paused = new Promise<void>((resolve) => {
+    resume = resolve
+  })
+  await page.route(/\/Dashboard-[^/]+\.js$/, async (route) => {
+    await paused
+    await route.continue()
+  })
+  await page.goto('./?demo=slow', { waitUntil: 'domcontentloaded' })
+  const status = button(page, '4xx')
+  try {
+    await expect(page.getByText('Opening workspace…')).toBeVisible()
+    await expect(status).toHaveCount(0)
+    // Click in the first DOM commit, before a normal pointer click would be possible.
+    await page.evaluate(() => {
+      const observer = new MutationObserver(() => {
+        const chips = document.querySelectorAll<HTMLButtonElement>('.status-chips button')
+        const chip = Array.from(chips).find((item) => item.textContent === '4xx')
+        if (!chip) return
+        observer.disconnect()
+        chip.click()
+      })
+      observer.observe(document, { childList: true, subtree: true })
+    })
+  } finally {
+    resume()
+  }
+  const metric = (label: string) =>
+    page.locator('.metric').filter({ hasText: label }).locator('strong')
+  await expect(status).toHaveAttribute('aria-pressed', 'true')
+  await expect(metric('Total requests')).toHaveText('1')
+  await expect(metric('HTTP errors')).toHaveText('1')
+  await page.getByRole('searchbox').fill('missing-path')
+  await expect(page.getByRole('heading', { name: 'No matching requests' })).toBeVisible()
+  await button(page, 'Reset filters').click()
+  await expect(page.getByRole('searchbox')).toHaveValue('')
+  await expect(status).toHaveAttribute('aria-pressed', 'false')
+  await expect(metric('Total requests')).toHaveText('120')
+  await expect(metric('HTTP errors')).toHaveText('2')
+})
+
 test('reorders tabs by keyboard and pointer and resets preferences without a reload', async ({
   page,
 }) => {

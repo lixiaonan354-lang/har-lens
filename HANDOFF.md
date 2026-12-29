@@ -1,6 +1,6 @@
 # HAR Lens 1.1.0
 
-Branch `main` · Release `v1.1.0` · Final implementation `checkpoint/card-polish` · [All milestones](TASK_BOARD.md)
+Branch `main` · Release `v1.1.0` · Application `checkpoint/card-polish` · Tests `checkpoint/card-polish-tests` · [All milestones](TASK_BOARD.md)
 
 [Live application](https://lixiaonan354-lang.github.io/har-lens/) · [Request pair](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) · [Four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Two versions](https://lixiaonan354-lang.github.io/har-lens/?demo=diff) · [First import](https://lixiaonan354-lang.github.io/har-lens/?guide=1)
 
@@ -20,7 +20,8 @@ The [Overview calculation](src/features/dashboard/highlights.ts) keeps two five-
 
 ## Verification
 
-- TypeScript, ESLint, Prettier, 124 Vitest checks in 20 files, production build, single-file build and 70 Playwright checks across Chromium and WebKit passed. Browser coverage includes root and project paths, 55 MiB response body disposal, masked snapshots, cancellation, offline recovery, all workers, profile switching, export, gestures and bilingual navigation.
+- TypeScript, ESLint, Prettier, 124 Vitest checks in 20 files, production build, single-file build and 72 Playwright checks (47 Chromium, 25 WebKit) passed. Browser coverage includes root and project paths, 55 MiB response body disposal, masked snapshots, cancellation, offline recovery, all workers, profile switching, export, gestures and bilingual navigation.
+- The original release passed 70 browser checks. A component test occasionally read the initial metrics immediately after a click. It now waits for the exact values of both named metrics. The [browser regression](tests/navigation.spec.ts) delays Overview, clicks 4xx as soon as the control mounts and checks filtering, an empty search result and a reset. This follow-up changes only tests and documentation. Both application builds matched a clean rebuild of `v1.1.0` byte for byte.
 - Automated axe checks cover the primary desktop views and the phone comparison at both sheet heights, including reselecting B. Browser emulation does not establish hardware performance or replace manual assistive technology checks.
 - The docked comparison was also checked at 15 desktop widths between 1025 and 2500 CSS pixels, in both languages and both browser engines. All 60 combinations kept the toolbar, labels and time axis inside the available width.
 - In an offline WebKit session, the extracted starter HTML opened the sample pair and swapped A and B. Importing the two practice files identified a 200 ms increase in waiting time for `products`. The exported report matched the reference with no HTTP requests.

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { render, screen, fireEvent, within } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { useWorkspace } from '../../app/store/workspace'
 import { Workspace } from '../../app/Workspace'
@@ -38,15 +38,20 @@ it('updates KPIs with filters, handles empty states and sends request IDs to the
   const dataset = await parseArchive(demoArchive('slow'), 'Slow fixture')
   useWorkspace.getState().open(dataset)
   render(<Workspace dataset={dataset} tab="overview" onBrowse={() => {}} />)
-  await screen.findByRole('region', { name: 'Performance metrics' })
-  const metrics = () => within(screen.getByRole('region', { name: 'Performance metrics' }))
-  expect(metrics().getByText('120')).toBeVisible()
+  const expectMetrics = (requests: number, errors: number) =>
+    waitFor(() => {
+      const metrics = within(screen.getByRole('region', { name: 'Performance metrics' }))
+      const value = (label: string) => metrics.getByText(label).nextElementSibling?.textContent
+      expect(value('Total requests')).toBe(String(requests))
+      expect(value('HTTP errors')).toBe(String(errors))
+    })
+  await expectMetrics(120, 2)
   fireEvent.click(screen.getByRole('button', { name: '4xx' }))
-  expect(metrics().getAllByText('1')).toHaveLength(2)
+  await expectMetrics(1, 1)
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'missing-path' } })
-  expect(screen.getByRole('heading', { name: 'No matching requests' })).toBeVisible()
-  fireEvent.click(screen.getByText('Reset filters'))
-  expect(metrics().getByText('120')).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'No matching requests' })).toBeVisible()
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }))
+  await expectMetrics(120, 2)
   const target = screen.getAllByRole('button', { name: /hero.png/i })[0]!
   fireEvent.click(target)
   expect(useWorkspace.getState().selectedEntryId).toBe(
