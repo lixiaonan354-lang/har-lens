@@ -13,7 +13,7 @@
 | CARD-06-ADDON | H | Per-regression root-cause hints and tests | Done | 81d896fac49e6003dbb15eb9629ef269879b1270 | checkpoint/card-06-addon |
 | CARD-TOUCH | H | Recording browser, touch controls, responsive guided tour and WebKit checks | Done | f6ff1ef99ea5c8bf0baf4b1ca05627fbc7403742 | checkpoint/card-touch |
 | CARD-OFFLINE | H | Offline shell, portable file and import regression checks | Done | beda19eb054a2b80f405911103cdf33b160824f5 | checkpoint/card-offline |
-| CARD-LANGUAGE | H | Language chooser, localized workspace and restrained glass overlays | Done | checkpoint/card-language^{commit} | checkpoint/card-language |
+| CARD-LANGUAGE | H | Language chooser, localized workspace and restrained glass overlays | Done | d5e669eea3f8e94c88c764130b564dce46d24ce4 | checkpoint/card-language |
 | CARD-GUIDE | L | Illustrated first-import walkthrough and safe practice file | Pending | — | checkpoint/card-guide |
 | CARD-FINAL | H | Interactive fix tour, E2E, benchmarks and delivery | Pending | — | v1.0.0-showcase |
 
