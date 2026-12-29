@@ -55,3 +55,11 @@ We operate under the strict "Relay-Card Protocol (RCP)" — a compliant, card-ba
   (b) GitHub Backup status (Branch, Commit SHA, Tag, Push status)
   (c) 2-3 interview-ready talking points covering what we built and why
   (d) Readiness confirmation for the next Card ID
+
+## Incremental requirements
+
+Preserve the earlier commits and their annotated tags. The additional scope arrived after CARD-06, during the first showcase pass. Give the preview and each extension their own milestones before the final release. Derive signals from normalized entries without changing the HAR import contract.
+
+- CARD-05-ADDON [H] upgrades diagnostics to Relaxed, Standard and Strict profiles. Recompute eight rules, four subscores and the health score. Generate ROI-ranked fixes using observed stack, origin, filename, MIME type and phase evidence. Include a three-action plan, copyable snippets, per-finding simulation, quick wins, reset and bounded score, byte and time estimates. Provide privacy-safe Markdown, JSON and compact AI context. Enrich synthetic Demo A with Nginx and hashed asset headers. Test all modes, estimates, snippets and redaction.
+- CARD-06-ADDON [H] gives every regression a one-line hint based on the dominant phase increase, with tests. Distinguish a size-only regression from a timing change.
+- CARD-FINAL [H] connects sensitivity switching, What-If previews and snippet copy to the four-step tour and browser tests. Verify both root and subpath loading. Publish measured benchmarks with reproduction details. Keep recommendations local and require human review before applying changes.

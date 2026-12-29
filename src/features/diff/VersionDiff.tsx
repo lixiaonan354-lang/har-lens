@@ -167,6 +167,7 @@ function Results({ a, b, ignoreOrigin, thresholds }: ResultProps) {
         <button
           className="btn secondary"
           onClick={save}
+          data-export-diff=""
           title="Exports up to 50 changes without headers, bodies or query values. Review paths before sharing."
         >
           <Download size={16} /> Export Diff Markdown

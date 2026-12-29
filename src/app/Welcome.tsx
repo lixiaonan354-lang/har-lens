@@ -1,4 +1,4 @@
-import { BookOpen, ArrowRight, FolderOpen, UploadCloud } from 'lucide-react'
+import { BookOpen, ArrowRight, FolderOpen, UploadCloud, CirclePlay } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Dialog } from '../shared/Dialog'
 import loupe from './loupe.svg'
@@ -27,7 +27,15 @@ const copy: Record<WorkspaceTab, [string, string, string]> = {
   ],
 }
 
-export function Welcome({ tab, children }: { tab: WorkspaceTab; children: ReactNode }) {
+export function Welcome({
+  tab,
+  children,
+  onTour,
+}: {
+  tab: WorkspaceTab
+  children: ReactNode
+  onTour: () => void
+}) {
   const [help, setHelp] = useState(false)
   const [first, second, detail] = copy[tab]
   return (
@@ -40,9 +48,14 @@ export function Welcome({ tab, children }: { tab: WorkspaceTab; children: ReactN
             <span>{second}</span>
           </h1>
           <p>{detail}</p>
-          <button className="help-link" onClick={() => setHelp(true)}>
-            <BookOpen size={16} /> How to export a HAR <ArrowRight size={15} />
-          </button>
+          <div className="welcome-actions">
+            <button className="btn tour-btn" onClick={onTour}>
+              <CirclePlay size={17} /> Start showcase tour
+            </button>
+            <button className="help-link" onClick={() => setHelp(true)}>
+              <BookOpen size={16} /> How to export a HAR <ArrowRight size={15} />
+            </button>
+          </div>
         </div>
         <img src={loupe} alt="" width="650" height="342" className="hero-loupe" />
       </section>

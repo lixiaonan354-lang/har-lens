@@ -1,0 +1,165 @@
+.tour-layer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  color: var(--color-ink);
+  background: transparent;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.tour-layer::backdrop {
+  background: transparent;
+}
+.tour-spotlight {
+  pointer-events: none;
+  border-radius: 15px;
+  outline: 2px solid #aa92ff;
+  transition: all 0.18s;
+  position: fixed;
+  box-shadow:
+    0 0 0 200vmax #03040bac,
+    0 0 20px #8f71ff80;
+}
+.tour-card,
+.tour-stress {
+  background: #191a25;
+  border: 1px solid #4b4567;
+  border-radius: 16px;
+  flex-direction: column;
+  width: 372px;
+  max-width: calc(100vw - 28px);
+  animation: 0.24s ease-out show-tour;
+  display: flex;
+  position: fixed;
+  box-shadow: 0 15px 80px #000b;
+}
+.tour-card {
+  max-height: 90dvh;
+  padding: 18px 22px 21px;
+  bottom: clamp(18px, 6vh, 66px);
+  right: 5vw;
+  overflow: auto;
+}
+.tour-card.step-1 {
+  left: 5vw;
+  right: auto;
+}
+.tour-top,
+.tour-top > div,
+.tour-actions {
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+.tour-top span {
+  font: 11px var(--font-mono);
+  letter-spacing: 0.055em;
+  color: #bfadff;
+}
+.tour-top > div {
+  gap: 4px;
+}
+.tour-top i {
+  background: #464659;
+  border-radius: 3px;
+  width: 15px;
+  height: 4px;
+}
+.tour-top i.active {
+  background: var(--color-accent);
+}
+.tour-top .icon-btn {
+  margin-left: auto;
+  margin-right: -8px;
+}
+.tour-card h2 {
+  margin: 11px 0 9px;
+  font-size: 19px;
+  font-weight: 570;
+}
+.tour-card p {
+  color: #bcbdd0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.tour-card .extra {
+  align-self: flex-start;
+  margin-top: 14px;
+}
+.tour-actions {
+  justify-content: space-between;
+  margin-top: 22px;
+}
+.tour-stress {
+  z-index: 25;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  padding: 10px 14px;
+  font-size: 13px;
+  bottom: 16px;
+  left: 50%;
+  transform: translate(-50%);
+}
+.tour-stress span {
+  margin-right: 10px;
+}
+@keyframes show-tour {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@media (max-width: 959px) {
+  .tour-card,
+  .tour-card.step-1 {
+    padding: 13px 16px 16px;
+    bottom: 14px;
+    left: 50%;
+    right: auto;
+    transform: translate(-50%);
+  }
+  .tour-card h2 {
+    margin: 5px 0;
+    font-size: 17px;
+  }
+  .tour-card p {
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .tour-actions {
+    margin-top: 14px;
+  }
+  .tour-top i {
+    width: 10px;
+  }
+  .tour-stress {
+    justify-content: center;
+    gap: 7px;
+  }
+  .tour-stress span {
+    text-align: center;
+    width: 100%;
+    margin: 0;
+  }
+}
+@media (max-height: 565px) {
+  .tour-card {
+    max-height: 85dvh;
+    bottom: 12px;
+  }
+}
+body:has(.tour-layer[open]) {
+  overflow: hidden;
+}
+body:has(.tour-layer) .inspector {
+  animation: none;
+}
+.tour-layer {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}

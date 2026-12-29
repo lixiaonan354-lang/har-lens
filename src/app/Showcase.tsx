@@ -1,0 +1,210 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ArrowLeft, ArrowRight, Download, Layers3, X } from 'lucide-react'
+import { count, duration } from '../shared/format'
+import type { TourState } from './useShowcase'
+import './showcase.css'
+
+interface Props {
+  tour: TourState
+  go: (step: number) => void
+  exit: (finished?: boolean) => void
+  stress: () => void
+}
+interface Rect {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+const selectors = ['.record-title', '.inspector .inspector-content', '.health', '.diff-kpis']
+const titles = [
+  'Parse locally, mask sensitive data',
+  'Follow the slowest phase',
+  'See what to fix first',
+  'Find a regression in a faster release',
+]
+
+function useSpotlight(step: number) {
+  const [rect, setRect] = useState<Rect | null>(null)
+  useLayoutEffect(() => {
+    let frame = 0
+    const selector = selectors[step] ?? '.metrics'
+    let node: HTMLElement | null = null
+    const card = document.querySelector<HTMLElement>('.tour-card')
+    const measure = () => {
+      if (!node?.isConnected) return
+      const box = node.getBoundingClientRect()
+      const ceiling = card?.getBoundingClientRect()
+      const left = Math.max(6, box.left - 8)
+      const top = Math.max(6, box.top - 8)
+      const overlaps = ceiling && box.right + 12 > ceiling.left && left - 12 < ceiling.right
+      const limit = overlaps ? ceiling.top - 14 : window.innerHeight - 6
+      setRect({
+        left,
+        top,
+        width: Math.max(1, Math.min(box.right + 8, window.innerWidth - 6) - left),
+        height: Math.max(12, Math.min(box.bottom + 8, limit) - top),
+      })
+    }
+    const measureSoon = () => {
+      if (!node) return
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(measure)
+    }
+    const resize = new ResizeObserver(measureSoon)
+    const locate = () => {
+      const target = document.querySelector<HTMLElement>(selector)
+      if (!target) return
+      observer.disconnect()
+      node = target
+      if (step !== 1) {
+        const offset = step === 3 && window.innerHeight > 800 ? 120 : 70
+        const y = window.scrollY + target.getBoundingClientRect().top
+        if (window.innerWidth < 960 || window.innerHeight < 780 || step === 3)
+          window.scrollTo({ top: Math.max(0, y - offset), behavior: 'instant' })
+      }
+      resize.observe(target)
+      if (card) resize.observe(card)
+      measureSoon()
+    }
+    // Lazy chunks can mount after a scroll or resize. Only stop looking when the anchor exists.
+    const observer = new MutationObserver(locate)
+    const start = requestAnimationFrame(() => {
+      observer.observe(document.body, { childList: true, subtree: true })
+      locate()
+    })
+    window.addEventListener('resize', measureSoon)
+    window.addEventListener('scroll', measureSoon, true)
+    card?.addEventListener('animationend', measureSoon)
+    return () => {
+      cancelAnimationFrame(start)
+      cancelAnimationFrame(frame)
+      observer.disconnect()
+      resize.disconnect()
+      window.removeEventListener('resize', measureSoon)
+      window.removeEventListener('scroll', measureSoon, true)
+      card?.removeEventListener('animationend', measureSoon)
+    }
+  }, [step])
+  return rect
+}
+
+function Step({ tour, go, exit, stress }: Props) {
+  const { step, baseline } = tour
+  const ref = useRef<HTMLDialogElement>(null)
+  const rect = useSpotlight(step)
+  const info = baseline.summary
+  const descriptions = [
+    count(info.totalRequests) +
+      ' requests parsed in ' +
+      duration(Math.round(info.parseTimeMs * 10) / 10) +
+      '. Privacy Shield masked ' +
+      info.protectedCount +
+      ' sensitive fields. The file stayed in this browser.',
+    'Waiting for the first byte took 1,620 ms on the recommendations API. The green segment separates server wait from download time.',
+    'Each finding links to the requests behind its score. Start with the six responses that took more than 600 ms to return a first byte.',
+    'The reviews API waited 184 ms longer despite a faster page load. Expand a matched pair or export a Markdown table for a pull request.',
+  ]
+  const [saved, setSaved] = useState(false)
+  useEffect(() => {
+    const dialog = ref.current
+    dialog?.showModal()
+    return () => dialog?.close()
+  }, [])
+  const isLast = step === 3
+  return (
+    <dialog
+      className="tour-layer"
+      aria-label="Interactive showcase tour"
+      ref={ref}
+      onCancel={() => exit()}
+    >
+      {rect && <div className="tour-spotlight" style={{ ...rect }} />}
+      <article className={'tour-card step-' + step}>
+        <div className="tour-top">
+          <span>SHOWCASE · {step + 1} / 4</span>
+          <div>
+            {titles.map((t, i) => (
+              <i key={t} className={i <= step ? 'active' : ''} />
+            ))}
+          </div>
+          <button aria-label="Exit tour" className="icon-btn" onClick={() => exit()}>
+            <X />
+          </button>
+        </div>
+        <h2>{titles[step]}</h2>
+        <p>{descriptions[step]}</p>
+        {step === 1 && (
+          <button className="text-btn extra" onClick={stress}>
+            <Layers3 size={15} />
+            Try 10,000 requests
+          </button>
+        )}
+        {isLast && (
+          <button
+            className="text-btn extra"
+            disabled={!rect}
+            onClick={() => {
+              const download = document.querySelector<HTMLButtonElement>('[data-export-diff]')
+              if (download) {
+                download.click()
+                setSaved(true)
+              }
+            }}
+          >
+            <Download size={15} />
+            {saved ? 'Exported · Download again' : 'Export Diff Markdown'}
+          </button>
+        )}
+        <div className="tour-actions">
+          {step === 0 ? (
+            <button className="text-btn" onClick={() => exit()}>
+              Skip tour
+            </button>
+          ) : (
+            <button className="text-btn" onClick={() => go(step - 1)}>
+              <ArrowLeft size={14} />
+              Back
+            </button>
+          )}
+          <button
+            className="btn primary"
+            onClick={() => (isLast ? exit(true) : go(step + 1))}
+            disabled={!rect}
+          >
+            {isLast ? 'Finish' : 'Next'}
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </article>
+    </dialog>
+  )
+}
+
+export default function Showcase(props: Props) {
+  const { tour, exit, go } = props
+  useEffect(() => {
+    if (!tour.stress) return
+    const handle = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !document.querySelector('.inspector')) exit()
+    }
+    document.addEventListener('keydown', handle, true)
+    return () => document.removeEventListener('keydown', handle, true)
+  }, [tour.stress, exit])
+  if (tour.stress)
+    return (
+      <aside className="tour-stress" aria-label="Interactive showcase tour">
+        <span>Scroll or sort 10,000 requests</span>
+        <button className="text-btn" onClick={() => go(1)}>
+          Back
+        </button>
+        <button className="btn primary" onClick={() => go(2)}>
+          Next <ArrowRight size={14} />
+        </button>
+        <button aria-label="Exit tour" className="icon-btn" onClick={() => exit()}>
+          <X />
+        </button>
+      </aside>
+    )
+  return <Step key={tour.step} {...props} />
+}

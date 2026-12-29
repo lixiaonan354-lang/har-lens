@@ -8,6 +8,9 @@
 | CARD-04 | H | Virtualized waterfall and inspector | Done | 8f34e70770bbf1fc4c0e0c600bf345061ea3932d | checkpoint/card-04 |
 | CARD-05 | L | Diagnostics and reports | Done | 89032db9f171ed851cbc10bd213bc44eb0b93406 | checkpoint/card-05 |
 | CARD-06 | H | Matching and version comparison | Done | a7a7eaaec37960914f3e108fdf069735ab52142d | checkpoint/card-06 |
-| CARD-FINAL | H | Showcase, benchmarks and delivery | Pending | — | v1.0.0-showcase |
+| CARD-PREVIEW | H | Guided demo shell, lazy tabs and shortcuts | Done | checkpoint/card-preview^{commit} | checkpoint/card-preview |
+| CARD-05-ADDON | H | Sensitivity, context-aware fixes, Top 3, What-If and redacted exports | Pending | — | checkpoint/card-05-addon |
+| CARD-06-ADDON | H | Per-regression root-cause hints and tests | Pending | — | checkpoint/card-06-addon |
+| CARD-FINAL | H | Interactive fix tour, E2E, benchmarks and delivery | Pending | — | v1.0.0-showcase |
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.

@@ -1,11 +1,13 @@
-import DiagnosticsPanel from '../features/diagnostics/DiagnosticsPanel'
-import Waterfall from '../features/waterfall/Waterfall'
+import { lazy, Suspense } from 'react'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
 import { Dashboard } from '../features/dashboard/Dashboard'
 import { FilterBar } from '../shared/FilterBar'
 import type { HarDataset } from '../shared/types/har'
 import { count, duration } from '../shared/format'
+
+const Waterfall = lazy(() => import('../features/waterfall/Waterfall'))
+const DiagnosticsPanel = lazy(() => import('../features/diagnostics/DiagnosticsPanel'))
 
 export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse: () => void }) {
   const entries = useFilteredEntries(dataset)
@@ -63,8 +65,16 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
         <FilterBar dataset={dataset} matched={entries.length} />
       )}
       {tab === 'overview' && <Dashboard dataset={dataset} entries={entries} />}
-      {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
-      {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
+      <Suspense
+        fallback={
+          <p role="status" className="subtle">
+            Opening tool…
+          </p>
+        }
+      >
+        {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
+        {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
+      </Suspense>
     </>
   )
 }

@@ -222,7 +222,8 @@ export function PairTable({ data }: { data: ReturnType<typeof buildRows> }) {
       )}
       <div className="pair-paging">
         <span>
-          {count(result.length)} results · Page {active + 1} of {pages}
+          {count(result.length)} {result.length === 1 ? 'result' : 'results'} · Page {active + 1} of{' '}
+          {pages}
         </span>
         <button
           className="icon-btn"

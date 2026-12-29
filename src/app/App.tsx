@@ -1,6 +1,8 @@
-import VersionDiff from '../features/diff/VersionDiff'
-import { useRef, useState } from 'react'
-import { LockKeyhole, ArrowUpRight } from 'lucide-react'
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useShowcase } from './useShowcase'
+import { Shortcuts } from './Shortcuts'
+import { demos } from '../features/demo/presets'
+import { LockKeyhole, ArrowUpRight, Keyboard } from 'lucide-react'
 import { AppHeader } from './AppHeader'
 import { Welcome, DropPrompt } from './Welcome'
 import { useWorkspace } from './store/workspace'
@@ -11,7 +13,11 @@ import { DemoList } from '../features/demo/DemoList'
 import { Dialog } from '../shared/Dialog'
 import './workspace.css'
 
+const VersionDiff = lazy(() => import('../features/diff/VersionDiff'))
+const Showcase = lazy(() => import('./Showcase'))
+
 export function App() {
+  const [help, setHelp] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [demosOpen, setDemosOpen] = useState(false)
   const [hover, setHover] = useState(false)
@@ -24,6 +30,57 @@ export function App() {
   const setRemember = useWorkspace((s) => s.setRemember)
   const intake = useImport()
   const browse = () => fileInput.current?.click()
+  const guide = useShowcase(intake)
+  const launch = useEffectEvent(() => {
+    const args = new URLSearchParams(window.location.search)
+    if (args.get('tour') === '1') {
+      void guide.start()
+      return
+    }
+    const preset = args.get('demo')
+    if (preset === 'diff') {
+      void intake.compareDemo()
+      return
+    }
+    const data = demos.find((d) => d.id === preset)
+    if (data) {
+      if (data.id === 'stress') navigate('waterfall')
+      void intake.loadDemo(data)
+    }
+  })
+  useEffect(() => {
+    const handle = window.setTimeout(() => launch(), 0)
+    const shortcuts = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || document.querySelector('dialog[open]'))
+        return
+      if (
+        event.target instanceof HTMLElement &&
+        event.target.closest('input,textarea,select,[contenteditable=true]')
+      )
+        return
+      if (event.key === '?') {
+        event.preventDefault()
+        setHelp(true)
+      }
+      if (event.key === '/') {
+        const input = document.getElementById('request-search')
+        if (input instanceof HTMLInputElement) {
+          event.preventDefault()
+          input.focus()
+          input.select()
+        }
+      }
+    }
+    window.addEventListener('keydown', shortcuts)
+    return () => {
+      window.clearTimeout(handle)
+      window.removeEventListener('keydown', shortcuts)
+    }
+  }, [])
+  useEffect(() => {
+    if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [tab, dataset?.id])
+
   return (
     <>
       <AppHeader
@@ -32,6 +89,7 @@ export function App() {
         shield={shield}
         onToggle={toggle}
         onDemo={() => setDemosOpen(true)}
+        onTour={guide.tour ? () => guide.go(1) : guide.start}
       />
       <main
         className={hover ? 'dragging' : ''}
@@ -81,25 +139,39 @@ export function App() {
             />
           </Dialog>
         )}
-        {tab === 'diff' ? (
-          <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
-        ) : dataset ? (
-          <div className="workspace">
-            <Workspace dataset={dataset} onBrowse={browse} />
-          </div>
-        ) : (
-          <Welcome tab={tab}>
-            <DropPrompt onBrowse={browse} />
-            <section className="samples">
-              <h2>Try a demo</h2>
-              <DemoList onSelect={intake.loadDemo} />
-            </section>
-          </Welcome>
-        )}
+        <Suspense
+          fallback={
+            <div className="empty-message" role="status">
+              Opening workspace…
+            </div>
+          }
+        >
+          {tab === 'diff' ? (
+            <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
+          ) : dataset ? (
+            <div className="workspace">
+              <Workspace dataset={dataset} onBrowse={browse} />
+            </div>
+          ) : (
+            <Welcome tab={tab} onTour={guide.start}>
+              <DropPrompt onBrowse={browse} />
+              <section className="samples">
+                <h2>Try a demo</h2>
+                <DemoList onSelect={intake.loadDemo} />
+              </section>
+            </Welcome>
+          )}
+        </Suspense>
         <div className={dataset || tab === 'diff' ? 'workspace' : 'welcome'}>
           <Sessions onRestore={intake.restore} onError={intake.setError} />
         </div>
       </main>
+      {guide.tour && (
+        <Suspense fallback={null}>
+          <Showcase tour={guide.tour} go={guide.go} exit={guide.exit} stress={guide.stress} />
+        </Suspense>
+      )}
+      {help && <Shortcuts close={() => setHelp(false)} />}
       <footer className="site-footer">
         <span>
           <LockKeyhole size={14} /> Your data stays on this device
@@ -113,6 +185,14 @@ export function App() {
             />{' '}
             Save masked history
           </label>
+          <button
+            title="Keyboard shortcuts (?)"
+            aria-label="Keyboard shortcuts"
+            onClick={() => setHelp(true)}
+          >
+            <Keyboard size={16} />
+            Shortcuts
+          </button>
           <a href="https://github.com/lixiaonan354-lang/har-lens" target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={14} />
           </a>

@@ -1,4 +1,4 @@
-import { ChevronDown, Play, ShieldCheck, ShieldOff } from 'lucide-react'
+import { ChevronDown, Play, ShieldCheck, ShieldOff, Route } from 'lucide-react'
 import { tabs, type WorkspaceTab } from './navigation'
 
 interface AppHeaderProps {
@@ -7,9 +7,10 @@ interface AppHeaderProps {
   shield: boolean
   onToggle: () => void
   onDemo: () => void
+  onTour: () => void
 }
 
-export function AppHeader({ tab, onTab, shield, onToggle, onDemo }: AppHeaderProps) {
+export function AppHeader({ tab, onTab, shield, onToggle, onDemo, onTour }: AppHeaderProps) {
   const Shield = shield ? ShieldCheck : ShieldOff
   return (
     <header className="app-header">
@@ -32,6 +33,15 @@ export function AppHeader({ tab, onTab, shield, onToggle, onDemo }: AppHeaderPro
           ))}
         </nav>
         <div className="header-actions">
+          <button
+            className="header-tour"
+            onClick={onTour}
+            title="Interactive showcase tour"
+            aria-label="Showcase tour"
+          >
+            <Route size={17} />
+            <span>Tour</span>
+          </button>
           <button
             className="shield"
             role="switch"
