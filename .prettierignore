@@ -1,0 +1,8 @@
+dist
+coverage
+.cache
+node_modules
+package-lock.json
+playwright-report
+test-results
+TASK_BOARD.md

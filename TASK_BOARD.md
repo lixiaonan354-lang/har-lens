@@ -1,0 +1,13 @@
+# HAR Lens milestones
+
+| Card | Tier | Deliverable | Status | Implementation SHA | Annotated tag |
+| --- | --- | --- | --- | --- | --- |
+| CARD-01 | L | App shell, CI and workflow | Done | checkpoint/card-01^{commit} | checkpoint/card-01 |
+| CARD-02 | H | Worker, timing, redaction and storage | Pending | — | checkpoint/card-02 |
+| CARD-03 | L | Dashboard, intake, filters and demos | Pending | — | checkpoint/card-03 |
+| CARD-04 | H | Virtualized waterfall and inspector | Pending | — | checkpoint/card-04 |
+| CARD-05 | L | Diagnostics and reports | Pending | — | checkpoint/card-05 |
+| CARD-06 | H | Matching and version comparison | Pending | — | checkpoint/card-06 |
+| CARD-FINAL | H | Showcase, benchmarks and delivery | Pending | — | v1.0.0-showcase |
+
+Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.
