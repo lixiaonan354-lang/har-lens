@@ -1,5 +1,6 @@
 :root {
   --menu-width: clamp(232px, 18.1vw, 284px);
+  --rail-depth: 23%;
   --rail-pad: 14px;
   --spring: cubic-bezier(0.2, 0.86, 0.24, 1);
   --press: cubic-bezier(0.22, 0.84, 0.36, 1.15);
@@ -16,9 +17,14 @@ body:has(.app-shell[data-open]) {
   padding: 0;
 }
 .app-shell {
+  --slide: 0;
+  --slide-time: 340ms;
   overflow-x: clip;
   position: relative;
   isolation: isolate;
+}
+.app-shell[data-open] {
+  --slide: 1;
 }
 .stage {
   display: flex;
@@ -30,8 +36,8 @@ body:has(.app-shell[data-open]) {
   padding-bottom: var(--inset-bottom);
   transition:
     margin-left 0.36s var(--spring),
-    border-radius 0.36s var(--spring),
-    transform 0.37s var(--spring);
+    border-radius var(--slide-time) var(--spring),
+    transform var(--slide-time) var(--spring);
 }
 .app-shell[data-pinned] .stage {
   margin-left: var(--menu-width);
@@ -64,12 +70,12 @@ body:has(.app-shell[data-open]) {
   color: var(--color-ink);
   background: var(--rail-bg);
   transition:
-    transform 0.4s var(--spring),
-    opacity 0.3s var(--spring),
-    visibility 0s 0.4s;
+    transform var(--slide-time) var(--spring),
+    opacity var(--slide-time) var(--spring),
+    visibility 0s var(--slide-time);
   visibility: hidden;
   opacity: 0;
-  transform: translateX(-23%);
+  transform: translateX(calc(-1 * var(--rail-depth)));
 }
 .rail-top,
 .rail-label,
@@ -114,8 +120,12 @@ body:has(.app-shell[data-open]) {
 .app-shell:is([data-pinned], [data-open], [data-tracking]) .rail {
   visibility: visible;
   opacity: 1;
-  transform: translateX(var(--rail-x, 0));
+  transform: translateX(0);
   transition-delay: 0s;
+}
+.app-shell[data-tracking] .rail {
+  transform: translateX(calc(var(--rail-depth) * (var(--slide) - 1)));
+  opacity: calc(0.42 + 0.58 * var(--slide));
 }
 .rail-scroll {
   flex: 1;
@@ -325,7 +335,16 @@ body:has(.app-shell[data-open]) {
   -webkit-backdrop-filter: var(--floating-blur);
   backdrop-filter: var(--floating-blur);
   border-radius: 36px;
-  transform: translateX(var(--drag-x, 0));
+  /* Keep the glass legible over text. The centered dock clears the right
+     edge, including its shadow, as the workspace reaches its resting stop. */
+  transform: translate3d(calc(var(--slide) * (50vw + 50% + 24px)), 0, 0);
+  transition:
+    transform var(--slide-time) var(--spring),
+    visibility 0s;
+}
+.app-shell[data-open]:not([data-tracking]) .tab-dock {
+  visibility: hidden;
+  transition-delay: 0s, var(--slide-time);
 }
 .tab-dock button {
   gap: 3px;
@@ -346,11 +365,11 @@ body:has(.tour-stress, .inspector) .tab-dock {
 }
 .app-shell[data-open] .stage,
 .app-shell[data-tracking] .stage {
-  transform: translate3d(var(--drag-x, var(--menu-width)), 0, 0);
-  border-radius: 32px 0 0 32px;
+  transform: translate3d(calc(var(--slide) * var(--menu-width)), 0, 0);
+  border-radius: calc(32px * var(--slide)) 0 0 calc(32px * var(--slide));
   box-shadow: -8px 0 24px #0004;
 }
-.app-shell[data-tracking] :is(.stage, .rail) {
+.app-shell[data-tracking] :is(.stage, .rail, .tab-dock) {
   transition: none;
 }
 .outside-menu {
@@ -460,6 +479,10 @@ body .modal.command-panel {
 @media (max-width: 1119px) {
   :root {
     --menu-width: min(328px, 78vw);
+    --rail-depth: 11%;
+  }
+  .rail {
+    opacity: 0.42;
   }
   .rail-hint {
     display: block;

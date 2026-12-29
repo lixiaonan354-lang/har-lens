@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
 import { useTranslate } from '../i18n/useLocale'
 import { reducedMotion } from '../shared/motion'
+import { slideSlop } from './sidebarMotion'
 import type { WorkspaceTab } from './navigation'
 import type { TabOrder } from './useTabOrder'
 
@@ -10,11 +11,13 @@ interface Props {
   onTab: (tab: WorkspaceTab) => void
   reorder: (from: number, to: number) => void
   dock?: boolean
+  inactive?: boolean
 }
 interface Drag {
   from: number
   to: number
-  start: number
+  startX: number
+  startY: number
   timer: number
   held: boolean
   offset: number
@@ -22,7 +25,14 @@ interface Drag {
   element: HTMLButtonElement
 }
 
-export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Props) {
+export function WorkspaceTabs({
+  tab,
+  order,
+  onTab,
+  reorder,
+  dock = false,
+  inactive = false,
+}: Props) {
   const tr = useTranslate()
   const ref = useRef<HTMLElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -57,7 +67,8 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
     }, 320)
     drag.current = {
       timer,
-      start: e.clientY,
+      startX: e.clientX,
+      startY: e.clientY,
       held: false,
       offset: 0,
       from,
@@ -69,9 +80,9 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
   function move(e: PointerEvent<HTMLButtonElement>) {
     const d = drag.current
     if (!d || !e.isPrimary) return
-    const delta = e.clientY - d.start
+    const delta = e.clientY - d.startY
     if (!d.held) {
-      if (Math.abs(delta) > 9) {
+      if (Math.max(Math.abs(delta), Math.abs(e.clientX - d.startX)) >= slideSlop) {
         suppress.current = true
         end(false)
       }
@@ -114,6 +125,8 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
   return (
     <nav
       ref={ref}
+      inert={inactive}
+      aria-hidden={inactive || undefined}
       style={{ '--tab-index': order.findIndex((t) => t.id === tab) } as CSSProperties}
       className={dock ? 'tab-dock' : 'rail-tabs'}
       aria-label={tr('Workspace')}
@@ -122,7 +135,6 @@ export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Prop
         <button
           key={id}
           type="button"
-          data-reorder={!dock ? '' : undefined}
           aria-current={tab === id ? 'page' : undefined}
           title={dock ? undefined : hint}
           aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"

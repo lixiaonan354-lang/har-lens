@@ -70,6 +70,67 @@ test('opens the exact fixture and request shown in each preview', async ({ page 
 
 test.describe('a touch-sized workspace', () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
+  test('catches an opening menu at its visible position and reverses it', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.goto('./')
+    await button(page, 'Open menu').waitFor()
+    const positions = await page.locator('.app-shell').evaluate(async (root) => {
+      const stage = root.querySelector<HTMLElement>('.stage')!
+      const rail = root.querySelector<HTMLElement>('.rail')!
+      const dock = root.querySelector<HTMLElement>('.tab-dock')!
+      const frame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+      const left = () => ({
+        stage: stage.getBoundingClientRect().left,
+        rail: rail.getBoundingClientRect().left,
+        dock: dock.getBoundingClientRect().left,
+      })
+      // Stretch only the opening so even a busy WebKit runner can seek it
+      // before it finishes. Release uses the normal application timing.
+      root.style.setProperty('--slide-time', '4s')
+      root.querySelector<HTMLButtonElement>('.menu-trigger')!.click()
+      await frame()
+      for (const animation of root.getAnimations({ subtree: true })) {
+        if (!(animation instanceof CSSTransition) || animation.transitionProperty !== 'transform')
+          continue
+        animation.pause()
+        animation.currentTime = 600
+      }
+      await frame()
+      // Playwright exposes no native swipe in WebKit. touch.spec also
+      // exercises the gesture with browser input events in Chromium.
+      const touch = (name: string, clientX: number) => {
+        const point = { clientX, clientY: 200, identifier: 7 }
+        rail.dispatchEvent(
+          Object.assign(new Event(name, { bubbles: true, cancelable: true }), {
+            touches: name === 'touchend' ? [] : [point],
+            changedTouches: [point],
+          }),
+        )
+      }
+      const before = left()
+      touch('touchstart', 180)
+      await frame()
+      root.style.removeProperty('--slide-time')
+      const caught = left()
+      touch('touchmove', 60)
+      await frame()
+      const reversed = left()
+      touch('touchend', 60)
+      return { before, caught, reversed, width: rail.getBoundingClientRect().width }
+    })
+    expect(positions.before.stage).toBeGreaterThan(120)
+    expect(positions.before.stage).toBeLessThan(positions.width - 20)
+    for (const layer of ['stage', 'rail', 'dock'] as const) {
+      expect(positions.caught[layer]).toBeCloseTo(positions.before[layer], 0)
+      expect(positions.reversed[layer]).toBeLessThan(positions.caught[layer])
+    }
+    expect(positions.reversed.stage).toBeCloseTo(positions.caught.stage - 120, 0)
+    await expect(page.locator('.rail')).toBeHidden()
+    await expect(page.locator('.stage')).toHaveCSS('transform', 'none')
+    await expect(page.locator('.tab-dock')).toBeVisible()
+    await expect(page.getByRole('navigation')).toHaveCount(1)
+  })
+
   test('opens the menu, preserves the recording and restores focus on Escape', async ({ page }) => {
     await page.goto('./?demo=slow')
     await expect(page.locator('.metrics')).toBeVisible()
@@ -77,6 +138,9 @@ test.describe('a touch-sized workspace', () => {
     const menu = page.locator('.rail')
     await expect(menu).toHaveAttribute('aria-modal', 'true')
     await expect(page.locator('.stage')).toHaveAttribute('inert', '')
+    await expect(page.locator('.tab-dock')).toHaveAttribute('inert', '')
+    await expect(page.locator('.stage')).toHaveCSS('transition-duration', '0s')
+    await expect(page.getByRole('navigation')).toHaveCount(1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
     await page.keyboard.press('Escape')
     await expect(button(page, 'Open menu')).toBeFocused()

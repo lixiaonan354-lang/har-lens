@@ -61,7 +61,7 @@ export function AppHeader({
   children,
 }: AppHeaderProps) {
   const tr = useTranslate()
-  const { frame, rail, opener, pinned, open, wide, toggle, close } = useSidebar()
+  const { frame, rail, stage, opener, pinned, open, wide, toggle, close } = useSidebar()
   const { order, reorder, restore } = useTabOrder()
   const [panel, setPanel] = useState<'settings' | 'search' | null>(null)
   const [reduce, setReduce] = useState(readMotion)
@@ -183,7 +183,7 @@ export function AppHeader({
           </button>
         </div>
       </aside>
-      <div className="stage" inert={open}>
+      <div ref={stage} className="stage" inert={open}>
         <header className="app-header">
           <div className="header-inner">
             {!pinned && (
@@ -249,7 +249,7 @@ export function AppHeader({
         </header>
         {children}
       </div>
-      {!pinned && !open && <WorkspaceTabs {...controls} dock />}
+      {!pinned && <WorkspaceTabs {...controls} dock inactive={open} />}
       {open && (
         <button
           className="outside-menu"

@@ -87,6 +87,95 @@ test('uses a solid surface and zero motion when system preferences request them'
 
 test.describe('with motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' })
+  test('slides over a reorderable tab without holding, reordering or activating it', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./?demo=slow')
+    await expect(page.locator('.metrics')).toBeVisible()
+    const session = await context.newCDPSession(page)
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 310) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }],
+      })
+    const rail = page.locator('.rail')
+    const dock = page.locator('.tab-dock')
+    const stage = page.locator('.stage')
+    const shift = () => stage.evaluate((el) => el.getBoundingClientRect().left)
+    const width = await rail.evaluate((el) => el.getBoundingClientRect().width)
+    const dockStart = (await dock.boundingBox())!.x
+    await touch('touchStart', 24)
+    await touch('touchMove', 58)
+    await expect.poll(shift).toBeCloseTo(34, 0)
+    const radius = await stage.evaluate((el) =>
+      parseFloat(getComputedStyle(el).borderTopLeftRadius),
+    )
+    expect(radius).toBeCloseTo((34 / width) * 32, 0)
+    await touch('touchMove', 187)
+    await expect.poll(shift).toBeCloseTo(163, 0)
+    expect((await dock.boundingBox())!.x).toBeGreaterThan(dockStart + 163)
+    await touch('touchEnd')
+    await expect.poll(shift).toBeCloseTo(width, 0)
+    await expect(dock).toHaveAttribute('inert', '')
+    await expect(dock).toBeHidden()
+
+    const tab = button(rail, 'Diagnostics')
+    const rect = (await tab.boundingBox())!
+    const y = rect.y + rect.height / 2
+    await touch('touchStart', 230, y)
+    for (let i = 1; i <= 6; i++) await touch('touchMove', 230 - i * 27, y)
+    await expect.poll(shift).toBeCloseTo(width - 162, 0)
+    // Deliberately keep contact past the long-press deadline after swiping.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 360)))
+    await expect(rail.locator('[data-held]')).toHaveCount(0)
+    expect(await shift()).toBeCloseTo(width - 162, 0)
+    await touch('touchEnd')
+    await expect.poll(shift).toBeCloseTo(0, 0)
+    await expect(rail).toHaveAttribute('aria-hidden', 'true')
+    await expect(dock).not.toHaveAttribute('inert')
+    await expect(dock.locator('button').nth(2)).toHaveText('Diagnostics')
+    await expect(button(dock, 'Overview')).toHaveAttribute('aria-current', 'page')
+    await expect(page.locator('.metrics')).toBeVisible()
+    await expect(button(page, 'Open menu')).toBeFocused()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
+  })
+
+  test('returns a cancelled or multi-touch slide to its previous stop', async ({
+    page,
+    context,
+  }) => {
+    const session = await context.newCDPSession(page)
+    await page.goto('./')
+    await page.locator('.help-link').waitFor()
+    const shell = page.locator('.app-shell')
+    const point = (x: number, id = 1) => ({ x, y: 310, id })
+    for (const secondFinger of [false, true]) {
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchStart',
+        touchPoints: [point(20)],
+      })
+      await session.send('Input.dispatchTouchEvent', {
+        type: 'touchMove',
+        touchPoints: [point(190)],
+      })
+      await expect(shell).toHaveAttribute('data-tracking', '')
+      if (secondFinger) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [point(190), point(260, 2)],
+        })
+        await expect(shell).not.toHaveAttribute('data-tracking')
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] })
+      await expect(shell).not.toHaveAttribute('data-tracking')
+      await expect(page.locator('.stage')).toHaveCSS('transform', 'none')
+      await expect(page.locator('.rail')).toBeHidden()
+    }
+    await button(page, 'Open menu').tap()
+    await expect(page.locator('.rail')).toHaveAttribute('aria-modal', 'true')
+  })
+
   test('settles at the drop position and lets an ordinary swipe scroll a short menu', async ({
     page,
     context,

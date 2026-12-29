@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { reducedMotion } from '../shared/motion'
+import {
+  releaseVelocity,
+  resolveSlide,
+  settleDuration,
+  slideSlop,
+  type SlideSample,
+} from './sidebarMotion'
 
 const query = '(min-width: 1120px)'
 const desktop = () => window.matchMedia?.(query).matches ?? true
@@ -8,17 +16,24 @@ function subscribe(listener: () => void) {
   return () => media?.removeEventListener('change', listener)
 }
 
-export function resolveSlide(fromOpen: boolean, delta: number, velocity: number, width: number) {
-  if (Math.abs(delta) > 22 && Math.abs(velocity) > 0.44) return velocity > 0
-  return (fromOpen ? width : 0) + delta > width * (fromOpen ? 0.62 : 0.38)
+interface Drag {
+  id: number
+  startX: number
+  startY: number
+  width: number
+  position: number
+  horizontal: boolean
+  samples: SlideSample[]
 }
 
-// One horizontal gesture drives both layers. Scroll, zoom, table and inspector
+// One horizontal gesture drives all three layers. Scroll, zoom, table and inspector
 // events stay with their original owner. No workspace render runs on touchmove.
 export function useSidebar() {
   const wide = useSyncExternalStore(subscribe, desktop, () => true)
   const frame = useRef<HTMLDivElement>(null)
   const rail = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
+  const settleTimer = useRef(0)
   const opener = useRef<HTMLButtonElement>(null)
   const [collapsed, setCollapsed] = useState(false)
   const [shown, setShown] = useState(false)
@@ -30,7 +45,10 @@ export function useSidebar() {
   useEffect(() => {
     const media = window.matchMedia?.(query)
     media?.addEventListener('change', close)
-    return () => media?.removeEventListener('change', close)
+    return () => {
+      window.clearTimeout(settleTimer.current)
+      media?.removeEventListener('change', close)
+    }
   }, [])
 
   useEffect(() => {
@@ -65,27 +83,26 @@ export function useSidebar() {
     }
   }, [open])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = frame.current
     const sidebar = rail.current
-    if (!root || !sidebar || wide) return
-    let active = false,
-      horizontal = false,
-      startX = 0,
-      startY = 0,
-      width = 1,
-      dist = 0,
-      velocity = 0,
-      time = 0
+    const content = stage.current
+    if (!root || !sidebar || !content || wide) return
+    let drag: Drag | undefined
     let task = 0
     const reset = () => {
+      if (!drag) return
       cancelAnimationFrame(task)
       task = 0
-      active = false
-      horizontal = false
+      drag = undefined
       root.removeAttribute('data-tracking')
-      root.style.removeProperty('--drag-x')
-      root.style.removeProperty('--rail-x')
+      root.style.removeProperty('--slide')
+    }
+    const draw = () => {
+      task = 0
+      if (!drag) return
+      root.style.setProperty('--slide', String(drag.position / drag.width))
+      root.toggleAttribute('data-tracking', true)
     }
     const down = (e: TouchEvent) => {
       reset()
@@ -100,60 +117,97 @@ export function useSidebar() {
         return
       if (
         el.closest(
-          'input, textarea, select, .map-plot, .scroll-viewport, .chip-set, .pair-list, .code-block, pre, [data-reorder]',
+          'input, textarea, select, [contenteditable=true], .map-plot, .scroll-viewport, .chip-set, .pair-list, .code-block, pre',
         )
       )
         return
-      if (!open && p.clientX > Math.min(104, innerWidth * 0.29)) return
-      active = true
-      startX = p.clientX
-      startY = p.clientY
-      time = e.timeStamp
-      width = sidebar.offsetWidth
-      velocity = dist = 0
+
+      // Measure once. A second swipe can catch the moving page before it
+      // reaches the end of a transition, without jumping to either endpoint.
+      const width = sidebar.getBoundingClientRect().width
+      if (!width) return
+      const position = Math.max(0, Math.min(width, content.getBoundingClientRect().left))
+      const edge = Math.min(104, innerWidth * 0.29)
+      if (!open && p.clientX > Math.max(edge, position + 24)) return
+      drag = {
+        id: p.identifier,
+        startX: p.clientX,
+        startY: p.clientY,
+        position,
+        width,
+        horizontal: false,
+        samples: [{ x: p.clientX, time: e.timeStamp }],
+      }
+      if (Math.abs(position - (open ? width : 0)) > 0.5) draw()
     }
     const move = (e: TouchEvent) => {
-      if (!active) return
+      if (!drag) return
       const p = e.touches[0]
-      if (!p || e.touches.length !== 1) return reset()
-      const dx = p.clientX - startX
-      if (!horizontal) {
-        const dy = Math.abs(p.clientY - startY)
-        if (Math.max(Math.abs(dx), dy) < 7) return
-        if (dy * 1.25 > Math.abs(dx) || (open ? dx > 0 : dx < 0)) return reset()
-        horizontal = true
-        root.setAttribute('data-tracking', '')
+      // A held tab owns the drag. A regular swipe across that very same
+      // button can close the menu, or scroll it normally on short screens.
+      if (!p || e.touches.length !== 1 || p.identifier !== drag.id || e.defaultPrevented)
+        return reset()
+      const { width, position, samples } = drag
+      if (!drag.horizontal) {
+        const dx = p.clientX - drag.startX
+        const dy = Math.abs(p.clientY - drag.startY)
+        if (Math.max(Math.abs(dx), dy) < slideSlop) return
+        if (
+          !e.cancelable ||
+          dy * 1.25 > Math.abs(dx) ||
+          (position <= 0.5 && dx < 0) ||
+          (position >= width - 0.5 && dx > 0)
+        )
+          return reset()
+        drag.horizontal = true
       }
       if (e.cancelable) e.preventDefault()
-      velocity = (dx - dist) / Math.max(4, e.timeStamp - time)
-      time = e.timeStamp
-      dist = dx
-      if (task) return
-      task = requestAnimationFrame(() => {
-        task = 0
-        const x = Math.min(width, Math.max(0, dist + (open ? width : 0)))
-        root.style.setProperty('--drag-x', x + 'px')
-        root.style.setProperty('--rail-x', (x - width) * 0.23 + 'px')
-      })
+      const step = p.clientX - samples.at(-1)!.x
+      drag.position = Math.min(width, Math.max(0, position + step))
+      // Bound the trail even on long holds and high-frequency digitizers.
+      if (samples.length >= 12) samples.shift()
+      samples.push({ x: p.clientX, time: e.timeStamp })
+      if (!task) task = requestAnimationFrame(draw)
     }
     const up = (e: TouchEvent) => {
-      if (horizontal) {
-        if (e.cancelable) e.preventDefault()
-        setShown(resolveSlide(open, dist, e.timeStamp - time < 85 ? velocity : 0, width))
+      const last = e.changedTouches[0]
+      if (!drag?.horizontal || !last || last.identifier !== drag.id || e.touches.length)
+        return reset()
+      if (e.cancelable) e.preventDefault()
+      const { width, position, samples } = drag
+      const x = Math.min(width, Math.max(0, position + last.clientX - samples.at(-1)!.x))
+      const velocity = releaseVelocity(samples, { x: last.clientX, time: e.timeStamp })
+      const target = resolveSlide(open, x - (open ? width : 0), velocity, width)
+      const remaining = Math.abs((target ? 1 : 0) - x / width)
+      if (remaining && !reducedMotion()) {
+        const ms = settleDuration(remaining, velocity)
+        window.clearTimeout(settleTimer.current)
+        root.style.setProperty('--slide-time', ms + 'ms')
+        settleTimer.current = window.setTimeout(
+          () => root.style.removeProperty('--slide-time'),
+          ms + 50,
+        )
       }
-      reset()
+      // When the endpoint changes, let React commit aria/inert and remove
+      // tracking in the same layout pass. An aborted swipe needs no render.
+      if (target === open) reset()
+      else setShown(target)
     }
     root.addEventListener('touchstart', down, { passive: true })
     root.addEventListener('touchmove', move, { passive: false })
     root.addEventListener('touchend', up, { passive: false })
     root.addEventListener('touchcancel', reset)
+    window.addEventListener('blur', reset)
+    window.addEventListener('resize', reset)
     return () => {
       reset()
       root.removeEventListener('touchstart', down)
       root.removeEventListener('touchmove', move)
       root.removeEventListener('touchend', up)
       root.removeEventListener('touchcancel', reset)
+      window.removeEventListener('blur', reset)
+      window.removeEventListener('resize', reset)
     }
   }, [open, wide])
-  return { frame, rail, opener, pinned, open, wide, toggle, close }
+  return { frame, rail, stage, opener, pinned, open, wide, toggle, close }
 }

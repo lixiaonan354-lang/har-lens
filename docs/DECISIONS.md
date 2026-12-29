@@ -97,3 +97,9 @@ Separate construction from attachment. A read-only job checks out the tagged sou
 ## 017 · CARD-LIVE — Make each demo a direct, verifiable link
 
 Keep the application at one static project path. The guide, tour and built-in examples use short, fixed query values, so a fresh visitor can open any of them without a server-side route or a shared HAR. The same shell serves each entry point. Validate the publish job and the public site's assets separately from CI, then exercise the public links in a fresh browser. This catches a skipped deployment or a broken worker path even when the build passes.
+
+## 018 · CARD-SIDEBAR — Let a swipe interrupt the menu in place
+
+A swipe that begins on a tab used to be ignored by the drawer. A long horizontal movement could arm the reorder timer. A 7 px movement threshold now cancels a pending hold on either axis. A held tab keeps its vertical drag, while an ordinary vertical swipe scrolls the list.
+
+Read the current workspace offset on contact. Drive the menu, page, corners and bottom navigation from one fraction, at most once per animation frame. Keeping the dock mounted costs four buttons but lets it move back into view without a jump. It stays inert and hidden from assistive technology while the menu is open. At release, inspect at most 12 recent samples within 85 ms to distinguish a deliberate reversal from lift-off jitter. A pause makes distance decide. Gesture state is constant-sized and independent of the recording.
