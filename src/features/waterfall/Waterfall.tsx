@@ -1,5 +1,5 @@
 import { useTranslate } from '../../i18n/useLocale'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { useWorkspace } from '../../app/store/workspace'
 import { NothingMatched } from '../../shared/FilterBar'
 import { duration } from '../../shared/format'
@@ -9,6 +9,7 @@ import {
   defaultSort,
   nextSort,
   phaseInfo,
+  rowHeight,
   sortEntries,
   type SortField,
   type TimeWindow,
@@ -17,6 +18,7 @@ import { RequestInspector } from './RequestInspector'
 import { Minimap } from './Minimap'
 import { TimelineTable } from './TimelineTable'
 import './waterfall.css'
+import './inspector.css'
 
 export default function Waterfall({
   dataset,
@@ -89,7 +91,10 @@ export default function Waterfall({
   const previous = rows[index - 1],
     next = rows[index + 1]
   return (
-    <section className="panel waterfall">
+    <section
+      className="panel waterfall"
+      style={{ '--rows-height': rows.length * rowHeight + 'px' } as CSSProperties}
+    >
       <Minimap entries={entries} extent={extent} range={range} onChange={setRange} />
       <div className="phase-legend">
         {keys.map((key) => (
@@ -119,16 +124,18 @@ export default function Waterfall({
           ))}
         </select>
       </div>
-      <TimelineTable
-        extent={extent}
-        onRange={setRange}
-        entries={rows}
-        selectedIndex={index}
-        sort={sort}
-        onSort={(key, multi) => setSort(nextSort(sort, key, multi))}
-        range={range}
-        markers={markers}
-      />
+      <div className="timeline-slot">
+        <TimelineTable
+          extent={extent}
+          onRange={setRange}
+          entries={rows}
+          selectedIndex={index}
+          sort={sort}
+          onSort={(key, multi) => setSort(nextSort(sort, key, multi))}
+          range={range}
+          markers={markers}
+        />
+      </div>
       {entry && (
         <RequestInspector
           entry={entry}

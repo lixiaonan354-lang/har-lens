@@ -1,9 +1,16 @@
 import { useTranslate } from '../../i18n/useLocale'
 import { useTimelineTouch } from './useTimelineTouch'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChartGantt } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useWorkspace } from '../../app/store/workspace'
-import { bytes, categoryShort, categoryColor, duration, entryName } from '../../shared/format'
+import {
+  bytes,
+  categoryShort,
+  categoryColor,
+  count,
+  duration,
+  entryName,
+} from '../../shared/format'
 import { phaseKeys, type NormalizedEntry, type PhaseKey } from '../../shared/types/har'
 import { paintTimeline } from './paint'
 import { useViewport } from './useViewport'
@@ -199,14 +206,34 @@ export function TimelineTable({
   useLayoutEffect(() => {
     const el = view.current
     if (!el || selectedIndex < 0) return
-    const top = selectedIndex * rowHeight
-    if (top < el.scrollTop || top + rowHeight > el.scrollTop + el.clientHeight) {
-      el.scrollTop = Math.max(0, top - Math.floor(el.clientHeight / 2))
+    const revealSelection = () => {
+      // In split view the bottom padding lets even the last row scroll above the sheet.
+      const visible = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom)
+      const top = selectedIndex * rowHeight
+      if (top < el.scrollTop || top + rowHeight > el.scrollTop + visible) {
+        el.scrollTop = Math.max(
+          0,
+          top - Math.floor((visible - rowHeight) / (2 * rowHeight)) * rowHeight,
+        )
+      }
     }
+    revealSelection()
+    const resize = new ResizeObserver(revealSelection)
+    resize.observe(el)
+    return () => resize.disconnect()
   }, [selectedIndex, entries])
 
   return (
     <div className="timeline-table">
+      {selectedIndex >= 0 && (
+        <div className="timeline-caption">
+          <ChartGantt size={18} />
+          <h2>{tr('Waterfall')}</h2>
+          <span>
+            {count(selectedIndex + 1)} / {count(entries.length)}
+          </span>
+        </div>
+      )}
       <div className="timeline-header" style={{ marginRight: gutter }}>
         <div className="request-columns" ref={header}>
           {columnKeys.map((key) => {

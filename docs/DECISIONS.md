@@ -103,3 +103,9 @@ Keep the application at one static project path. The guide, tour and built-in ex
 A swipe that begins on a tab used to be ignored by the drawer. A long horizontal movement could arm the reorder timer. A 7 px movement threshold now cancels a pending hold on either axis. A held tab keeps its vertical drag, while an ordinary vertical swipe scrolls the list.
 
 Read the current workspace offset on contact. Drive the menu, page, corners and bottom navigation from one fraction, at most once per animation frame. Keeping the dock mounted costs four buttons but lets it move back into view without a jump. It stays inert and hidden from assistive technology while the menu is open. At release, inspect at most 12 recent samples within 85 ms to distinguish a deliberate reversal from lift-off jitter. A pause makes distance decide. Gesture state is constant-sized and independent of the recording.
+
+## 019 · CARD-INSPECTOR — Keep one live table behind the request sheet
+
+Keep the virtual rows, time axis and canvas mounted when a phone opens a request. A placeholder preserves the document height. Bottom padding lets the last row scroll above the sheet. This draws a few extra rows behind the sheet but avoids cloning the chart or resizing it on each gesture frame. A resize observer reveals the selection after rotation.
+
+Only the handle starts a pull. Sample the visible edge on contact and coalesce height updates on the fixed sheet with requestAnimationFrame. Its contents still use native scrolling. Gesture bookkeeping is constant in time and space per event, independent of the recording size. Browser layout of the sheet still has a cost. Pulling down from full height stops at the list first, so one accidental flick cannot discard the selection.

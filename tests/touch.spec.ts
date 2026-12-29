@@ -87,6 +87,60 @@ test('uses a solid surface and zero motion when system preferences request them'
 
 test.describe('with motion enabled', () => {
   test.use({ reducedMotion: 'no-preference' })
+  test('tracks the inspector handle, cancels cleanly and leaves the contents scrollable', async ({
+    page,
+    context,
+  }) => {
+    await page.goto('./')
+    await page.locator('button.trace-record').filter({ hasText: 'recommendations' }).tap()
+    const session = await context.newCDPSession(page)
+    const panel = page.locator('.inspector')
+    const top = () => panel.evaluate((el) => el.getBoundingClientRect().top)
+    const point = (y: number, id = 1) => ({ x: id === 1 ? 195 : 255, y, id })
+    const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', y?: number) =>
+      session.send('Input.dispatchTouchEvent', {
+        type,
+        touchPoints: y === undefined ? [] : [point(y)],
+      })
+    await panel.evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((a) => a.finished))
+    })
+    const peek = await top()
+    const drag = async (delta: number) => {
+      const y = (await top()) + 10
+      await touch('touchStart', y)
+      for (let i = 1; i <= 6; i++) await touch('touchMove', y + (delta * i) / 6)
+      await expect.poll(top).toBeCloseTo(y - 10 + delta, 0)
+    }
+    await drag(-120)
+    await touch('touchCancel')
+    await expect.poll(top).toBeCloseTo(peek, 0)
+    await drag(-108)
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchStart',
+      touchPoints: [point(peek - 98), point(peek + 60, 2)],
+    })
+    await expect(panel).not.toHaveClass(/pulling/)
+    await touch('touchCancel')
+    await expect.poll(top).toBeCloseTo(peek, 0)
+    await drag(-154)
+    await touch('touchEnd')
+    await expect(panel).toHaveAttribute('data-level', 'expanded')
+    await expect.poll(top).toBeCloseTo(10, 0)
+    await drag(170)
+    await touch('touchEnd')
+    await expect(panel).toHaveAttribute('data-level', 'peek')
+    await expect.poll(top).toBeCloseTo(peek, 0)
+    await touch('touchStart', 765)
+    for (let i = 1; i <= 8; i++) await touch('touchMove', 765 - i * 14)
+    await touch('touchEnd')
+    await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBeGreaterThan(25)
+    expect(await top()).toBeCloseTo(peek, 0)
+    await drag(146)
+    await touch('touchEnd')
+    await expect(panel).toHaveCount(0)
+  })
+
   test('slides over a reorderable tab without holding, reordering or activating it', async ({
     page,
     context,

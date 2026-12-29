@@ -1,4 +1,19 @@
 import { clampWindow, type TimeWindow } from './timeline'
+import { dismissSheet } from '../../shared/useSheet'
+
+export type InspectorLevel = 'peek' | 'expanded'
+
+/** Never skip the intermediate stop. A downward flick while reading keeps the request open. */
+export function inspectorStop(
+  level: InspectorLevel | 'single',
+  delta: number,
+  elapsed: number,
+  height: number,
+) {
+  if (level === 'peek' && dismissSheet(-delta, elapsed, height)) return 'expanded'
+  if (level === 'expanded') return dismissSheet(delta, elapsed, height / 2) ? 'peek' : level
+  return dismissSheet(delta, elapsed, height) ? 'closed' : level
+}
 
 export interface Contact {
   x: number

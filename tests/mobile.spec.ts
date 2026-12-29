@@ -47,6 +47,129 @@ test('opens a sample from the timeline and uses the touch workspaces', async ({ 
   }
 })
 
+test('keeps a live waterfall above the inspector and the active tab across height changes', async ({
+  page,
+}) => {
+  await page.goto('./')
+  await page.locator('button.trace-record').filter({ hasText: 'recommendations' }).tap()
+  const panel = page.locator('.inspector')
+  const toggle = panel.locator('.sheet-toggle')
+  const table = page.locator('.timeline-table')
+  const row = table.locator('.request-row[aria-pressed=true]')
+  const edge = () => panel.evaluate((el) => el.getBoundingClientRect().top)
+  await expect(toggle).toHaveAccessibleName('Expand request details')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(panel.locator('.timing-lead')).toContainText(/1620 ms.*79%/)
+  await expect(panel.locator('.timing-lead')).toBeInViewport({ ratio: 1 })
+  await expect(row).toContainText('recommendations')
+  const peek = await edge()
+  expect(peek).toBeGreaterThan(300)
+  expect(peek).toBeLessThan(520)
+  await expect(button(page, 'Open menu')).toBeHidden()
+  await table.locator('[data-index="5"]').tap()
+  await expect(row).toContainText('hero.png')
+  await expect(panel.locator('.request-id')).toContainText('hero.png')
+  await button(panel, 'Headers').tap()
+  await button(panel, 'Next request').tap()
+  await expect(panel).toContainText('[redacted]')
+  await expect(row).toContainText('recommendations')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAccessibleName('Collapse request details')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect.poll(edge).toBeLessThan(30)
+  await expect(table).toBeHidden()
+  await page.keyboard.press('ArrowDown')
+  await expect(panel.locator('.request-id')).toContainText('reviews')
+  await page.keyboard.press('Space')
+  await expect.poll(edge).toBe(peek)
+  await expect(row).toContainText('reviews')
+  await expect(button(panel, 'Headers')).toHaveAttribute('aria-pressed', 'true')
+  await page.keyboard.press('?')
+  const shortcuts = page.getByRole('dialog', { name: 'Keyboard shortcuts' })
+  await expect(shortcuts).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(shortcuts).toBeHidden()
+  await expect(panel).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(panel).toHaveCount(0)
+  await expect(button(page, 'Open menu')).toBeVisible()
+})
+
+test('shows a missing duration without phase estimates or leaking long query values', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('./')
+  const request = { url: 'https://example.org/' + 'item-'.repeat(35) + '?token=private-value' }
+  const log = { version: '1.2', entries: [{ time: 0, request }] }
+  await page.getByLabel('Import recording').setInputFiles({
+    name: 'no-time.har',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ log })),
+  })
+  await expect(page.locator('.record-title')).toContainText('no-time.har')
+  await button(page, 'Waterfall').tap()
+  await page.locator('.request-row').tap()
+  const panel = page.locator('.inspector')
+  await expect(panel.getByText('No duration was reported for this request.')).toBeInViewport()
+  await expect(panel.locator('.timing-lead, .phase-row')).toHaveCount(0)
+  await expect(panel).not.toContainText('private-value')
+  await button(panel, 'Expand request details').tap()
+  await button(panel, 'Summary').tap()
+  await expect(panel.locator('.summary-tab')).toContainText('redacted')
+  await expect(panel).not.toContainText('private-value')
+  expect(await panel.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+})
+
+test('keeps the last of 10,000 requests reachable after a resize and a rotation', async ({
+  page,
+}) => {
+  await page.goto('./?demo=stress')
+  const view = page.locator('.scroll-viewport')
+  await expect(page.locator('.request-row').first()).toBeVisible()
+  await view.evaluate((el) => {
+    el.scrollTop = el.scrollHeight
+  })
+  const last = page.locator('[data-index="9999"]')
+  await last.tap()
+  const panel = page.locator('.inspector')
+  const toggle = panel.locator('.sheet-toggle')
+  await expect(toggle).toBeVisible()
+  for (const [width, height] of [
+    [320, 568],
+    [768, 1024],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    await expect
+      .poll(() =>
+        last.evaluate((el) => {
+          const row = el.getBoundingClientRect()
+          const top = document.querySelector('.scroll-viewport')!.getBoundingClientRect().top
+          const bottom = document.querySelector('.inspector')!.getBoundingClientRect().top
+          return row.top >= top - 1 && row.bottom <= bottom + 1
+        }),
+      )
+      .toBe(true)
+    await expect(panel.locator('.timing-lead')).toBeInViewport({ ratio: 1 })
+    expect(await page.locator('.request-row').count()).toBeLessThan(55)
+  }
+  await toggle.tap()
+  await page.setViewportSize({ width: 844, height: 390 })
+  await expect(toggle).toBeHidden()
+  await expect(panel).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(toggle).toBeVisible()
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await toggle.tap()
+  await expect(button(panel, 'Next request')).toBeDisabled()
+  await button(panel, 'Previous request').tap()
+  await expect(page.locator('[data-index="9998"]')).toHaveAttribute('aria-pressed', 'true')
+  await button(panel, 'Close inspector').tap()
+  await expect(last).toBeVisible()
+})
+
 test('tours the demo workspaces without leaking changes to the original session', async ({
   page,
 }) => {

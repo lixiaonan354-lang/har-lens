@@ -1,8 +1,16 @@
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 import { useTranslate } from '../../i18n/useLocale'
-import { useSheet } from '../../shared/useSheet'
-import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, ChevronUp, LockKeyhole, ShieldCheck, ShieldAlert, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  ChevronDown,
+  ChevronUp,
+  LockKeyhole,
+  Maximize2,
+  Minimize2,
+  ShieldCheck,
+  ShieldAlert,
+  X,
+} from 'lucide-react'
 import { phaseKeys, type NameValue, type NormalizedEntry } from '../../shared/types/har'
 import {
   bytes,
@@ -17,6 +25,7 @@ import { displayedFields } from '../parser/privacyShield'
 import { useWorkspace } from '../../app/store/workspace'
 import { phaseInfo } from './timeline'
 import { safeCurl } from './curl'
+import { useInspectorSheet } from './useInspectorSheet'
 
 const tabs = ['Timing', 'Headers', 'Summary'] as const
 type InspectorTab = (typeof tabs)[number]
@@ -31,21 +40,33 @@ interface Props {
 function Timing({ entry: e }: { entry: NormalizedEntry }) {
   const tr = useTranslate()
 
+  const total = (
+    <div className="timing-total">
+      <span>{tr('Total duration')}</span>
+      <strong>{duration(e.durationMs)}</strong>
+    </div>
+  )
+  if (e.durationMs <= 0)
+    return (
+      <section>
+        {total}
+        <p className="subtle mt-3">{tr('No duration was reported for this request.')}</p>
+      </section>
+    )
+
   const phases = phaseKeys.filter((k) => !['other', 'send'].includes(k) || e.phases[k] > 0)
   const dominant = phases.reduce((a, b) => (e.phases[a] >= e.phases[b] ? a : b))
+  const share = Math.round((e.phases[dominant] * 100) / e.durationMs)
   return (
-    <section>
-      <div className="timing-total">
-        <span>{tr('Total duration')}</span>
-        <strong>{duration(e.durationMs)}</strong>
-      </div>
+    <section className="timing-breakdown">
+      {total}
       <div className="phase-stack">
         {phases.map((k) => (
           <i key={k} style={{ background: phaseInfo[k].color, flex: e.phases[k] }} />
         ))}
       </div>
       {phases.map((k) => {
-        const fraction = e.durationMs ? e.phases[k] / e.durationMs : 0
+        const fraction = e.phases[k] / e.durationMs
         const { name, color } = phaseInfo[k]
         return (
           <div key={k} className="phase-row">
@@ -61,18 +82,19 @@ function Timing({ entry: e }: { entry: NormalizedEntry }) {
           </div>
         )
       })}
-      {e.durationMs > 0 ? (
-        <div className="timing-note">
-          <strong>
-            {tr.label(phaseInfo[dominant].name)} ·{' '}
-            {Math.round((e.phases[dominant] * 100) / e.durationMs)}
-            {tr('% of duration')}
-          </strong>
-          <p>{tr.label(phaseInfo[dominant].advice)}</p>
+      <div className="timing-note">
+        <strong className="timing-label">
+          {tr.label(phaseInfo[dominant].name)} · {share}
+          {tr('% of duration')}
+        </strong>
+        <div className="timing-lead">
+          <i style={{ background: phaseInfo[dominant].color }} />
+          {tr.label(phaseInfo[dominant].name)}
+          <span>{Number(e.phases[dominant].toFixed(3))} ms</span>
+          <strong>{share}%</strong>
         </div>
-      ) : (
-        <p className="subtle">{tr('No duration was reported for this request.')}</p>
-      )}
+        <p>{tr.label(phaseInfo[dominant].advice)}</p>
+      </div>
     </section>
   )
 }
@@ -151,7 +173,9 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
 
   const [tab, setTab] = useState<InspectorTab>('Timing')
   const panel = useRef<HTMLElement>(null)
-  const sheet = useSheet(panel, onClose)
+  const { level, toggle: toggleLevel, handle } = useInspectorSheet(panel, onClose)
+  const expanded = level === 'expanded'
+  const ResizeIcon = expanded ? Minimize2 : Maximize2
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
   const toggle = useWorkspace((s) => s.toggleShield)
   const fields = displayedFields(entry, shield || snapshot)
@@ -164,7 +188,7 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
         focused.focus({ preventScroll: true })
     }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (panel.current) panel.current.scrollTop = 0
   }, [entry.id])
   return (
@@ -175,9 +199,24 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
         aria-label={tr('Dismiss request')}
         onClick={onClose}
       />
-      <aside className="inspector" aria-label={tr('Request inspector')} tabIndex={-1} ref={panel}>
-        <div className="inspector-top" {...sheet}>
+      <aside
+        className="inspector"
+        data-level={level}
+        aria-label={tr('Request inspector')}
+        tabIndex={-1}
+        ref={panel}
+      >
+        <div className="inspector-top" {...handle}>
           <h2>{tr('Request inspector')}</h2>
+          <button
+            className="sheet-toggle"
+            aria-label={tr(expanded ? 'Collapse request details' : 'Expand request details')}
+            aria-expanded={expanded}
+            onClick={toggleLevel}
+          >
+            <ResizeIcon size={16} />
+            {tr(expanded ? 'Collapse' : 'Expand')}
+          </button>
           <div className="flex items-center gap-1">
             <LanguagePicker />
             <button
@@ -209,7 +248,7 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
           </div>
         </div>
         <div className="inspector-content">
-          <div className="request-id">
+          <div className="request-id" aria-live="polite" aria-atomic="true">
             <span style={{ color: categoryColor[entry.resourceCategory] }}>
               {tr.label(categoryShort[entry.resourceCategory])}
             </span>

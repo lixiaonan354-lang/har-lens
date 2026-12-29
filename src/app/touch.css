@@ -9,8 +9,7 @@ html {
 #root :is(.header-inner, .workspace, .welcome, .site-footer) {
   max-width: calc(100% - 2 * var(--inset-x) - 24px);
 }
-.touch-tip,
-.inspector-scrim {
+.touch-tip {
   display: none;
 }
 button,
@@ -234,103 +233,10 @@ a {
     gap: 5px;
   }
 }
-@media (max-width: 720px), (pointer: coarse) and (max-width: 1024px) and (orientation: portrait) {
-  body:has(.inspector) {
-    overflow: hidden;
-  }
-  .waterfall .inspector-scrim {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 29;
-    background: #05070ba8;
-    cursor: default;
-    animation: fade-scrim 0.2s ease-out;
-  }
-  .waterfall .inspector {
-    --is-sheet: 1;
-    inset: auto 0 0;
-    width: min(100%, 640px);
-    margin-inline: auto;
-    height: min(91dvh, 860px);
-    max-height: calc(100dvh - var(--inset-top) - 10px);
-    border: 1px solid #3b4048;
-    border-bottom: none;
-    border-radius: 22px 22px 0 0;
-    padding-bottom: var(--inset-bottom);
-    transform: translateY(var(--pull, 0px));
-    transition: transform 0.29s cubic-bezier(0.17, 0.8, 0.24, 1);
-    animation: raise-inspector 0.29s cubic-bezier(0.18, 0.8, 0.29, 1);
-    box-shadow: 0 -18px 55px #0007;
-  }
-  .waterfall .inspector[data-dragged] {
-    animation: none;
-  }
-  .waterfall .inspector.pulling {
-    transition: none;
-    will-change: transform;
-  }
-  .waterfall .inspector-top {
-    padding: 14px 9px 0 17px;
-    gap: 0;
-    height: 67px;
-    touch-action: none;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  .waterfall .inspector-top:before {
-    content: '';
-    position: absolute;
-    top: 9px;
-    left: 50%;
-    margin-left: -18px;
-    width: 36px;
-    height: 5px;
-    background: #707782;
-    border-radius: 8px;
-  }
-  .waterfall .inspector-top h2 {
-    font-size: 15px;
-  }
-  .waterfall .inspector-top .flex {
-    gap: 0;
-  }
-  .waterfall .inspector-tabs {
-    justify-content: space-between;
-  }
-  .waterfall .inspector-tabs button {
-    flex: 1;
-  }
-  body:has(.tour-layer) .inspector {
-    height: 100dvh;
-    max-height: 100dvh;
-    border-radius: 0;
-    animation: none;
-  }
-  body:has(.tour-layer) .inspector-scrim {
-    display: none;
-  }
-}
-@media (pointer: coarse) and (orientation: landscape) {
-  .waterfall .inspector {
-    padding-inline: var(--inset-x);
-    padding-bottom: var(--inset-bottom);
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   #root button:active {
     scale: 1;
     transform: none;
-  }
-}
-@keyframes raise-inspector {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes fade-scrim {
-  from {
-    opacity: 0;
   }
 }
 
