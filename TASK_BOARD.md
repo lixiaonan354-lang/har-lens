@@ -22,7 +22,7 @@
 | CARD-SIDEBAR | H | Interruptible mobile sidebar motion, flicks and touch ownership | Done | 85963b8b6e1fe825f3171126db44b808c9295b99 | checkpoint/card-sidebar |
 | CARD-INSPECTOR | H | Two-height mobile request inspector with a live waterfall | Done | a401507f2d3f76d1d5dbe390ed33f428710bc004 | checkpoint/card-inspector-webkit |
 | CARD-COMPARE | H | Compare two requests within one recording | Done | 72259f8b5cd24f52fb5521e4c1b3ea2d5fef7398 | checkpoint/card-compare |
-| CARD-POLISH | H | Final optimization, verification and delivery | Done | pending commit | checkpoint/card-polish-tests |
+| CARD-POLISH | H | Final optimization, verification and delivery | Done | 9e32e00c486b3d672c33460536aba7d68779c198 | checkpoint/card-polish-tests |
 
 The release tag `v1.1.0` includes the CARD-POLISH implementation at `9fdaead46cf83299fea789b36c8e2198053a601a` (`checkpoint/card-polish`) and its completed task board. The latest checkpoint adds regression coverage for the first filter click after loading Overview. The generated application is byte-identical to the release.
 
