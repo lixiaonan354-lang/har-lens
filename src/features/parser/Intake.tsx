@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { AlertCircle, FileClock, Trash2, X } from 'lucide-react'
 import { useWorkspace } from '../../app/store/workspace'
 import { count } from '../../shared/format'
@@ -24,16 +25,18 @@ export function ImportStatus({
   onCancel: () => void
   onDismiss: () => void
 }) {
+  const tr = useTranslate()
+
   return (
     <>
       {progress && (
-        <Dialog title={progressLabel[progress.stage]} onClose={onCancel}>
+        <Dialog title={tr.label(progressLabel[progress.stage])} onClose={onCancel}>
           <div className="progress-box">
-            <progress value={progress.percent} max={100} aria-label="Parsing progress" />
+            <progress value={progress.percent} max={100} aria-label={tr('Parsing progress')} />
             <div className="flex items-center justify-between">
               <span role="status">{progress.percent}%</span>
               <button className="btn secondary" onClick={onCancel}>
-                Cancel
+                {tr('Cancel')}
               </button>
             </div>
           </div>
@@ -42,8 +45,8 @@ export function ImportStatus({
       {error && (
         <div className="import-error" role="alert">
           <AlertCircle size={17} />
-          <span>{error}</span>
-          <button aria-label="Dismiss" onClick={onDismiss} className="icon-btn">
+          <span>{tr.label(error)}</span>
+          <button aria-label={tr('Dismiss')} onClick={onDismiss} className="icon-btn">
             <X />
           </button>
         </div>
@@ -59,6 +62,8 @@ export function Sessions({
   onRestore: (id: string) => void
   onError: (s: string) => void
 }) {
+  const tr = useTranslate()
+
   const recent = useWorkspace((s) => s.recent)
   const refresh = useWorkspace((s) => s.refreshRecent)
   if (!recent.length) return null
@@ -71,9 +76,9 @@ export function Sessions({
   return (
     <section className="sessions">
       <div className="flex items-center justify-between gap-4">
-        <h2>Local history</h2>
+        <h2>{tr('Local history')}</h2>
         <button className="text-btn" onClick={() => void remove()}>
-          Clear all
+          {tr('Clear all')}
         </button>
       </div>
       <div className="flex flex-wrap gap-3">
@@ -81,14 +86,14 @@ export function Sessions({
           <div key={row.id} className="session">
             <button
               onClick={() => onRestore(row.id)}
-              title={new Date(row.createdAt).toLocaleString()}
+              title={new Date(row.createdAt).toLocaleString(tr.language)}
             >
               <FileClock size={15} />
               <strong className="truncate">{row.name}</strong> <span>{count(row.count)}</span>
             </button>
             <button
               onClick={() => void remove(row.id)}
-              aria-label={'Delete ' + row.name}
+              aria-label={tr('Delete {0}', row.name)}
               className="icon-btn"
             >
               <Trash2 />
@@ -97,7 +102,7 @@ export function Sessions({
         ))}
       </div>
       <p className="subtle">
-        Only masked snapshots are saved. Reopen the original file to inspect hidden values.
+        {tr('Only masked snapshots are saved. Reopen the original file to inspect hidden values.')}
       </p>
     </section>
   )

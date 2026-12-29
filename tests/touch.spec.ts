@@ -1,4 +1,4 @@
-import { test, expect } from './fixtures'
+import { test, expect, button } from './fixtures'
 
 test.use({
   hasTouch: true,
@@ -63,4 +63,24 @@ test('pinches, pans, double taps, and distinguishes a short pull from dismissal'
   await expect(inspector).toBeVisible()
   await pull(180)
   await expect(inspector).toHaveCount(0)
+})
+
+test('uses a solid surface and zero motion when system preferences request them', async ({
+  page,
+  context,
+}) => {
+  const session = await context.newCDPSession(page)
+  await session.send('Emulation.setEmulatedMedia', {
+    features: [
+      { name: 'prefers-reduced-transparency', value: 'reduce' },
+      { name: 'prefers-reduced-motion', value: 'reduce' },
+    ],
+  })
+  await page.goto('./')
+  await button(page, 'Choose language · EN').tap()
+  const modal = page.locator('.language-dialog')
+  await expect(modal).toHaveCSS('backdrop-filter', 'none')
+  await expect(modal).toHaveCSS('animation-name', 'none')
+  await expect(modal).toHaveCSS('background-color', 'rgb(25, 29, 35)')
+  await expect(page.getByRole('navigation')).toHaveCSS('backdrop-filter', 'none')
 })

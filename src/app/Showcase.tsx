@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../i18n/LanguagePicker'
+import { useTranslate } from '../i18n/useLocale'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, Download, Layers3, X } from 'lucide-react'
 import { count, duration } from '../shared/format'
@@ -91,20 +93,26 @@ function useSpotlight(step: number) {
 }
 
 function Step({ tour, go, exit, stress }: Props) {
+  const tr = useTranslate()
+
   const { step, baseline } = tour
   const ref = useRef<HTMLDialogElement>(null)
   const rect = useSpotlight(step)
   const info = baseline.summary
   const descriptions = [
-    count(info.totalRequests) +
-      ' requests parsed in ' +
-      duration(Math.round(info.parseTimeMs * 10) / 10) +
-      '. Privacy Shield masked ' +
-      info.protectedCount +
-      ' sensitive fields. The file stayed in this browser.',
-    'Waiting for the first byte took 1,620 ms on the recommendations API. The green segment separates server wait from download time.',
-    'Change sensitivity, switch on What-If and copy a fix generated from the server headers.',
-    'The reviews API waited 184 ms longer despite a faster page load. Expand a matched pair or export a Markdown table for a pull request.',
+    tr(
+      '{0} requests parsed in {1}. Privacy Shield masked {2} sensitive fields. The file stayed in this browser.',
+      count(info.totalRequests),
+      duration(Math.round(info.parseTimeMs * 10) / 10),
+      info.protectedCount,
+    ),
+    tr(
+      'Waiting for the first byte took 1,620 ms on the recommendations API. The green segment separates server wait from download time.',
+    ),
+    tr('Change sensitivity, switch on What-If and copy a fix generated from the server headers.'),
+    tr(
+      'The reviews API waited 184 ms longer despite a faster page load. Expand a matched pair or export a Markdown table for a pull request.',
+    ),
   ]
   const [saved, setSaved] = useState(false)
   useEffect(() => {
@@ -116,30 +124,33 @@ function Step({ tour, go, exit, stress }: Props) {
   return (
     <dialog
       className="tour-layer"
-      aria-label="Interactive showcase tour"
+      aria-label={tr('Interactive showcase tour')}
       ref={ref}
       onCancel={() => exit()}
     >
       {rect && <div className="tour-spotlight" style={{ ...rect }} />}
       <article className={'tour-card step-' + step}>
         <div className="tour-top">
-          <span>SHOWCASE · {step + 1} / 4</span>
+          <span>
+            {tr('SHOWCASE ·')} {step + 1} / 4
+          </span>
           <div>
             {titles.map((t, i) => (
               <i key={t} className={i <= step ? 'active' : ''} />
             ))}
           </div>
-          <button aria-label="Exit tour" className="icon-btn" onClick={() => exit()}>
+          <LanguagePicker />
+          <button aria-label={tr('Exit tour')} className="icon-btn" onClick={() => exit()}>
             <X />
           </button>
         </div>
-        <h2>{titles[step]}</h2>
+        <h2>{tr.label(titles[step] ?? '')}</h2>
         <p>{descriptions[step]}</p>
         {step === 2 && <TourAdvisor dataset={baseline} />}
         {step === 1 && (
           <button className="text-btn extra" onClick={stress}>
             <Layers3 size={15} />
-            Try 10,000 requests
+            {tr('Try 10,000 requests')}
           </button>
         )}
         {isLast && (
@@ -155,18 +166,18 @@ function Step({ tour, go, exit, stress }: Props) {
             }}
           >
             <Download size={15} />
-            {saved ? 'Exported · Download again' : 'Export Diff Markdown'}
+            {tr(saved ? 'Exported · Download again' : 'Export Diff Markdown')}
           </button>
         )}
         <div className="tour-actions">
           {step === 0 ? (
             <button className="text-btn" onClick={() => exit()}>
-              Skip tour
+              {tr('Skip tour')}
             </button>
           ) : (
             <button className="text-btn" onClick={() => go(step - 1)}>
               <ArrowLeft size={14} />
-              Back
+              {tr('Back')}
             </button>
           )}
           <button
@@ -174,7 +185,7 @@ function Step({ tour, go, exit, stress }: Props) {
             onClick={() => (isLast ? exit(true) : go(step + 1))}
             disabled={!rect}
           >
-            {isLast ? 'Finish' : 'Next'}
+            {tr(isLast ? 'Finish' : 'Next')}
             <ArrowRight size={15} />
           </button>
         </div>
@@ -184,6 +195,8 @@ function Step({ tour, go, exit, stress }: Props) {
 }
 
 export default function Showcase(props: Props) {
+  const tr = useTranslate()
+
   const { tour, exit, go } = props
   useEffect(() => {
     if (!tour.stress) return
@@ -195,15 +208,15 @@ export default function Showcase(props: Props) {
   }, [tour.stress, exit])
   if (tour.stress)
     return (
-      <aside className="tour-stress" aria-label="Interactive showcase tour">
-        <span>Scroll or sort 10,000 requests</span>
+      <aside className="tour-stress" aria-label={tr('Interactive showcase tour')}>
+        <span>{tr('Scroll or sort 10,000 requests')}</span>
         <button className="text-btn" onClick={() => go(1)}>
-          Back
+          {tr('Back')}
         </button>
         <button className="btn primary" onClick={() => go(2)}>
-          Next <ArrowRight size={14} />
+          {tr('Next')} <ArrowRight size={14} />
         </button>
-        <button aria-label="Exit tour" className="icon-btn" onClick={() => exit()}>
+        <button aria-label={tr('Exit tour')} className="icon-btn" onClick={() => exit()}>
           <X />
         </button>
       </aside>

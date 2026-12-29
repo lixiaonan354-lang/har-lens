@@ -76,14 +76,10 @@ export function analyzePair(
   const size = delta(before?.transferSize ?? 0, after?.transferSize ?? 0)
   const kind: ChangeKind = !before ? 'added' : !after ? 'removed' : classify(time, size, thresholds)
   const phases = before && after ? phaseDeltas(before, after) : null
+  const timeRegressed = time.value > 0 && significant(time, thresholds.ms, thresholds.relative)
   const hint =
     kind === 'regressed' && phases && before && after
-      ? regressionHint(
-          phases,
-          time.value > 0 && significant(time, thresholds.ms, thresholds.relative),
-          size.value,
-          before.hasWait && after.hasWait,
-        )
+      ? regressionHint(phases, timeRegressed, size.value, before.hasWait && after.hasWait)
       : null
   return {
     before,
@@ -94,6 +90,7 @@ export function analyzePair(
     confidence: pair.confidence,
     phases,
     hint,
+    timeRegressed,
   }
 }
 export type DiffRow = ReturnType<typeof analyzePair>

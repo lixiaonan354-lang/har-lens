@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useEffect, useMemo, useState } from 'react'
 import { useWorkspace } from '../../app/store/workspace'
 import { NothingMatched } from '../../shared/FilterBar'
@@ -24,6 +25,8 @@ export default function Waterfall({
   dataset: HarDataset
   entries: NormalizedEntry[]
 }) {
+  const tr = useTranslate()
+
   const { summary } = dataset
   const markers = useMemo(
     () => [
@@ -92,26 +95,26 @@ export default function Waterfall({
         {keys.map((key) => (
           <span key={key}>
             <i style={{ background: phaseInfo[key].color }} />
-            {phaseInfo[key].name}
+            {tr.label(phaseInfo[key].name)}
           </span>
         ))}
         <div className="page-markers">
           {markers.map((m) => (
             <span key={m.name}>
               <i style={{ borderColor: m.color }} />
-              {m.name} · {duration(m.time)}
+              {m.name === 'Load' ? tr('Page load') : m.name} · {duration(m.time)}
             </span>
           ))}
         </div>
         <select
           className="input small-sort"
-          aria-label="Sort requests by"
+          aria-label={tr('Sort requests by')}
           value={sort[0]?.key}
           onChange={(e) => setSort(nextSort([], e.target.value as SortField))}
         >
           {Object.entries(columns).map(([key, title]) => (
             <option key={key} value={key}>
-              Sort by {title}
+              {tr('Sort by')} {tr.label(title)}
             </option>
           ))}
         </select>

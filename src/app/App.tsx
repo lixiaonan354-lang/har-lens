@@ -1,3 +1,4 @@
+import { useTranslate, useDocumentLanguage } from '../i18n/useLocale'
 import { OfflineAccess } from './OfflineAccess'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useShowcase } from './useShowcase'
@@ -18,6 +19,9 @@ const VersionDiff = lazy(() => import('../features/diff/VersionDiff'))
 const Showcase = lazy(() => import('./Showcase'))
 
 export function App() {
+  useDocumentLanguage()
+  const tr = useTranslate()
+
   const [help, setHelp] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [demosOpen, setDemosOpen] = useState(false)
@@ -125,7 +129,7 @@ export function App() {
           ref={fileInput}
           type="file"
           hidden
-          aria-label="Import recording"
+          aria-label={tr('Import recording')}
           accept=".har,.json,application/json,application/octet-stream"
           onChange={(e) => {
             if (e.target.files?.[0]) intake.loadFile(e.target.files[0])
@@ -139,9 +143,9 @@ export function App() {
           onDismiss={() => intake.setError('')}
         />
         {demosOpen && (
-          <Dialog title="Load a demo" onClose={() => setDemosOpen(false)}>
+          <Dialog title={tr('Load a demo')} onClose={() => setDemosOpen(false)}>
             <p className="subtle mt-2 mb-5">
-              Try a synthetic recording using the same local parser as your files.
+              {tr('Try a synthetic recording using the same local parser as your files.')}
             </p>
             <DemoList
               compact
@@ -155,7 +159,7 @@ export function App() {
         <Suspense
           fallback={
             <div className="empty-message" role="status">
-              Opening workspace…
+              {tr('Opening workspace…')}
             </div>
           }
         >
@@ -189,25 +193,29 @@ export function App() {
       {help && <Shortcuts close={() => setHelp(false)} />}
       <footer className="site-footer">
         <span>
-          <LockKeyhole size={14} /> Your data stays on this device
+          <LockKeyhole size={14} /> {tr('Your data stays on this device')}
         </span>
         <div className="footer-tools">
-          <label title="Keep up to five masked snapshots of imported files in this browser. Demo recordings are never saved.">
+          <label
+            title={tr(
+              'Keep up to five masked snapshots of imported files in this browser. Demo recordings are never saved.',
+            )}
+          >
             <input
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
             />{' '}
-            Save masked history
+            {tr('Save masked history')}
           </label>
           {import.meta.env.PROD && import.meta.env.MODE !== 'standalone' && <OfflineAccess />}
           <button
-            title="Keyboard shortcuts (?)"
-            aria-label="Keyboard shortcuts"
+            title={tr('Keyboard shortcuts (?)')}
+            aria-label={tr('Keyboard shortcuts')}
             onClick={() => setHelp(true)}
           >
             <Keyboard size={16} />
-            Shortcuts
+            {tr('Shortcuts')}
           </button>
           <a href="https://github.com/lixiaonan354-lang/har-lens" target="_blank" rel="noreferrer">
             GitHub <ArrowUpRight size={14} />

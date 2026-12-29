@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useMemo } from 'react'
 import { AlertCircle, ArrowDownToLine, ArrowUpRight, Clock3, ListTree, Timer } from 'lucide-react'
 import { useWorkspace } from '../../app/store/workspace'
@@ -23,6 +24,8 @@ import { ResourceChart } from './ResourceChart'
 import './dashboard.css'
 
 function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: NormalizedEntry[] }) {
+  const tr = useTranslate()
+
   const savings = compression(
     entries.reduce((n, e) => n + e.encodedSize, 0),
     s.totalDecodedBytes,
@@ -32,21 +35,21 @@ function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: No
       icon: ListTree,
       label: 'Total requests',
       value: count(s.totalRequests),
-      detail: count(s.byDomain.length) + ' domains',
+      detail: tr('{0} domains', count(s.byDomain.length)),
       tone: 'var(--color-accent)',
     },
     {
       icon: ArrowDownToLine,
       label: 'Transferred',
       value: bytes(s.totalTransferBytes),
-      detail: bytes(s.totalDecodedBytes) + ' decoded · ' + savings + ' saved',
+      detail: tr('{0} decoded · {1} saved', bytes(s.totalDecodedBytes), savings),
       tone: 'var(--color-sky)',
     },
     {
       icon: Clock3,
       label: 'Load span',
       value: duration(s.totalSpanMs),
-      detail: 'First start to last byte',
+      detail: tr('First start to last byte'),
       tone: 'var(--color-teal)',
     },
     {
@@ -60,17 +63,17 @@ function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: No
       icon: AlertCircle,
       label: 'HTTP errors',
       value: count(s.errorCount),
-      detail: '4xx / 5xx · ' + count(s.failedCount) + ' failed',
+      detail: tr('4xx / 5xx · {0} failed', count(s.failedCount)),
       tone: s.errorCount || s.failedCount ? 'var(--color-danger)' : 'var(--color-teal)',
     },
   ]
   return (
-    <section className="metrics" aria-label="Performance metrics">
+    <section className="metrics" aria-label={tr('Performance metrics')}>
       {metrics.map(({ icon: Icon, label, value, detail, tone }) => (
         <div className="panel metric" key={label}>
           <div className="metric-label">
             <Icon size={16} color={tone} />
-            {label}
+            {tr.label(label)}
           </div>
           <strong style={label === 'HTTP errors' ? { color: tone } : undefined}>{value}</strong>
           <span>{detail}</span>
@@ -89,6 +92,8 @@ function Spotlight({
   field: 'durationMs' | 'transferSize'
   entries: NormalizedEntry[]
 }) {
+  const tr = useTranslate()
+
   const inspect = useWorkspace((s) => s.inspect)
   const items = useMemo(
     () => [...entries].sort((a, b) => b[field] - a[field]).slice(0, 5),
@@ -100,12 +105,14 @@ function Spotlight({
     <section className="panel spotlight">
       <div className="panel-heading">
         <h2>{title}</h2>
-        <span className="subtle">Top {items.length}</span>
+        <span className="subtle">
+          {tr('Top')} {items.length}
+        </span>
       </div>
       {items.map((e) => (
         <button className="spot-row" key={e.id} title={e.url} onClick={() => inspect(e.id)}>
           <span style={{ color: categoryColor[e.resourceCategory] }}>
-            {categoryShort[e.resourceCategory]}
+            {tr.label(categoryShort[e.resourceCategory])}
           </span>
           <span className="truncate">{entryName(e)}</span>
           <span className="spot-track">
@@ -133,12 +140,14 @@ function Distribution({
   total: number
   domains?: boolean
 }) {
+  const tr = useTranslate()
+
   const setFilter = useWorkspace((s) => s.updateFilters)
   return (
     <section className="panel distribution">
       <div className="panel-heading">
-        <h2>{domains ? 'Top domains' : 'HTTP protocols'}</h2>
-        <span className="subtle">Requests</span>
+        <h2>{tr(domains ? 'Top domains' : 'HTTP protocols')}</h2>
+        <span className="subtle">{tr('Requests')}</span>
       </div>
       {data.slice(0, 5).map((b) => {
         const label = (
@@ -173,6 +182,8 @@ export function Dashboard({
   dataset: HarDataset
   entries: NormalizedEntry[]
 }) {
+  const tr = useTranslate()
+
   const summary = useMemo(
     () => (entries === dataset.entries ? dataset.summary : summarize(entries)),
     [entries, dataset],
@@ -186,8 +197,8 @@ export function Dashboard({
         <ResourceChart summary={summary} />
       </div>
       <div className="paired">
-        <Spotlight entries={entries} field="durationMs" title="Slowest requests" />
-        <Spotlight entries={entries} field="transferSize" title="Largest assets" />
+        <Spotlight entries={entries} field="durationMs" title={tr('Slowest requests')} />
+        <Spotlight entries={entries} field="transferSize" title={tr('Largest assets')} />
         <Distribution data={summary.byDomain} total={summary.totalRequests} domains />
         <Distribution data={summary.byProtocol} total={summary.totalRequests} />
       </div>

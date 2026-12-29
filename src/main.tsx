@@ -4,6 +4,7 @@ import { App } from './app/App'
 import './app/theme.css'
 import './app/library.css'
 import './app/touch.css'
+import './app/glass.css'
 
 const mount = document.getElementById('root')
 if (!mount) throw new Error('Missing application root')

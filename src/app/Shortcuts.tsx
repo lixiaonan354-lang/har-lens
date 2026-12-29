@@ -1,6 +1,9 @@
+import { useTranslate } from '../i18n/useLocale'
 import { Dialog } from '../shared/Dialog'
 
 export function Shortcuts({ close }: { close: () => void }) {
+  const tr = useTranslate()
+
   const keys = [
     ['?', 'Show keyboard shortcuts'],
     ['⌘ / Ctrl + O', 'Open a HAR file'],
@@ -10,11 +13,11 @@ export function Shortcuts({ close }: { close: () => void }) {
     ['Shift + click', 'Sort Waterfall by another column'],
   ]
   return (
-    <Dialog title="Keyboard shortcuts" onClose={close}>
+    <Dialog title={tr('Keyboard shortcuts')} onClose={close}>
       <dl className="shortcuts">
         {keys.map(([key, label]) => (
           <div key={key}>
-            <dt>{label}</dt>
+            <dt>{tr.label(label ?? '')}</dt>
             <dd>
               <kbd>{key}</kbd>
             </dd>
@@ -22,8 +25,9 @@ export function Shortcuts({ close }: { close: () => void }) {
         ))}
       </dl>
       <p className="subtle">
-        Drag the timeline overview to zoom in. Shift-drag the selection to pan, or double-click to
-        reset.
+        {tr(
+          'Drag the timeline overview to zoom in. Shift-drag the selection to pan, or double-click to reset.',
+        )}
       </p>
     </Dialog>
   )

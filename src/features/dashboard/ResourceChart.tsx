@@ -1,9 +1,12 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useState } from 'react'
 import { useWorkspace } from '../../app/store/workspace'
 import { bytes, categoryColor, categoryName, count } from '../../shared/format'
 import type { HarDatasetSummary, ResourceCategory } from '../../shared/types/har'
 
 export function ResourceChart({ summary: s }: { summary: HarDatasetSummary }) {
+  const tr = useTranslate()
+
   const [metric, setMetric] = useState<'count' | 'bytes'>('bytes')
   const update = useWorkspace((s) => s.updateFilters)
   const total = metric === 'count' ? s.totalRequests : s.totalTransferBytes
@@ -21,13 +24,13 @@ export function ResourceChart({ summary: s }: { summary: HarDatasetSummary }) {
   return (
     <section className="panel resources">
       <div className="panel-heading">
-        <h2>Resource breakdown</h2>
+        <h2>{tr('Resource breakdown')}</h2>
         <div className="segmented">
           <button aria-pressed={metric === 'bytes'} onClick={() => setMetric('bytes')}>
-            Size
+            {tr('Size')}
           </button>
           <button aria-pressed={metric === 'count'} onClick={() => setMetric('count')}>
-            Count
+            {tr('Count')}
           </button>
         </div>
       </div>
@@ -56,7 +59,7 @@ export function ResourceChart({ summary: s }: { summary: HarDatasetSummary }) {
           </svg>
           <div>
             <strong>{metric === 'count' ? count(total) : bytes(total)}</strong>
-            <span>{label}</span>
+            <span>{tr.label(label)}</span>
           </div>
         </div>
         <div className="resource-legend">
@@ -64,10 +67,10 @@ export function ResourceChart({ summary: s }: { summary: HarDatasetSummary }) {
             <button
               key={b.key}
               onClick={() => update({ categories: [b.category] })}
-              title={'Filter by ' + categoryName[b.category]}
+              title={tr('Filter by {0}', tr.label(categoryName[b.category]))}
             >
               <i style={{ background: categoryColor[b.category] }} />
-              {categoryName[b.category]}
+              {tr.label(categoryName[b.category])}
               <span>{metric === 'count' ? count(b.count) : bytes(b.bytes)}</span>
             </button>
           ))}

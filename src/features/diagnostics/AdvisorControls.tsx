@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { ArrowUpRight, FlaskConical, RotateCcw, Zap, SlidersHorizontal } from 'lucide-react'
 import { useWorkspace } from '../../app/store/workspace'
 import { bytes, duration } from '../../shared/format'
@@ -6,6 +7,8 @@ import { profiles, sensitivities } from './rules/profiles'
 import { quickWins, type Action, type Plan, type Projection } from './simulator'
 
 export function Profiles({ compact = false }: { compact?: boolean }) {
+  const tr = useTranslate()
+
   const audit = useWorkspace((s) => s.audit)
   const set = useWorkspace((s) => s.setAudit)
   const budget = profiles[audit.sensitivity]
@@ -14,24 +17,25 @@ export function Profiles({ compact = false }: { compact?: boolean }) {
       {!compact && (
         <strong>
           <SlidersHorizontal size={15} />
-          Sensitivity
+          {tr('Sensitivity')}
         </strong>
       )}
-      <div className="segmented" role="group" aria-label="Sensitivity">
+      <div className="segmented" role="group" aria-label={tr('Sensitivity')}>
         {sensitivities.map((mode) => (
           <button
             key={mode}
             aria-pressed={audit.sensitivity === mode}
             onClick={() => set({ ...audit, sensitivity: mode })}
           >
-            {mode}
+            {tr(mode)}
           </button>
         ))}
       </div>
       {!compact && (
         <p className="subtle">
-          TTFB {budget.waitMs} ms <span>·</span> Images {budget.imageKiB} KiB <span>·</span> JS
-          &amp; CSS {budget.bundleKiB} KiB <span>·</span> Handshake {budget.handshakeMs} ms
+          TTFB {budget.waitMs} ms <span>·</span> {tr('Images')} {budget.imageKiB} KiB <span>·</span>{' '}
+          JS &amp; CSS {budget.bundleKiB} KiB <span>·</span> {tr('Handshake')} {budget.handshakeMs}{' '}
+          ms
         </p>
       )}
     </div>
@@ -39,10 +43,13 @@ export function Profiles({ compact = false }: { compact?: boolean }) {
 }
 
 export function Roi({ value }: { value: Priority }) {
-  return <span className={'roi roi-' + priorities.indexOf(value)}>{value}</span>
+  const tr = useTranslate()
+  return <span className={'roi roi-' + priorities.indexOf(value)}>{tr(value)}</span>
 }
 
 export function FixToggle({ action }: { action: Action }) {
+  const tr = useTranslate()
+
   const audit = useWorkspace((s) => s.audit)
   const set = useWorkspace((s) => s.setAudit)
   const { id, title } = action.finding
@@ -51,7 +58,7 @@ export function FixToggle({ action }: { action: Action }) {
     <button
       type="button"
       className="fix-toggle"
-      aria-label={'What-If · ' + title}
+      aria-label={tr('What-If') + ' · ' + tr.label(title)}
       role="switch"
       aria-checked={on}
       onClick={() =>
@@ -61,13 +68,15 @@ export function FixToggle({ action }: { action: Action }) {
         })
       }
     >
-      <span>What-If</span>
+      <span>{tr('What-If')}</span>
       <i />
     </button>
   )
 }
 
 export function Simulator({ plan, projection: s }: { plan: Plan; projection: Projection }) {
+  const tr = useTranslate()
+
   const audit = useWorkspace((state) => state.audit)
   const set = useWorkspace((state) => state.setAudit)
   const wins = quickWins(plan)
@@ -75,28 +84,30 @@ export function Simulator({ plan, projection: s }: { plan: Plan; projection: Pro
   return (
     <section
       className={'panel simulation' + (s.selected.length ? ' previewing' : '')}
-      aria-label="What-If simulator"
+      aria-label={tr('What-If simulator')}
     >
       <div className="sim-title">
         <h2>
-          <FlaskConical size={18} /> What-If
+          <FlaskConical size={18} /> {tr('What-If')}
         </h2>
         <span className="subtle">
-          {s.selected.length} of {plan.actions.length} selected
+          {s.selected.length} {tr('of')} {plan.actions.length} {tr('selected')}
         </span>
       </div>
       <div className="sim-values" aria-live="polite" aria-atomic="true">
         <div>
-          <span>Projected health score</span>
+          <span>{tr('Projected health score')}</span>
           <strong data-projected-score>{s.projectedScore}</strong>
-          <small>{s.projectedScoreGain ? '+' + s.projectedScoreGain + ' pts' : '/ 100'}</small>
+          <small>
+            {s.projectedScoreGain ? '+' + s.projectedScoreGain + ' ' + tr('pts') : '/ 100'}
+          </small>
         </div>
         <div>
-          <span>Est. transfer saved</span>
+          <span>{tr('Est. transfer saved')}</span>
           <strong>{bytes(s.estimatedBytesSaved)}</strong>
         </div>
         <div>
-          <span>Est. load time saved</span>
+          <span>{tr('Est. load time saved')}</span>
           <strong>{duration(s.estimatedTimeSavedMs)}</strong>
         </div>
       </div>
@@ -106,14 +117,14 @@ export function Simulator({ plan, projection: s }: { plan: Plan; projection: Pro
           disabled={allOn}
           onClick={() => set({ ...audit, enabled: [...new Set([...audit.enabled, ...wins])] })}
         >
-          <Zap size={15} /> Apply All Quick Wins
+          <Zap size={15} /> {tr('Apply All Quick Wins')}
         </button>
         <button
           className="text-btn"
           disabled={!audit.enabled.length}
           onClick={() => set({ ...audit, enabled: [] })}
         >
-          <RotateCcw size={13} /> Reset Simulation
+          <RotateCcw size={13} /> {tr('Reset Simulation')}
         </button>
       </div>
     </section>
@@ -121,12 +132,14 @@ export function Simulator({ plan, projection: s }: { plan: Plan; projection: Pro
 }
 
 export function TopActions({ actions, open }: { actions: Action[]; open: (id: string) => void }) {
+  const tr = useTranslate()
+
   if (!actions.length) return null
   return (
-    <section className="actions-strip" aria-label="Fix-first action plan">
+    <section className="actions-strip" aria-label={tr('Fix-first action plan')}>
       <h2>
-        {actions.length >= 3 ? 'Top 3 fixes' : 'Fix first'}{' '}
-        <span className="subtle">Ranked by return on effort</span>
+        {tr(actions.length >= 3 ? 'Top 3 fixes' : 'Fix first')}{' '}
+        <span className="subtle">{tr('Ranked by return on effort')}</span>
       </h2>
       <div>
         {actions
@@ -150,10 +163,10 @@ export function TopActions({ actions, open }: { actions: Action[]; open: (id: st
               >
                 <span className="rank">0{i + 1}</span>
                 <span className="action-detail">
-                  <strong>{a.action}</strong>
+                  <strong>{tr.label(a.action)}</strong>
                   <span>
                     <Roi value={a.priority} />
-                    {size ? bytes(size) : ms ? duration(ms) : '+' + gain + ' pts'}
+                    {size ? bytes(size) : ms ? duration(ms) : '+' + gain + ' ' + tr('pts')}
                   </span>
                 </span>
                 <ArrowUpRight size={16} />

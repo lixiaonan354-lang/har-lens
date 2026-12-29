@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/useLocale'
 import { useState } from 'react'
 import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useWorkspace } from '../app/store/workspace'
@@ -21,21 +22,23 @@ function toggle<T>(list: T[], item: T) {
 }
 
 export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: number }) {
+  const tr = useTranslate()
+
   const [expanded, setExpanded] = useState(false)
   const filters = useWorkspace((s) => s.filters)
   const update = useWorkspace((s) => s.updateFilters)
   const clear = useWorkspace((s) => s.clearFilters)
   const selected = filterCount(filters)
   return (
-    <section className="filter-area" aria-label="Filter requests">
+    <section className="filter-area" aria-label={tr('Filter requests')}>
       <div className="filter-row">
         <label className="search-box">
           <Search size={16} />
           <input
             id="request-search"
             type="search"
-            placeholder="Search requests"
-            aria-label="Search requests"
+            placeholder={tr('Search requests')}
+            aria-label={tr('Search requests')}
             value={filters.search}
             onChange={(e) => update({ search: e.target.value })}
           />
@@ -46,7 +49,7 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
             aria-pressed={!filters.categories.length}
             onClick={() => update({ categories: [] })}
           >
-            All
+            {tr('All')}
           </button>
           {resourceOrder.map((category) => (
             <button
@@ -54,7 +57,7 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
               aria-pressed={filters.categories.includes(category)}
               onClick={() => update({ categories: toggle(filters.categories, category) })}
             >
-              {categoryShort[category]}
+              {tr.label(categoryShort[category])}
             </button>
           ))}
         </div>
@@ -65,7 +68,8 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
               aria-pressed={filters.statusGroups.includes(n)}
               onClick={() => update({ statusGroups: toggle(filters.statusGroups, n) })}
             >
-              {n}xx
+              {n}
+              {tr('xx')}
             </button>
           ))}
         </div>
@@ -74,7 +78,7 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
           aria-expanded={expanded}
           onClick={() => setExpanded(!expanded)}
         >
-          <SlidersHorizontal size={15} /> Filters {selected > 0 && <span>{selected}</span>}
+          <SlidersHorizontal size={15} /> {tr('Filters')} {selected > 0 && <span>{selected}</span>}
         </button>
       </div>
       {(expanded || selected > 0) && (
@@ -83,10 +87,10 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
             <select
               className="input"
               value={filters.domain}
-              aria-label="Filter by domain"
+              aria-label={tr('Filter by domain')}
               onChange={(e) => update({ domain: e.target.value })}
             >
-              <option value="">All domains</option>
+              <option value="">{tr('All domains')}</option>
               {dataset.summary.byDomain.map((item) => (
                 <option key={item.key} value={item.key}>
                   {item.key}
@@ -96,14 +100,14 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
           )}
           {(expanded || filters.minDurationMs > 0) && (
             <label>
-              Min duration{' '}
+              {tr('Min duration')}{' '}
               <input
                 type="number"
                 min="0"
                 max="999999999"
                 value={filters.minDurationMs || ''}
                 placeholder="0"
-                aria-label="Minimum duration in milliseconds"
+                aria-label={tr('Minimum duration in milliseconds')}
                 className="input"
                 onChange={(e) => update({ minDurationMs: Math.max(0, Number(e.target.value)) })}
               />{' '}
@@ -116,21 +120,21 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
               aria-pressed={filters.statusGroups.includes(0)}
               onClick={() => update({ statusGroups: toggle(filters.statusGroups, 0) })}
             >
-              Failed (0)
+              {tr('Failed (0)')}
             </button>
           )}
           {filters.onlyEntryIds !== null && (
             <button className="badge" onClick={() => update({ onlyEntryIds: null })}>
-              From diagnostics <X size={13} />
+              {tr('From diagnostics')} <X size={13} />
             </button>
           )}
           {selected > 0 && (
             <>
               <span className="ml-auto">
-                {count(matched)} of {count(dataset.entries.length)} requests
+                {count(matched)} {tr('of')} {count(dataset.entries.length)} {tr('requests')}
               </span>
               <button onClick={clear} className="text-btn">
-                <X size={14} /> Clear filters
+                <X size={14} /> {tr('Clear filters')}
               </button>
             </>
           )}
@@ -141,13 +145,15 @@ export function FilterBar({ dataset, matched }: { dataset: HarDataset; matched: 
 }
 
 export function NothingMatched() {
+  const tr = useTranslate()
+
   const clear = useWorkspace((s) => s.clearFilters)
   return (
     <div className="empty-message panel">
-      <h2>No matching requests</h2>
-      <p className="subtle">Try a shorter search or remove a filter.</p>
+      <h2>{tr('No matching requests')}</h2>
+      <p className="subtle">{tr('Try a shorter search or remove a filter.')}</p>
       <button className="btn secondary" onClick={clear}>
-        Reset filters
+        {tr('Reset filters')}
       </button>
     </div>
   )

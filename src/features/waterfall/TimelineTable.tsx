@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useTimelineTouch } from './useTimelineTouch'
 import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react'
@@ -40,6 +41,7 @@ const RequestRow = memo(function RequestRow({
   index: number
   selected: boolean
 }) {
+  const tr = useTranslate()
   const inspect = useWorkspace((s) => s.inspect)
   return (
     <button
@@ -50,16 +52,16 @@ const RequestRow = memo(function RequestRow({
       tabIndex={-1}
       style={{ height: rowHeight }}
     >
-      <span className="sr-only">Inspect request </span>
+      <span className="sr-only">{tr('Inspect request')} </span>
       <span className="request-columns">
         <span className="row-name">
           <span style={{ color: categoryColor[e.resourceCategory] }}>
-            {categoryShort[e.resourceCategory]}
+            {tr.label(categoryShort[e.resourceCategory])}
           </span>
           <span title={e.url}>{entryName(e)}</span>
         </span>
         <span className={'col-status status-' + Math.floor(e.status / 100)}>
-          {e.status || 'Failed'}
+          {e.status || tr('Failed')}
         </span>
         <span className="col-transferSize">{bytes(e.transferSize)}</span>
         <span className="col-wait">{e.hasWait ? duration(e.phases.wait) : '—'}</span>
@@ -81,6 +83,8 @@ function BarTooltip({
   entries: NormalizedEntry[]
   width: number
 }) {
+  const tr = useTranslate()
+
   const [tip, setTip] = useState<{
     entry: NormalizedEntry
     key: PhaseKey
@@ -149,13 +153,13 @@ function BarTooltip({
           entry.phases[k] > 0 && (
             <div key={k} className={tip.key === k ? 'current' : ''}>
               <i style={{ background: phaseInfo[k].color }} />
-              {phaseInfo[k].name}
+              {tr.label(phaseInfo[k].name)}
               <span>{Number(entry.phases[k].toFixed(3))} ms</span>
             </div>
           ),
       )}
       <div className="tip-total">
-        Total <span>{Number(entry.durationMs.toFixed(3))} ms</span>
+        {tr('Total')} <span>{Number(entry.durationMs.toFixed(3))} ms</span>
       </div>
     </div>
   )
@@ -171,6 +175,8 @@ export function TimelineTable({
   extent,
   onRange,
 }: Props) {
+  const tr = useTranslate()
+
   const view = useRef<HTMLDivElement>(null)
   const header = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -212,10 +218,13 @@ export function TimelineTable({
                 key={key}
                 className={'col-' + key}
                 aria-pressed={!!current}
-                title={'Sort by ' + columns[key] + ' · Shift-click to stack sort criteria'}
+                title={tr(
+                  'Sort by {0} · Shift-click to stack sort criteria',
+                  tr.label(columns[key]),
+                )}
                 onClick={(e) => onSort(key, e.shiftKey)}
               >
-                {columns[key]}
+                {tr.label(columns[key])}
                 <Icon size={12} />
                 {sort.length > 1 && current ? index + 1 : null}
               </button>
@@ -244,7 +253,7 @@ export function TimelineTable({
         onClickCapture={touch.blockAfterDrag}
         tabIndex={0}
         role="region"
-        aria-label="Network requests. Use arrow keys to select a request."
+        aria-label={tr('Network requests. Use arrow keys to select a request.')}
       >
         <div className="virtual-track" style={{ height: entries.length * rowHeight }}>
           <div

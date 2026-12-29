@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/useLocale'
 import { lazy, Suspense } from 'react'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
@@ -10,6 +11,8 @@ const Waterfall = lazy(() => import('../features/waterfall/Waterfall'))
 const DiagnosticsPanel = lazy(() => import('../features/diagnostics/DiagnosticsPanel'))
 
 export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse: () => void }) {
+  const tr = useTranslate()
+
   const entries = useFilteredEntries(dataset)
   const close = useWorkspace((s) => s.close)
   const tab = useWorkspace((s) => s.activeTab)
@@ -25,18 +28,26 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
             <FileChartColumn size={21} />
           </div>
           <div className="min-w-0">
-            <h1 className="truncate">{dataset.name}</h1>
+            <h1 className="truncate">{tr.recording(dataset.name)}</h1>
             <div className="record-meta">
               <span>
                 <Zap size={13} />{' '}
                 {dataset.snapshot
-                  ? 'Local snapshot'
-                  : 'Parsed in ' + duration(Math.round(s.parseTimeMs * 10) / 10)}
+                  ? tr('Local snapshot')
+                  : tr('Parsed in {0}', duration(Math.round(s.parseTimeMs * 10) / 10))}
               </span>
               <span className={masked ? 'text-teal' : 'text-warn'}>
                 <Shield size={13} />
-                {count(s.protectedCount)} {s.protectedCount === 1 ? 'field' : 'fields'}{' '}
-                {masked ? 'masked' : 'visible'}
+                {tr(
+                  masked
+                    ? s.protectedCount === 1
+                      ? '{0} field masked'
+                      : '{0} fields masked'
+                    : s.protectedCount === 1
+                      ? '{0} field visible'
+                      : '{0} fields visible',
+                  count(s.protectedCount),
+                )}
               </span>
             </div>
           </div>
@@ -45,16 +56,16 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
           <button
             className="btn secondary"
             onClick={onBrowse}
-            aria-label="Import HAR"
-            title="Import HAR"
+            aria-label={tr('Import HAR')}
+            title={tr('Import HAR')}
           >
-            <FileUp size={16} /> <span>Import HAR</span>
+            <FileUp size={16} /> <span>{tr('Import HAR')}</span>
           </button>
           <button
             className="icon-btn"
             onClick={close}
-            aria-label="Close recording"
-            title="Close recording"
+            aria-label={tr('Close recording')}
+            title={tr('Close recording')}
           >
             <X />
           </button>
@@ -62,8 +73,8 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
       </div>
       {(s.skippedCount > 0 || s.invalidTimes > 0) && (
         <div className="record-warning">
-          {s.skippedCount} invalid entries skipped · {s.invalidTimes} missing timestamps placed at 0
-          ms
+          {s.skippedCount} {tr('invalid entries skipped ·')} {s.invalidTimes}{' '}
+          {tr('missing timestamps placed at 0 ms')}
         </div>
       )}
       {(tab === 'overview' || tab === 'waterfall') && (
@@ -73,7 +84,7 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
       <Suspense
         fallback={
           <p role="status" className="subtle">
-            Opening tool…
+            {tr('Opening tool…')}
           </p>
         }
       >

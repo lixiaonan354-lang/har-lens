@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useTimelineTouch } from './useTimelineTouch'
 import { panWindow } from './gestures'
 import { useCallback, useEffect, useMemo, useRef, type PointerEvent } from 'react'
@@ -15,6 +16,8 @@ interface Props {
 }
 
 export function Minimap({ entries, extent, range, onChange }: Props) {
+  const tr = useTranslate()
+
   const touch = useTimelineTouch('overview', range, extent, onChange)
   const ref = useRef<HTMLDivElement>(null)
   const frame = useRef(0)
@@ -103,7 +106,7 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
     <div className="minimap">
       <div className="map-heading">
         <div className="flex items-center gap-3">
-          <h2>Request waterfall</h2>
+          <h2>{tr('Request waterfall')}</h2>
           <span className="badge">{count(entries.length)}</span>
         </div>
         <div className="map-actions">
@@ -113,7 +116,7 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
           <button
             className="icon-btn"
             disabled={range.end - range.start >= extent}
-            aria-label="Zoom out"
+            aria-label={tr('Zoom out')}
             onClick={() => onChange(zoom(range, 2, extent))}
           >
             <ZoomOut />
@@ -121,12 +124,17 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
           <button
             className="icon-btn"
             disabled={range.end - range.start <= 1}
-            aria-label="Zoom in"
+            aria-label={tr('Zoom in')}
             onClick={() => onChange(zoom(range, 0.5, extent))}
           >
             <ZoomIn />
           </button>
-          <button className="icon-btn" title="Reset zoom" aria-label="Reset zoom" onClick={reset}>
+          <button
+            className="icon-btn"
+            title={tr('Reset zoom')}
+            aria-label={tr('Reset zoom')}
+            onClick={reset}
+          >
             <RotateCcw />
           </button>
         </div>
@@ -149,7 +157,9 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
           drag.current = null
         }}
         onDoubleClick={reset}
-        title="Drag to select a time range. Shift-drag to pan. Scroll to zoom. Double-click to reset."
+        title={tr(
+          'Drag to select a time range. Shift-drag to pan. Scroll to zoom. Double-click to reset.',
+        )}
       >
         <svg viewBox={'0 0 ' + slots * 10 + ' 40'} aria-hidden="true" preserveAspectRatio="none">
           <defs>
@@ -174,7 +184,7 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
           }}
         />
       </div>
-      <p className="touch-tip">Pinch to zoom · Drag to pan · Double-tap here to reset</p>
+      <p className="touch-tip">{tr('Pinch to zoom · Drag to pan · Double-tap here to reset')}</p>
     </div>
   )
 }

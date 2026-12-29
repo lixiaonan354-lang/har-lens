@@ -1,3 +1,4 @@
+import { useTranslate } from '../i18n/useLocale'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
@@ -9,6 +10,8 @@ interface DialogProps {
 }
 
 export function Dialog({ title, onClose, children, className = '' }: DialogProps) {
+  const tr = useTranslate()
+
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   useEffect(() => {
@@ -21,7 +24,10 @@ export function Dialog({ title, onClose, children, className = '' }: DialogProps
       ref={ref}
       className={'modal ' + className}
       aria-labelledby={titleId}
-      onCancel={onClose}
+      onCancel={(event) => {
+        event.stopPropagation()
+        onClose()
+      }}
       onClick={(e) => {
         if (e.target === ref.current) onClose()
       }}
@@ -29,7 +35,7 @@ export function Dialog({ title, onClose, children, className = '' }: DialogProps
       <div className="modal-body">
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId}>{title}</h2>
-          <button className="icon-btn" aria-label="Close" onClick={onClose}>
+          <button className="icon-btn" aria-label={tr('Close')} onClick={onClose}>
             <X />
           </button>
         </div>

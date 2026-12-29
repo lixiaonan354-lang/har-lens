@@ -24,6 +24,9 @@ test('checks WCAG A and AA rules across primary views, overlays and the guided s
   }
   await page.goto('./')
   await audit('Library', '.tour-btn')
+  await button(page, 'Choose language · EN').click()
+  await audit('Language picker', '.language-dialog')
+  await page.keyboard.press('Escape')
   await button(page, 'Offline access').click()
   await audit('Offline access', '.offline-dialog')
   await page.keyboard.press('Escape')

@@ -73,3 +73,5 @@ Keep the same browser application on iPhone, iPad and desktop. Preserve native v
 Complete CARD-OFFLINE [H] for home-screen installation, opt-in static caching and a portable HTML build. CARD-LANGUAGE [H] adds a compact language chooser with English, Simplified Chinese and the system preference. Keep request values, filenames, code and active workspace state intact. Both use the same verification and backup protocol before CARD-FINAL.
 
 Apply restrained glass surfaces to floating panels and navigation. Preserve opaque chart and table surfaces, contrast, reduced motion, reduced transparency and responsive touch targets. Verify in both languages.
+
+CARD-GUIDE [L] adds a compact illustrated beginner guide covering how to obtain a HAR, find an existing recording and open it locally. Provide a safe practice file and touch-friendly steps in both languages. Keep this separate from the four-step analysis tour.

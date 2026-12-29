@@ -30,7 +30,7 @@ export default defineConfig({
     },
     {
       name: 'webkit',
-      testMatch: ['**/mobile.spec.ts', '**/portable.spec.ts'],
+      testMatch: ['**/mobile.spec.ts', '**/portable.spec.ts', '**/language.spec.ts'],
       use: { browserName: 'webkit', launchOptions: { executablePath: process.env.WEBKIT_PATH } },
     },
   ],

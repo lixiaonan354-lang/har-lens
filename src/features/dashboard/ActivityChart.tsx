@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { useMemo, useState } from 'react'
 import { duration } from '../../shared/format'
 import type { NormalizedEntry } from '../../shared/types/har'
@@ -7,6 +8,8 @@ const width = 736
 const height = 156
 
 export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; span: number }) {
+  const tr = useTranslate()
+
   const counts = useMemo(() => activity(entries, span), [entries, span])
   const [hover, setHover] = useState<number | null>(null)
   const max = Math.max(1, ...counts)
@@ -14,8 +17,10 @@ export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; s
   return (
     <section className="panel activity-panel">
       <div className="panel-heading">
-        <h2>Network activity</h2>
-        <span className="subtle">Requests per {duration(span / slots)}</span>
+        <h2>{tr('Network activity')}</h2>
+        <span className="subtle">
+          {tr('Requests per')} {duration(span / slots)}
+        </span>
       </div>
       <div className="histogram-wrap">
         <div className="histogram-scale">
@@ -26,7 +31,7 @@ export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; s
         <div className="histogram-body">
           <svg
             role="img"
-            aria-label={'Request activity, up to ' + max + ' overlapping each interval'}
+            aria-label={tr('Request activity, up to {0} overlapping each interval', max)}
             viewBox={'0 0 ' + width + ' ' + height}
             preserveAspectRatio="none"
             onPointerMove={(e) => {
@@ -77,7 +82,8 @@ export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; s
               className="histogram-tip"
               style={{ left: Math.max(12, Math.min(88, (100 * hover) / slots)) + '%' }}
             >
-              {duration((hover * span) / slots)} · {countText(counts[hover] ?? 0)}
+              {duration((hover * span) / slots)} ·{' '}
+              {tr(counts[hover] === 1 ? '{0} request' : '{0} requests', counts[hover] ?? 0)}
             </div>
           )}
           <div className="histogram-labels">
@@ -89,7 +95,4 @@ export function ActivityChart({ entries, span }: { entries: NormalizedEntry[]; s
       </div>
     </section>
   )
-}
-function countText(n: number) {
-  return n + (n === 1 ? ' request' : ' requests')
 }

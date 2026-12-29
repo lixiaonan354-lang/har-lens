@@ -9,6 +9,7 @@ export interface Advice {
   priority: Priority
   action: string
   context: string
+  evidence?: { assetPath?: string; cdn?: string; hero?: boolean; waitMs?: number; setupMs?: number }
   language: 'Nginx' | 'Headers' | 'HTML' | 'JavaScript' | 'Checklist' | 'CloudFront'
   snippet: string
 }
@@ -56,7 +57,12 @@ function compress(rows: Entry[]): Advice {
     (path ? 'Start with ' + path + '. ' : '') +
     (cdn ? 'Check compression and cache keys on ' + cdn + '. ' : '') +
     'Only compress public text. Keep secret-bearing responses separate.'
-  const base = { priority: 'Quick Win' as const, action: 'Compress text responses', context }
+  const base = {
+    priority: 'Quick Win' as const,
+    action: 'Compress text responses',
+    context,
+    evidence: { assetPath: path, cdn },
+  }
   if (nginx) {
     const supported = [
       'text/css',
@@ -137,6 +143,7 @@ function caching(rows: Entry[]): Advice {
   policies.push(['/index.html', 'no-cache'])
   return {
     priority: 'Quick Win',
+    evidence: { cdn },
     action: hashed ? 'Cache versioned files' : 'Revalidate mutable assets',
     context:
       (cdn ? 'Check the TTL on ' + cdn + '. ' : '') +
@@ -172,6 +179,7 @@ function oversized(rows: Entry[]): Advice {
     return {
       priority: 'High Impact',
       action: 'Resize and encode large images',
+      evidence: { hero: likelyHero },
       context:
         'Create AVIF and WebP variants first. Supply descriptive alt text and actual dimensions. ' +
         (likelyHero
@@ -264,6 +272,9 @@ export function advise(finding: Finding, rows: Entry[], primary?: string): Advic
       return {
         priority: 'High Impact',
         action: api ? 'Trace the slowest API' : 'Trace server wait',
+        evidence: worst
+          ? { waitMs: Math.round(worst.phases.wait), setupMs: Math.round(handshake(worst)) }
+          : undefined,
         context: worst
           ? 'Worst response waited ' +
             Math.round(worst.phases.wait) +

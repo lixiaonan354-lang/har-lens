@@ -1,3 +1,5 @@
+import { LanguagePicker } from '../../i18n/LanguagePicker'
+import { useTranslate } from '../../i18n/useLocale'
 import { useSheet } from './useSheet'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown, ChevronUp, LockKeyhole, ShieldCheck, ShieldAlert, X } from 'lucide-react'
@@ -27,12 +29,14 @@ interface Props {
 }
 
 function Timing({ entry: e }: { entry: NormalizedEntry }) {
+  const tr = useTranslate()
+
   const phases = phaseKeys.filter((k) => !['other', 'send'].includes(k) || e.phases[k] > 0)
   const dominant = phases.reduce((a, b) => (e.phases[a] >= e.phases[b] ? a : b))
   return (
     <section>
       <div className="timing-total">
-        <span>Total duration</span>
+        <span>{tr('Total duration')}</span>
         <strong>{duration(e.durationMs)}</strong>
       </div>
       <div className="phase-stack">
@@ -47,7 +51,7 @@ function Timing({ entry: e }: { entry: NormalizedEntry }) {
           <div key={k} className="phase-row">
             <span>
               <i style={{ background: color }} />
-              {name}
+              {tr.label(name)}
             </span>
             <span className="phase-track">
               <i style={{ width: 100 * fraction + '%', background: color }} />
@@ -60,26 +64,29 @@ function Timing({ entry: e }: { entry: NormalizedEntry }) {
       {e.durationMs > 0 ? (
         <div className="timing-note">
           <strong>
-            {phaseInfo[dominant].name} · {Math.round((e.phases[dominant] * 100) / e.durationMs)}% of
-            duration
+            {tr.label(phaseInfo[dominant].name)} ·{' '}
+            {Math.round((e.phases[dominant] * 100) / e.durationMs)}
+            {tr('% of duration')}
           </strong>
-          <p>{phaseInfo[dominant].advice}</p>
+          <p>{tr.label(phaseInfo[dominant].advice)}</p>
         </div>
       ) : (
-        <p className="subtle">No duration was reported for this request.</p>
+        <p className="subtle">{tr('No duration was reported for this request.')}</p>
       )}
     </section>
   )
 }
 
 function Pairs({ title, pairs }: { title: string; pairs: NameValue[] }) {
+  const tr = useTranslate()
+
   return (
     <section className="header-list">
       <h3>
         {title} <span>{pairs.length}</span>
       </h3>
       {pairs.length === 0 ? (
-        <p className="subtle">No fields recorded</p>
+        <p className="subtle">{tr('No fields recorded')}</p>
       ) : (
         <dl>
           {pairs.map((h, i) => (
@@ -98,6 +105,8 @@ function Pairs({ title, pairs }: { title: string; pairs: NameValue[] }) {
 }
 
 function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
+  const tr = useTranslate()
+
   const curl = safeCurl(e)
   const info = {
     'Request URL': url,
@@ -110,25 +119,26 @@ function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
     'Encoded body': bytes(e.encodedSize),
     'Decoded body': bytes(e.decodedSize),
     'Compression savings': compression(e.encodedSize, e.decodedSize),
-    'Content encoding': e.contentEncoding || 'None',
-    'Cache control': e.cacheControl || 'Not recorded',
+    'Content encoding': e.contentEncoding || tr('None'),
+    'Cache control': e.cacheControl || tr('Not recorded'),
   }
   return (
     <section className="summary-tab">
       <dl>
         {Object.entries(info).map(([label, value]) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>{tr.label(label)}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
       {curl && (
         <>
-          <CopyButton label="Copy as cURL" getText={() => curl} />
+          <CopyButton label={tr('Copy as cURL')} getText={() => curl} />
           <p className="subtle">
-            Copies a sanitized command for a POSIX shell. Credentials and request bodies are
-            excluded. Review it before running.
+            {tr(
+              'Copies a sanitized command for a POSIX shell. Credentials and request bodies are excluded. Review it before running.',
+            )}
           </p>
         </>
       )}
@@ -137,6 +147,8 @@ function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
 }
 
 export function RequestInspector({ entry, onClose, previous, next, snapshot }: Props) {
+  const tr = useTranslate()
+
   const [tab, setTab] = useState<InspectorTab>('Timing')
   const panel = useRef<HTMLElement>(null)
   const sheet = useSheet(panel, onClose)
@@ -160,17 +172,18 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
       <button
         className="inspector-scrim"
         tabIndex={-1}
-        aria-label="Dismiss request"
+        aria-label={tr('Dismiss request')}
         onClick={onClose}
       />
-      <aside className="inspector" aria-label="Request inspector" tabIndex={-1} ref={panel}>
+      <aside className="inspector" aria-label={tr('Request inspector')} tabIndex={-1} ref={panel}>
         <div className="inspector-top" {...sheet}>
-          <h2>Request inspector</h2>
+          <h2>{tr('Request inspector')}</h2>
           <div className="flex items-center gap-1">
+            <LanguagePicker />
             <button
               className="icon-btn"
-              title="Previous request"
-              aria-label="Previous request"
+              title={tr('Previous request')}
+              aria-label={tr('Previous request')}
               disabled={!previous}
               onClick={previous}
             >
@@ -178,8 +191,8 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
             </button>
             <button
               className="icon-btn"
-              title="Next request"
-              aria-label="Next request"
+              title={tr('Next request')}
+              aria-label={tr('Next request')}
               disabled={!next}
               onClick={next}
             >
@@ -187,8 +200,8 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
             </button>
             <button
               className="icon-btn"
-              title="Close inspector (Esc)"
-              aria-label="Close inspector"
+              title={tr('Close inspector (Esc)')}
+              aria-label={tr('Close inspector')}
               onClick={onClose}
             >
               <X />
@@ -198,7 +211,7 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
         <div className="inspector-content">
           <div className="request-id">
             <span style={{ color: categoryColor[entry.resourceCategory] }}>
-              {categoryShort[entry.resourceCategory]}
+              {tr.label(categoryShort[entry.resourceCategory])}
             </span>
             <h3>{entryName(entry)}</h3>
           </div>
@@ -206,14 +219,16 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
           <div className="request-meta">
             <span>{entry.method}</span>
             <strong className={entry.status >= 400 || !entry.status ? 'text-danger' : 'text-teal'}>
-              {entry.status || 'Failed'} {entry.statusText}
+              {entry.status || tr('Failed')} {entry.statusText}
             </strong>
-            <span>{duration(entry.startTimeMs)} start</span>
+            <span>
+              {duration(entry.startTimeMs)} {tr('start')}
+            </span>
           </div>
           <div className="inspector-tabs">
             {tabs.map((t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
-                {t}
+                {tr(t)}
               </button>
             ))}
           </div>
@@ -229,12 +244,18 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
                 disabled={snapshot}
               >
                 <Shield size={16} />
-                {snapshot ? 'Masked snapshot' : shield ? 'Privacy Shield on' : 'Privacy Shield off'}
+                {tr(
+                  snapshot
+                    ? 'Masked snapshot'
+                    : shield
+                      ? 'Privacy Shield on'
+                      : 'Privacy Shield off',
+                )}
               </button>
-              <Pairs title="Request headers" pairs={fields.requestHeaders} />
-              <Pairs title="Response headers" pairs={fields.responseHeaders} />
+              <Pairs title={tr('Request headers')} pairs={fields.requestHeaders} />
+              <Pairs title={tr('Response headers')} pairs={fields.responseHeaders} />
               {fields.queryString.length > 0 && (
-                <Pairs title="Query parameters" pairs={fields.queryString} />
+                <Pairs title={tr('Query parameters')} pairs={fields.queryString} />
               )}
             </>
           )}

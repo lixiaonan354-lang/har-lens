@@ -1,3 +1,4 @@
+import { useTranslate } from '../../i18n/useLocale'
 import { ChevronRight } from 'lucide-react'
 import { demos, type DemoPreset } from './presets'
 import { count, bytes, duration } from '../../shared/format'
@@ -10,6 +11,8 @@ export function DemoList({
   onSelect: (demo: DemoPreset) => void
   compact?: boolean
 }) {
+  const tr = useTranslate()
+
   return (
     <div className={compact ? 'demo-list compact' : 'demo-list'}>
       {demos.map((d) => {
@@ -17,9 +20,10 @@ export function DemoList({
         return (
           <button className={'demo-card ' + d.id} key={d.id} onClick={() => onSelect(d)}>
             <span>
-              <strong>{d.name}</strong>
+              <strong>{tr.label(d.name)}</strong>
               <span className="demo-detail">
-                {count(d.count)} requests · {bytes(totalTransferBytes)} · {duration(totalSpanMs)}
+                {count(d.count)} {tr('requests ·')} {bytes(totalTransferBytes)} ·{' '}
+                {duration(totalSpanMs)}
               </span>
             </span>
             <svg className="sample-spark" viewBox="0 0 91 26" aria-hidden="true">

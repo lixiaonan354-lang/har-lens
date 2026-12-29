@@ -1,3 +1,5 @@
+import { adviceText, findingText } from './localize'
+import { useTranslate } from '../../i18n/useLocale'
 import { useMemo, useState } from 'react'
 import {
   ArrowRight,
@@ -31,6 +33,8 @@ const scoreColor = (score: number) =>
 const icons = { critical: CircleAlert, warning: TriangleAlert, info: Info }
 
 function Health({ report, projection }: { report: Diagnostics; projection: Projection }) {
+  const tr = useTranslate()
+
   const [help, setHelp] = useState(false)
   const tone = scoreColor(report.score)
   return (
@@ -71,23 +75,23 @@ function Health({ report, projection }: { report: Diagnostics; projection: Proje
           <strong style={{ color: tone }}>{report.score}</strong>
           <span>
             {projection.projectedScoreGain
-              ? '→ ' + projection.projectedScore + ' projected'
-              : 'out of 100'}
+              ? tr('→ {0} projected', projection.projectedScore)
+              : tr('out of 100')}
           </span>
         </div>
       </div>
       <div className="score-details">
         <div className="flex justify-between items-center gap-2">
-          <h2>Health score</h2>
+          <h2>{tr('Health score')}</h2>
           <button className="text-btn" onClick={() => setHelp(true)}>
-            <CircleHelp size={14} /> How it works
+            <CircleHelp size={14} /> {tr('How it works')}
           </button>
         </div>
         <div className="subscores">
           {categories.map((k) => (
             <div key={k}>
               <div>
-                {k}
+                {tr(k)}
                 <strong>
                   {report.subscores[k]}
                   {projection.projectedSubscores[k] !== report.subscores[k] && (
@@ -108,35 +112,37 @@ function Health({ report, projection }: { report: Diagnostics; projection: Proje
         </div>
       </div>
       {help && (
-        <Dialog title="How scoring works" onClose={() => setHelp(false)}>
+        <Dialog title={tr('How scoring works')} onClose={() => setHelp(false)}>
           <div className="score-help">
             <p>
-              Each category starts at 100. Its score cannot drop below zero. The overall score is
-              the rounded average of all four categories.
+              {tr(
+                'Each category starts at 100. Its score cannot drop below zero. The overall score is the rounded average of all four categories.',
+              )}
             </p>
             <p>
-              For each finding, subtract the base penalty below, plus {repeatPenalty} points for
-              each additional affected request, up to {maxPenalty} extra points.
+              {tr('For each finding, subtract the base penalty below, plus')} {repeatPenalty}{' '}
+              {tr('points for each additional affected request, up to')} {maxPenalty}{' '}
+              {tr('extra points.')}
             </p>
             {severities.map((k) => (
               <div className="flex justify-between capitalize" key={k}>
-                <strong>{k}</strong>−{weights[k]} points
+                <strong>{tr(k)}</strong>−{weights[k]} {tr('points')}
               </div>
             ))}
             <p>
-              What-If assumes selected issues are resolved. It recalculates penalties from the
-              remaining findings. Estimates count the largest byte saving per request and the
-              largest individual time reduction to limit overlap.
+              {tr(
+                'What-If assumes selected issues are resolved. It recalculates penalties from the remaining findings. Estimates count the largest byte saving per request and the largest individual time reduction to limit overlap.',
+              )}
             </p>
             <p>
-              Text compression assumes 60% less body data. Large images and code can save up to 45%
-              and 25% respectively. Caching assumes half of eligible public requests are warm.
-              Server and connection fixes halve excess wait and setup time. Verify with a fresh
-              recording.
+              {tr(
+                'Text compression assumes 60% less body data. Large images and code can save up to 45% and 25% respectively. Caching assumes half of eligible public requests are warm. Server and connection fixes halve excess wait and setup time. Verify with a fresh recording.',
+              )}
             </p>
             <p>
-              Rules run against the full recording. This is a HAR Lens heuristic. It does not
-              measure Core Web Vitals or the time a user sees the page render.
+              {tr(
+                'Rules run against the full recording. This is a HAR Lens heuristic. It does not measure Core Web Vitals or the time a user sees the page render.',
+              )}
             </p>
           </div>
         </Dialog>
@@ -154,29 +160,33 @@ function ExportPanel({
   plan: Plan
   projection: Projection
 }) {
+  const tr = useTranslate()
+
   const { report } = plan
   const [json, setJson] = useState(false)
   const text = () =>
     json
       ? diagnosticsJson(dataset, report, plan, projection)
-      : diagnosticsMarkdown(dataset, report, plan, projection)
+      : diagnosticsMarkdown(dataset, report, plan, projection, tr)
   const format = json ? 'JSON' : 'Markdown'
   return (
     <section className="panel export-options">
       <div className="panel-heading">
-        <h2>Export report</h2>
+        <h2>{tr('Export report')}</h2>
         <div className="segmented">
           <button aria-pressed={!json} onClick={() => setJson(false)}>
-            Markdown
+            {tr('Markdown')}
           </button>
           <button aria-pressed={json} onClick={() => setJson(true)}>
-            JSON
+            {tr('JSON')}
           </button>
         </div>
       </div>
       <p className="subtle">
-        <ShieldCheck size={15} /> Reports omit raw headers, queries and bodies. Check paths before
-        sharing. AI context omits URLs too.
+        <ShieldCheck size={15} />{' '}
+        {tr(
+          'Reports omit raw headers, queries and bodies. Check paths before sharing. AI context omits URLs too.',
+        )}
       </p>
       <div className="export-actions">
         <button
@@ -184,10 +194,10 @@ function ExportPanel({
           onClick={() => download('har-lens-diagnostics.' + (json ? 'json' : 'md'), text())}
         >
           <Download size={16} />
-          Export {format}
+          {tr('Export')} {format}
         </button>
-        <CopyButton label={'Copy ' + format} getText={text} />
-        <CopyButton label="Copy AI Fix Context" getText={() => aiFixContext(plan)} />
+        <CopyButton label={tr('Copy {0}', format)} getText={text} />
+        <CopyButton label={tr('Copy AI Fix Context')} getText={() => aiFixContext(plan, tr)} />
       </div>
     </section>
   )
@@ -204,15 +214,14 @@ function FindingCard({
   expanded: boolean
   toggle: () => void
 }) {
-  const {
-    finding: f,
-    advice,
-    estimatedTimeSavedMs,
-    estimatedBytesSaved,
-    projectedScoreGain,
-  } = action
+  const tr = useTranslate()
+
+  const { estimatedTimeSavedMs, estimatedBytesSaved, projectedScoreGain } = action
   const isolate = useWorkspace((s) => s.isolate)
   const inspect = useWorkspace((s) => s.inspect)
+  const sensitivity = useWorkspace((s) => s.audit.sensitivity)
+  const f = findingText(action.finding, sensitivity, tr)
+  const advice = adviceText(action.advice, tr)
   const Icon = icons[f.severity]
   return (
     <article id={'issue-' + f.id} className={'panel finding ' + f.severity}>
@@ -220,15 +229,15 @@ function FindingCard({
         <button className="finding-trigger" aria-expanded={expanded} onClick={toggle}>
           <span className="severity">
             <Icon size={15} />
-            {f.severity}
+            {tr(f.severity)}
           </span>
           <strong>{f.title}</strong>
           <Roi value={advice.priority} />
           <span className="issue-count">
-            {count(f.entryIds.length)} {f.entryIds.length === 1 ? 'request' : 'requests'}
+            {count(f.entryIds.length)} {tr(f.entryIds.length === 1 ? 'request' : 'requests')}
           </span>
           <span className="penalty">
-            {f.category} −{f.deduction}
+            {tr(f.category)} −{f.deduction}
           </span>
           <ChevronDown size={17} />
         </button>
@@ -237,17 +246,17 @@ function FindingCard({
       {expanded && (
         <div className="finding-content">
           <div className="advice">
-            <h3>{impactLabel(f.impact)}</h3>
+            <h3>{impactLabel(f.impact, tr)}</h3>
             <p>{f.explanation}</p>
-            <h4>Recommended fix</h4>
+            <h4>{tr('Recommended fix')}</h4>
             <p>{f.recommendation}</p>
             <div className="single-savings">
-              Est. alone · {bytes(estimatedBytesSaved)} · {duration(estimatedTimeSavedMs)} · +
-              {projectedScoreGain} pts
+              {tr('Est. alone ·')} {bytes(estimatedBytesSaved)} · {duration(estimatedTimeSavedMs)} ·
+              +{projectedScoreGain} {tr('pts')}
             </div>
           </div>
           <div className="issue-entries">
-            <h4>Affected requests</h4>
+            <h4>{tr('Affected requests')}</h4>
             {f.entryIds.slice(0, 4).map((id) => (
               <button
                 key={id}
@@ -262,18 +271,20 @@ function FindingCard({
               </button>
             ))}
             {f.entryIds.length > 4 && (
-              <div className="subtle">+ {count(f.entryIds.length - 4)} more</div>
+              <div className="subtle">
+                + {count(f.entryIds.length - 4)} {tr('more')}
+              </div>
             )}
             <button className="text-btn" onClick={() => isolate(f.entryIds)}>
-              Inspect in Waterfall <ArrowRight size={15} />
+              {tr('Inspect in Waterfall')} <ArrowRight size={15} />
             </button>
           </div>
           <section className="fix-snippet">
             <div>
               <h4>
-                <CodeXml size={16} /> Fix snippet <span>{advice.language}</span>
+                <CodeXml size={16} /> {tr('Fix snippet')} <span>{tr.label(advice.language)}</span>
               </h4>
-              <CopyButton label="Copy Snippet" getText={() => advice.snippet} />
+              <CopyButton label={tr('Copy Snippet')} getText={() => advice.snippet} />
             </div>
             <p>{advice.context}</p>
             <pre tabIndex={0} aria-label={advice.action}>
@@ -287,6 +298,8 @@ function FindingCard({
 }
 
 function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, string> }) {
+  const tr = useTranslate()
+
   const [filter, setFilter] = useState<Severity | 'all'>('all')
   const [expanded, setExpanded] = useState<string[]>(() =>
     actions.slice(0, 1).map((a) => a.finding.id),
@@ -311,8 +324,8 @@ function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, stri
       <TopActions actions={actions} open={reveal} />
       <div className="findings-heading">
         <div className="flex gap-3 items-center">
-          <h2>Findings</h2>
-          <span className="subtle">Toggle What-If to preview each fix</span>
+          <h2>{tr('Findings')}</h2>
+          <span className="subtle">{tr('Toggle What-If to preview each fix')}</span>
         </div>
         <div className="chip-set">
           {(['all', ...severities] as const).map((key) => (
@@ -329,7 +342,7 @@ function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, stri
                 )
               }}
             >
-              {key}{' '}
+              {tr(key)}{' '}
               <span>
                 {key === 'all'
                   ? actions.length
@@ -356,14 +369,17 @@ function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, stri
         {matches.length === 0 && (
           <div className="empty-message panel">
             <CheckCircle2 size={30} className="text-teal" />
-            <h2>{filter === 'all' ? 'No issues flagged' : 'No ' + filter + ' findings'}</h2>
+            <h2>
+              {filter === 'all' ? tr('No issues flagged') : tr('No {0} findings', tr(filter))}
+            </h2>
             <p className="subtle">
-              These checks cover recorded network behavior. Rendering and JavaScript execution need
-              separate profiling.
+              {tr(
+                'These checks cover recorded network behavior. Rendering and JavaScript execution need separate profiling.',
+              )}
             </p>
             {filter !== 'all' && (
               <button className="btn secondary" onClick={() => setFilter('all')}>
-                Show all findings
+                {tr('Show all findings')}
               </button>
             )}
           </div>
@@ -374,19 +390,23 @@ function Findings({ actions, urls }: { actions: Action[]; urls: Map<string, stri
 }
 
 export default function DiagnosticsPanel({ dataset }: { dataset: HarDataset }) {
+  const tr = useTranslate()
+
   const { plans, failed } = usePlans(dataset)
   const audit = useWorkspace((s) => s.audit)
   const urls = useMemo(() => new Map(dataset.entries.map((e) => [e.id, e.url])), [dataset])
   if (failed)
     return (
       <p role="alert" className="empty-message panel">
-        Diagnostics could not start. Reopen this tab to retry. Your recording remains in memory.
+        {tr(
+          'Diagnostics could not start. Reopen this tab to retry. Your recording remains in memory.',
+        )}
       </p>
     )
   if (!plans)
     return (
       <p role="status" className="empty-message panel">
-        Checking {count(dataset.entries.length)} requests across three profiles…
+        {tr('Checking')} {count(dataset.entries.length)} {tr('requests across three profiles…')}
       </p>
     )
   const plan = plans[audit.sensitivity]

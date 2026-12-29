@@ -11,7 +11,7 @@ export function useSheet(panel: RefObject<HTMLElement | null>, close: () => void
       !e.isPrimary ||
       e.button !== 0 ||
       !panel.current ||
-      (e.target instanceof Element && e.target.closest('button'))
+      (e.target instanceof Element && e.target.closest('button, dialog'))
     )
       return
     if (getComputedStyle(panel.current).getPropertyValue('--is-sheet').trim() !== '1') return

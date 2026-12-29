@@ -1,9 +1,11 @@
+import { useTranslate } from '../i18n/useLocale'
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 
 import './copy.css'
 
 export function CopyButton({ label, getText }: { label: string; getText: () => string }) {
+  const tr = useTranslate()
   const [status, setStatus] = useState('')
   const timeout = useRef<number | undefined>(undefined)
   useEffect(() => () => window.clearTimeout(timeout.current), [])
@@ -28,7 +30,7 @@ export function CopyButton({ label, getText }: { label: string; getText: () => s
           role="status"
           className={status.startsWith('Copied') ? 'copy-toast' : 'copy-toast blocked'}
         >
-          {status}
+          {tr.label(status)}
         </div>
       )}
     </>
