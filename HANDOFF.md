@@ -1,7 +1,9 @@
-# CARD-GUIDE → CARD-VISUAL
+# CARD-VISUAL → CARD-FINAL
 
-Branch `main`, implementation `checkpoint/card-guide`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-visual`. See TASK_BOARD.md for commit IDs.
 
-The first-import lesson is available through New to HAR?, the shortcuts dialog and `?guide=1`. It supports Chromium-based browsers, desktop Safari and Firefox. The phone path starts by finding a file. `src/features/guide/lesson.ts` keeps the screen-reader descriptions and both translations together. `practice.ts` supplies a six-entry recording with 840 ms waiting on `/products`.
+The user supplied a dark, minimal navigation reference. The desktop sidebar collapses. On a phone the same workspace slides to the right. Hold and drag or use Alt + ↑ / ↓ to order tabs. Settings offers reset, language, local masking and reduced motion. Ctrl/Cmd + K opens local search. The home preview can switch v1, v2 and 10k. The illustrated guide accepts left/right keys and swipes, with one-shot motion, replay and a readable final frame.
 
-Type checking, lint, 99 unit tests and production build passed. The eight guide cases passed in Chromium and WebKit. The automated accessibility scan covered three lesson steps and the main tools. The next card revisits the visual design after user feedback. Refine the diagrams, import surface and all four workspaces while retaining the workflow and tests. Then measure, package and document the final production build. Pages currently needs an owner to select GitHub Actions as its source.
+Type checking, lint and formatting, 102 unit tests, the static build and the standalone HTML build passed. Browser checks cover the drawer, long press, local search, keyboard shortcuts, practice file and the main tools. An axe scan covered the main workspaces, guide, settings and search. A layout sweep covered six views in both languages at 32 widths between 320 and 1440 pixels. This is simulated mobile input with Chromium and WebKit. No physical-device measurements have been made.
+
+For CARD-FINAL, audit production chunks and lifecycle cleanup. Add reproducible benchmark and publication configuration, finish the English README, showcase script and release assets. Run the full production test suite and verify remote branch and annotated tag. GitHub Pages must be enabled in repository settings by the owner.

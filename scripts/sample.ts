@@ -19,34 +19,37 @@ function sample(id: DemoId) {
   const bars = Array.from({ length: 23 }, (_, i) =>
     Math.max(2, Math.round((25 * Math.max(...histogram.slice(i * 4, i * 4 + 4))) / peak)),
   )
-  const rows =
-    id === 'slow'
-      ? entries
+  const selected =
+    id === 'stress'
+      ? entries.filter((_, index) => [0, 691, 2105, 3918, 6204, 8460].includes(index))
+      : entries
           .filter((e) =>
             [
               '/',
               '/assets/app.a1b2c3.css',
+              '/assets/app.9f8e7d.css',
               '/assets/main.a1b2c3.js',
+              '/assets/main.9f8e7d.js',
               '/images/hero.png',
+              '/images/hero.webp',
               '/v1/recommendations',
               '/v1/cart',
             ].includes(e.pathname),
           )
           .slice(0, 6)
-          .map((e) => ({
-            id: e.id,
-            name: entryName(e),
-            type: e.resourceCategory,
-            duration: e.durationMs,
-            bytes: e.transferSize,
-            start: e.startTimeMs,
-            phases: [
-              e.phases.blocked + e.phases.dns + e.phases.connect + e.phases.ssl + e.phases.send,
-              e.phases.wait,
-              e.phases.receive,
-            ],
-          }))
-      : []
+  const rows = selected.map((e) => ({
+    id: e.id,
+    name: entryName(e),
+    type: e.resourceCategory,
+    duration: e.durationMs,
+    bytes: e.transferSize,
+    start: e.startTimeMs,
+    phases: [
+      e.phases.blocked + e.phases.dns + e.phases.connect + e.phases.ssl + e.phases.send,
+      e.phases.wait,
+      e.phases.receive,
+    ],
+  }))
   return { totalSpanMs, totalTransferBytes, bars, rows }
 }
 export function sampleMetadata() {

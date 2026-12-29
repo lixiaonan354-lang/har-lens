@@ -35,6 +35,7 @@ export default defineConfig({
         '**/portable.spec.ts',
         '**/language.spec.ts',
         '**/guide.spec.ts',
+        '**/navigation.spec.ts',
       ],
       use: { browserName: 'webkit', launchOptions: { executablePath: process.env.WEBKIT_PATH } },
     },

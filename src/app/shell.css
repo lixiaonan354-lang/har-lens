@@ -1,0 +1,707 @@
+:root {
+  --menu-width: clamp(232px, 18.1vw, 284px);
+  --rail-pad: 14px;
+  --spring: cubic-bezier(0.2, 0.86, 0.24, 1);
+  --press: cubic-bezier(0.22, 0.84, 0.36, 1.15);
+  --rail-bg: #080808;
+}
+body {
+  background: var(--rail-bg);
+  overflow-x: clip;
+}
+body:has(.app-shell[data-open]) {
+  overflow: hidden;
+}
+#root {
+  padding: 0;
+}
+.app-shell {
+  overflow-x: clip;
+  position: relative;
+  isolation: isolate;
+}
+.stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  background: var(--color-bg);
+  position: relative;
+  padding-top: var(--inset-top);
+  padding-bottom: var(--inset-bottom);
+  transition:
+    margin-left 0.36s var(--spring),
+    border-radius 0.36s var(--spring),
+    transform 0.37s var(--spring);
+}
+.app-shell[data-pinned] .stage {
+  margin-left: var(--menu-width);
+  border-radius: 26px 0 0 26px;
+}
+.app-shell:not([data-pinned]) .stage {
+  padding-bottom: calc(90px + var(--inset-bottom));
+}
+.app-shell :where(button:not(.request-row, .pair-row), a) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition-property: background-color, color, opacity, scale, box-shadow;
+  transition-duration: 0.18s;
+  transition-timing-function: var(--press);
+}
+.app-shell :where(button:enabled:active:not(.request-row, .pair-row), a:active) {
+  scale: 0.97;
+  transition-duration: 75ms;
+}
+.rail {
+  outline: none;
+  position: fixed;
+  inset: 0 auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: var(--menu-width);
+  padding: var(--inset-top) var(--rail-pad) max(18px, var(--inset-bottom))
+    calc(var(--rail-pad) + var(--inset-x));
+  color: var(--color-ink);
+  background: var(--rail-bg);
+  transition:
+    transform 0.4s var(--spring),
+    opacity 0.3s var(--spring),
+    visibility 0s 0.4s;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(-23%);
+}
+.rail-top,
+.rail-label,
+.rail button,
+.rail-footer,
+.rail-search,
+.header-inner,
+.header-actions,
+.header-actions > button,
+.menu-trigger,
+.preferences-row,
+.command-results button,
+.command-input,
+.tab-dock button {
+  display: flex;
+  align-items: center;
+}
+.rail-top {
+  height: 78px;
+  flex-shrink: 0;
+  justify-content: space-between;
+  padding-left: 11px;
+}
+.brand {
+  color: #fafafa;
+  white-space: nowrap;
+  font-size: 23px;
+  font-weight: 660;
+  letter-spacing: -0.052em;
+  line-height: 1.25;
+}
+.rail .hide-menu {
+  color: #999;
+}
+.rail .hide-menu:hover {
+  color: #eee;
+}
+.rail .hide-menu svg {
+  width: 19px;
+  height: 19px;
+}
+.app-shell:is([data-pinned], [data-open], [data-tracking]) .rail {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(var(--rail-x, 0));
+  transition-delay: 0s;
+}
+.rail-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  padding: 0 1px 16px;
+}
+.rail-label,
+.rail-hint {
+  padding-inline: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #999;
+  font-weight: 500;
+}
+.rail-label {
+  margin: 14px 0 10px;
+}
+.rail-hint {
+  display: none;
+  font-weight: 400;
+  color: #aaa;
+}
+.rail-tabs,
+.rail-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rail-tabs button,
+.rail-tools button {
+  width: 100%;
+  min-height: 45px;
+  gap: 13px;
+  padding: 9px 12px;
+  font-size: 14px;
+  font-weight: 475;
+  line-height: 1.38;
+  text-align: left;
+  letter-spacing: -0.01em;
+  color: #e6e6e6;
+  border-radius: 13px;
+  transition:
+    background-color 0.16s,
+    translate 0.23s var(--spring),
+    scale 0.2s var(--press),
+    box-shadow 0.2s;
+}
+.rail-tabs button {
+  touch-action: none;
+}
+.rail button svg.lucide {
+  width: 21px;
+  height: 21px;
+  stroke-width: 1.9;
+}
+.rail-tools button svg {
+  color: #dfdfdf;
+}
+.rail button[aria-current] {
+  color: white;
+  font-weight: 600;
+}
+.rail button[aria-current] svg {
+  stroke-width: 2.2;
+}
+.rail button[aria-current] .lucide-layout-grid rect {
+  fill: currentColor;
+}
+.rail-tabs button[data-held] {
+  scale: 1.045;
+  position: relative;
+  z-index: 1;
+  cursor: grabbing;
+  background: #383838;
+  box-shadow: 0 10px 18px #0007;
+  transition:
+    background-color 0.2s,
+    scale 0.21s var(--press),
+    box-shadow 0.2s;
+}
+.rail-tools {
+  padding-top: 14px;
+  border-top: 1px solid #ffffff12;
+  margin-top: 19px;
+}
+.rail-tools .rail-label {
+  margin: 0 0 6px;
+}
+.rail-footer {
+  gap: 9px;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding-inline: 3px;
+}
+.rail-footer button,
+.menu-trigger {
+  height: 42px;
+  min-width: 42px;
+  border-radius: 30px;
+  justify-content: center;
+  background: #282828;
+  box-shadow: inset 0 1px #ffffff0a;
+}
+.rail-footer .rail-search {
+  flex: 1;
+  gap: 8px;
+  color: #c4c4c4;
+  font-size: 14px;
+  min-width: 0;
+}
+.rail-search svg {
+  color: #acacac;
+}
+.app-header {
+  padding: 0;
+}
+.header-inner {
+  gap: 15px;
+  margin-inline: auto;
+  width: var(--workspace);
+  height: 76px;
+}
+.current-tool {
+  font-size: 15px;
+  font-weight: 530;
+  color: #e2e2e2;
+}
+.header-actions {
+  margin-left: auto;
+  gap: 10px;
+}
+.header-actions > button {
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 24px;
+  gap: 7px;
+  padding: 0 11px;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: #d9d9d9;
+}
+.header-actions > button svg {
+  stroke-width: 1.8;
+}
+.header-actions .shield i,
+.option-switch {
+  background: #53cf93;
+  border-radius: 20px;
+  width: 30px;
+  height: 18px;
+  padding: 2px;
+  display: inline-block;
+  transition: background 0.2s;
+}
+.shield i:after,
+.option-switch:after {
+  content: '';
+  display: block;
+  width: 14px;
+  height: 14px;
+  background: white;
+  box-shadow: 0 1px 4px #0002;
+  border-radius: 50%;
+  transform: translateX(12px);
+  transition: transform 0.24s var(--press);
+}
+.shield[aria-checked='false'] i,
+[aria-checked='false'] .option-switch {
+  background: #666;
+}
+.shield[aria-checked='false'] i:after,
+[aria-checked='false'] .option-switch:after {
+  transform: none;
+}
+.shield[aria-checked='false'] svg {
+  color: var(--color-warn);
+}
+.header-actions .demo-btn {
+  background: #ffffff12;
+  padding-inline: 15px;
+  color: white;
+}
+.tab-dock {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  z-index: 21;
+  position: fixed;
+  inset: auto 0 calc(max(12px, var(--inset-bottom))) 0;
+  width: min(440px, calc(100% - 32px));
+  margin: auto;
+  padding: 5px;
+  background: var(--floating-surface);
+  border: 1px solid var(--floating-edge);
+  box-shadow: var(--floating-shadow);
+  -webkit-backdrop-filter: var(--floating-blur);
+  backdrop-filter: var(--floating-blur);
+  border-radius: 36px;
+  transform: translateX(var(--drag-x, 0));
+}
+.tab-dock button {
+  gap: 3px;
+  justify-content: center;
+  flex-direction: column;
+  min-height: 54px;
+  line-height: 1.35;
+  border-radius: 30px;
+  font-weight: 500;
+  color: #bfbfbf;
+  font-size: 11px;
+}
+.tab-dock button[aria-current] {
+  color: white;
+}
+body:has(.tour-stress, .inspector) .tab-dock {
+  display: none;
+}
+.app-shell[data-open] .stage,
+.app-shell[data-tracking] .stage {
+  transform: translate3d(var(--drag-x, var(--menu-width)), 0, 0);
+  border-radius: 32px 0 0 32px;
+  box-shadow: -8px 0 24px #0004;
+}
+.app-shell[data-tracking] :is(.stage, .rail) {
+  transition: none;
+}
+.outside-menu {
+  z-index: 33;
+  position: fixed;
+  inset: 0 0 0 var(--menu-width);
+  background: transparent;
+}
+@media (hover: hover) {
+  .header-actions button:hover,
+  .menu-trigger:hover,
+  .rail-footer button:hover {
+    background-color: #383838;
+    color: white;
+  }
+  .rail-scroll button:not([aria-current], [data-held]):hover {
+    background: #191919;
+    color: white;
+  }
+}
+.preferences-row {
+  color: #eee;
+  gap: 13px;
+  font-size: 14px;
+  min-height: 59px;
+  padding: 13px 4px;
+  border-bottom: 1px solid #ffffff14;
+  width: 100%;
+  text-align: left;
+}
+.preferences-row > span {
+  flex: 1;
+}
+.preferences-row small {
+  display: block;
+  color: #b5b5b5;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.preferences-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.preferences-row .language-trigger > span {
+  display: block;
+}
+.preferences-row .option-switch {
+  flex: none;
+}
+body .modal.command-panel {
+  max-width: min(530px, 94vw);
+  border-radius: 25px;
+}
+.command-panel .modal-body {
+  padding: 12px 14px 15px;
+}
+.command-panel h2 {
+  font-size: 16px;
+  margin-inline: 10px;
+}
+.command-input {
+  height: 48px;
+  border-radius: 15px;
+  background: #ffffff10;
+  color: #b2b2b2;
+  gap: 10px;
+  padding-inline: 14px;
+  margin: 8px 0;
+}
+.command-input:focus-within {
+  box-shadow: inset 0 0 0 1px #ffffff42;
+}
+.command-input input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+  font-size: 16px;
+  color: white;
+}
+.command-results {
+  max-height: min(46dvh, 366px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.command-results button {
+  width: 100%;
+  gap: 12px;
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+.command-results button[aria-selected='true'] {
+  background: #ffffff19;
+}
+.command-results button > span {
+  margin-right: auto;
+}
+.command-results small {
+  min-width: 0;
+  color: #b4b4b4;
+}
+.command-panel p {
+  text-align: center;
+  color: #c4c4c4;
+  margin: 24px;
+}
+@media (max-width: 1119px) {
+  :root {
+    --menu-width: min(328px, 78vw);
+  }
+  .rail-hint {
+    display: block;
+    margin: 0 0 10px;
+  }
+  .rail-label {
+    font-size: 14px;
+    margin-top: 20px;
+  }
+  .rail-top .brand {
+    font-size: 25px;
+  }
+  .rail-top {
+    height: 78px;
+    padding: 0 8px;
+  }
+  .rail .hide-menu {
+    display: none;
+  }
+  .rail-tabs button,
+  .rail-tools button {
+    font-size: 17px;
+    gap: 14px;
+    min-height: 49px;
+    padding-inline: 14px;
+  }
+  .rail button svg.lucide {
+    width: 23px;
+    height: 23px;
+  }
+  .rail-tools {
+    margin-top: 22px;
+  }
+  .rail-footer {
+    gap: 11px;
+    padding-inline: 8px;
+    padding-block: 10px 2px;
+  }
+  .rail-footer button {
+    height: 48px;
+    min-width: 48px;
+    background: #343434;
+  }
+  .rail-footer .rail-search {
+    background: #383838;
+    font-size: 16px;
+  }
+  .rail-hint {
+    font-size: 15px;
+  }
+  .header-inner {
+    height: 74px;
+    gap: 14px;
+  }
+  .menu-trigger {
+    height: 48px;
+    min-width: 48px;
+    background: #303030;
+  }
+}
+@media (max-width: 720px) {
+  :root {
+    --rail-pad: 10px;
+    --workspace: calc(100% - 32px);
+    --page: calc(100% - 36px);
+  }
+  .header-inner {
+    height: 68px;
+    width: calc(100% - 28px);
+    gap: 12px;
+  }
+  .header-inner .brand {
+    font-size: 19px;
+  }
+  .app-shell .app-header .header-actions {
+    gap: 0;
+  }
+  .app-shell .header-actions > button {
+    width: 44px;
+    padding: 0;
+    min-height: 44px;
+  }
+  .header-actions > button > :is(span, i),
+  .header-actions > .shield > i {
+    display: none;
+  }
+  .app-shell:has(.welcome .tour-btn) .header-actions .demo-btn {
+    display: none;
+  }
+  .app-shell .header-actions .demo-btn {
+    background: transparent;
+  }
+  .header-actions > button svg {
+    height: 21px;
+    width: 21px;
+  }
+  .header-actions .shield[aria-checked='true'] {
+    color: #95dfb4;
+  }
+  .site-footer {
+    font-size: 11px;
+  }
+  .menu-trigger {
+    height: 45px;
+    min-width: 45px;
+  }
+  .rail button:not(.rail-footer button) {
+    font-size: 17px;
+  }
+  .rail .rail-top .brand {
+    font-size: 25px;
+  }
+  .rail-tools button {
+    min-height: 48px;
+  }
+  .rail-footer button {
+    height: 46px;
+    min-width: 46px;
+  }
+  .rail-top {
+    height: 76px;
+  }
+}
+@media (max-width: 375px) {
+  .header-inner {
+    gap: 8px;
+  }
+  .header-inner .brand {
+    font-size: 17px;
+  }
+  .header-actions > button.demo-btn {
+    display: none;
+  }
+  .rail-footer {
+    padding-inline: 2px;
+    gap: 8px;
+  }
+  .rail-top {
+    height: 60px;
+  }
+  .tab-dock {
+    width: calc(100% - 16px);
+  }
+  .tab-dock button {
+    font-size: 10px;
+  }
+}
+@media (max-height: 620px) {
+  .rail-top {
+    height: 55px;
+  }
+  .rail-label {
+    margin-top: 7px;
+  }
+  .rail-hint {
+    display: none;
+  }
+  .rail-footer {
+    padding-top: 3px;
+  }
+  .rail-tabs button {
+    touch-action: pan-y;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body *,
+  body *::after,
+  body *::before {
+    transition-duration: 0s !important;
+    animation-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+html[data-reduce-motion] *,
+html[data-reduce-motion] *::before,
+html[data-reduce-motion] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+/* One position per tab. The highlight moves independently of the page content. */
+.rail-tabs {
+  position: relative;
+  isolation: isolate;
+}
+.rail-tabs::before,
+.tab-dock::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  transition:
+    transform 0.34s cubic-bezier(0.23, 0.86, 0.29, 1.03),
+    opacity 0.15s ease-out;
+}
+.rail-tabs::before {
+  inset: 0 0 auto;
+  height: calc((100% - 12px) / 4);
+  transform: translate3d(0, calc(var(--tab-index) * (100% + 4px)), 0);
+  border-radius: 13px;
+  background: #232323;
+}
+.rail-tabs:has([data-held])::before {
+  opacity: 0;
+}
+.tab-dock::before {
+  inset: 5px auto 5px 5px;
+  width: calc((100% - 10px) / 4);
+  transform: translate3d(calc(var(--tab-index) * 100%), 0, 0);
+  background: #ffffff18;
+  box-shadow: inset 0 1px #fff1;
+  border-radius: 30px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome:has(.library-title),
+  .dashboard,
+  .diagnostics,
+  .waterfall,
+  .workspace.diff {
+    animation: arrive 0.22s ease-out;
+  }
+  .histogram-body rect {
+    transform-origin: bottom;
+    animation: grow-volume 0.42s var(--spring);
+  }
+  .score-meter circle[stroke-dasharray] {
+    animation: draw-score 0.52s var(--spring);
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes grow-volume {
+  from {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes draw-score {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-shell *,
+  .app-shell *::before,
+  .app-shell *::after {
+    animation: none !important;
+  }
+}

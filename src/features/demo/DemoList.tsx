@@ -1,5 +1,5 @@
 import { useTranslate } from '../../i18n/useLocale'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, ShoppingBag, Zap, Layers } from 'lucide-react'
 import { demos, type DemoPreset } from './presets'
 import { count, bytes, duration } from '../../shared/format'
 import { summaries } from './metadata'
@@ -16,9 +16,13 @@ export function DemoList({
   return (
     <div className={compact ? 'demo-list compact' : 'demo-list'}>
       {demos.map((d) => {
+        const Icon = { slow: ShoppingBag, fast: Zap, stress: Layers }[d.id]
         const { totalSpanMs, totalTransferBytes, bars } = summaries[d.id]
         return (
           <button className={'demo-card ' + d.id} key={d.id} onClick={() => onSelect(d)}>
+            <i className="sample-icon">
+              <Icon size={20} />
+            </i>
             <span>
               <strong>{tr.label(d.name)}</strong>
               <span className="demo-detail">

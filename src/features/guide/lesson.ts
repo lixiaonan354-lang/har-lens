@@ -37,7 +37,7 @@ export function lesson(
   switch (step) {
     case 'tools':
       return {
-        title: t('Open the Network panel', '打开网页的「网络」面板'),
+        title: t('Open the Network panel', '打开「网络」面板'),
         instruction: safari
           ? t(
               'Open the page in Safari on a Mac. Press ⌥ ⌘ I, then choose Network.',
@@ -45,7 +45,7 @@ export function lesson(
             )
           : t(
               'On a computer, open the page you want to check. Press F12 (⌥ ⌘ I on Mac), then click Network.',
-              '在电脑上打开要分析的网页，按 F12（Mac 按 ⌥ ⌘ I），在弹出的面板中点「网络」（Network）。',
+              '电脑上打开要分析的网页，按 F12（Mac 按 ⌥ ⌘ I），点「网络」（Network）。',
             ),
         tip: safari
           ? t(
@@ -58,15 +58,15 @@ export function lesson(
             ),
         figure: t(
           'The Network tab is highlighted in a desktop browser’s developer tools.',
-          '电脑浏览器的开发者工具中，蓝框标出了「网络」标签。',
+          '电脑浏览器的开发者工具中，已选中「网络」标签。',
         ),
       }
     case 'record':
       return {
-        title: t('Reload the page to start a recording', '刷新一次，记录网页请求'),
+        title: t('Reload the page to start a recording', '刷新页面，记录请求'),
         instruction: t(
           'Keep Network open. Refresh the webpage, do the action that feels slow, then wait until the rows stop changing.',
-          '保持「网络」面板打开，刷新网页，再做一次感觉卡顿的操作。等列表里的请求加载完。',
+          '保持「网络」面板打开，刷新网页，再操作一次卡顿的功能，等请求加载完。',
         ),
         tip:
           safari || firefox
@@ -80,7 +80,7 @@ export function lesson(
               ),
         figure: t(
           'The browser reload icon is highlighted. Rows of requests now appear below Network.',
-          '蓝框标出浏览器刷新按钮。刷新后，「网络」下方会出现多条请求。',
+          '轻点浏览器的刷新按钮。刷新后，「网络」下方会出现多条请求。',
         ),
       }
     case 'export':
@@ -111,7 +111,7 @@ export function lesson(
             )
           : t(
               'The export control is highlighted in the Network toolbar.',
-              '蓝框标出了「网络」工具栏中的导出按钮。',
+              '已选中「网络」工具栏中的导出按钮。',
             ),
       }
     case 'find': {

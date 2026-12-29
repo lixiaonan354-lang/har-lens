@@ -30,6 +30,7 @@ a {
   :is(.header-inner, .footer-tools) :is(button, a, label, .shield),
   .app-header button,
   .welcome-actions button,
+  .lesson-replay,
   .compare-shortcut,
   button.trace-record,
   #root .btn,
@@ -56,20 +57,7 @@ a {
   .segmented button {
     min-width: 44px;
   }
-  .header-inner .demo-btn {
-    min-height: 40px;
-  }
-  .app-header .header-actions {
-    gap: 7px;
-  }
-  .app-header .shield {
-    justify-content: center;
-  }
-  .app-header .header-tour {
-    justify-content: center;
-  }
   .brand,
-  .header-inner nav button,
   .demo-card,
   .btn,
   .header-tour,
@@ -83,23 +71,14 @@ a {
     -webkit-user-select: none;
     user-select: none;
   }
-  :is(
-      .brand,
-      .header-inner nav button,
-      .btn,
-      .header-tour,
-      .icon-btn,
-      .demo-card,
-      .text-btn,
-      .action-link
-    ):enabled:active {
+  :is(.brand, .btn, .header-tour, .icon-btn, .demo-card, .text-btn, .action-link):enabled:active {
     scale: 0.973;
     opacity: 0.75;
     transition-duration: 65ms;
   }
   .demo-card:active,
   .request-row:active {
-    background: #2a3540;
+    background: #383838;
   }
   .dropzone kbd,
   .search-box kbd {
@@ -195,79 +174,8 @@ a {
   #root {
     padding-bottom: calc(var(--bar-height) + var(--inset-bottom));
   }
-  .app-header .header-inner {
-    flex-wrap: nowrap;
-    min-height: 59px;
-    gap: 3px;
-    padding: 8px 0;
-  }
-  .app-header .header-actions {
-    gap: 6px;
-  }
-  .header-inner .brand {
-    font-size: 19px;
-  }
-  .app-header .demo-btn {
-    padding: 8px 11px;
-  }
-  .app-header .demo-btn svg:last-child {
-    margin-left: 0;
-  }
-  .app-header .header-inner nav {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    position: fixed;
-    z-index: 21;
-    inset: auto 0 0;
-    width: auto;
-    padding: 5px max(8px, var(--inset-x)) calc(5px + var(--inset-bottom));
-    height: calc(var(--bar-height) + var(--inset-bottom));
-    border-top: 1px solid #ffffff1e;
-    background: #17191df7;
-    gap: 3px;
-  }
-  @supports ((backdrop-filter: blur(15px)) or (-webkit-backdrop-filter: blur(15px))) {
-    .app-header .header-inner nav {
-      background: #16181de8;
-      -webkit-backdrop-filter: saturate(160%) blur(18px);
-      backdrop-filter: saturate(160%) blur(18px);
-    }
-  }
-  .app-header .header-inner nav button {
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    color: #b2b6bf;
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: -0.01em;
-    gap: 4px;
-    border-radius: 10px;
-  }
-  .app-header .header-inner nav button svg {
-    display: block;
-    width: 20px;
-    height: 20px;
-  }
-  .app-header .header-inner nav button[aria-current] {
-    color: var(--color-accent);
-    background: #65aaff13;
-  }
-  .app-header .header-inner nav button[aria-current]:after {
-    display: none;
-  }
-  body:has(.tour-stress) .app-header nav {
-    visibility: hidden;
-  }
   .library-title {
     gap: 2px;
-  }
-  .welcome-actions {
-    width: 100%;
-    justify-content: space-between;
-    gap: 10px;
   }
   .library-title h1 {
     letter-spacing: -0.034em;
@@ -277,9 +185,6 @@ a {
   }
   .preview-heading {
     margin-bottom: 6px;
-  }
-  .app-header .header-inner .header-tour span {
-    display: none;
   }
   #root .type-chips {
     flex-wrap: nowrap;
@@ -309,27 +214,8 @@ a {
   .workspace-head .record-meta {
     line-height: 1.6;
   }
-  .header-inner .demo-btn {
-    min-height: 44px;
-  }
 }
 @media (max-width: 395px) {
-  .app-header .header-actions {
-    gap: 3px;
-  }
-  .app-header .shield i {
-    display: none;
-  }
-  .app-header .demo-btn {
-    padding-inline: 9px;
-  }
-  .app-header .brand {
-    font-size: 17.5px;
-  }
-  .app-header .brand img {
-    width: 26px;
-    height: 26px;
-  }
   .chip-set button {
     padding-inline: 7px;
   }
@@ -341,18 +227,6 @@ a {
   }
 }
 @media (max-width: 355px) {
-  .app-header .header-inner nav button {
-    font-size: 10px;
-  }
-  .app-header .demo-btn svg:last-child {
-    display: none;
-  }
-  .app-header .demo-btn {
-    font-size: 11.5px;
-  }
-  .app-header .header-actions {
-    gap: 0;
-  }
   #root .phase-row {
     grid-template-columns: 98px minmax(12px, 1fr) minmax(50px, auto) 42px;
   }
@@ -440,25 +314,11 @@ a {
     padding-inline: var(--inset-x);
     padding-bottom: var(--inset-bottom);
   }
-  .app-header .header-inner {
-    padding-top: 6px;
-  }
-  .app-header .header-inner nav {
-    gap: 3vw;
-    justify-content: space-evenly;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #root button:active {
     scale: 1;
     transform: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .app-header .header-inner nav {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: #17191d;
   }
 }
 @keyframes raise-inspector {
@@ -531,12 +391,6 @@ a {
   .workspace-head .record-title h1 {
     font-size: 17px;
   }
-  .welcome .welcome-actions button {
-    font-size: 12px;
-  }
-  .welcome-actions .tour-btn {
-    gap: 5px;
-  }
 }
 @media (max-width: 408px) {
   .workspace-head .file-icon {
@@ -544,13 +398,6 @@ a {
   }
 }
 @media (max-width: 370px) {
-  .welcome .welcome-actions button {
-    font-size: 11px;
-    gap: 4px;
-  }
-  .welcome .welcome-actions button svg {
-    display: none;
-  }
 }
 
 .site-footer .offline-dialog {

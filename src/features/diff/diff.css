@@ -43,18 +43,18 @@
 .diff-slot {
   padding-right: 14px;
   min-width: 0;
-  background: #171d24;
-  border: 1px dashed #385471;
-  border-radius: 12px;
+  background: #212121;
+  border: 1px dashed #585858;
+  border-radius: 20px;
   gap: 0;
 }
 .diff-slot.loaded {
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  border: 1px solid transparent;
 }
 .diff-slot:hover,
 .diff-slot.hovered {
-  border-color: #639dde;
+  border-color: #aaa;
 }
 .diff-slot.target {
   --slot-color: var(--color-teal);
@@ -205,9 +205,9 @@
   text-align: left;
 }
 .pair-head {
-  background: #202228;
+  background: #262626;
   border-top: 1px solid var(--color-line);
-  color: #a6a9bf;
+  color: #bbb;
   font-size: 11.5px;
 }
 .pair-row {
@@ -216,7 +216,7 @@
 }
 .pair-row:hover,
 .pair-row[aria-expanded='true'] {
-  background: #22252b;
+  background: #2c2c2c;
 }
 .pair-kind {
   font-weight: 510;
@@ -275,7 +275,7 @@
 }
 .confidence {
   color: var(--color-secondary);
-  background: #262734;
+  background: #333;
   padding: 4px 7px;
   font-size: 11px;
   width: fit-content;
@@ -283,8 +283,8 @@
   text-transform: capitalize;
 }
 .confidence.normalized {
-  color: #88c2ff;
-  background: #1b344c;
+  color: #eee;
+  background: #383838;
 }
 .confidence.heuristic {
   color: var(--color-warn);
@@ -298,7 +298,7 @@
 .pair-bars > span {
   display: flex;
   overflow: hidden;
-  background: #272936;
+  background: #383838;
   border-radius: 3px;
   height: 7px;
 }
@@ -310,7 +310,7 @@
   grid-template-columns: 1fr 1.14fr;
   gap: 40px;
   padding: 19px 25px;
-  background: #141619;
+  background: #171717;
   border-top: 1px solid var(--color-line);
 }
 .request-pair {
@@ -326,7 +326,7 @@
 }
 .request-pair > div span {
   font: 12px/1.6 var(--font-mono);
-  color: #b6b7ca;
+  color: #bbb;
   overflow-wrap: anywhere;
 }
 .request-pair p {
@@ -369,7 +369,7 @@
   font-size: 12px;
   color: var(--color-muted);
 }
-@media (max-width: 1120px) {
+@media (max-width: 1220px) {
   .slot-size {
     display: none;
   }
@@ -538,7 +538,7 @@
   display: flex;
   gap: 9px;
   align-items: center;
-  background: #241c29;
+  background: #2a2022;
   border-top: 1px solid #382633;
   padding: 10px 20px;
   color: #e5cdd9;

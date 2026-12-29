@@ -3,7 +3,7 @@ import { OfflineAccess } from './OfflineAccess'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useShowcase } from './useShowcase'
 import { Shortcuts } from './Shortcuts'
-import { demos } from '../features/demo/presets'
+import { demos, type DemoPreset } from '../features/demo/presets'
 import { LockKeyhole, ArrowUpRight, Keyboard } from 'lucide-react'
 import { AppHeader } from './AppHeader'
 import { Welcome } from './Welcome'
@@ -38,8 +38,8 @@ export function App() {
   const intake = useImport()
   const browse = () => fileInput.current?.click()
   const guide = useShowcase(intake)
-  async function openSample(id?: string) {
-    if (await intake.loadDemo(demos[0])) {
+  async function openSample(demo: DemoPreset, id?: string) {
+    if (await intake.loadDemo(demo)) {
       const state = useWorkspace.getState()
       if (id) state.inspect(id)
       else state.navigate('waterfall')
@@ -69,7 +69,7 @@ export function App() {
   useEffect(() => {
     const handle = window.setTimeout(() => launch(), 0)
     const shortcuts = (event: KeyboardEvent) => {
-      if (document.querySelector('dialog[open]')) return
+      if (document.querySelector('dialog[open], .app-shell[data-open]')) return
       if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'o') {
         event.preventDefault()
         fileInput.current?.click()
@@ -113,144 +113,152 @@ export function App() {
         onToggle={toggle}
         onDemo={() => setDemosOpen(true)}
         onTour={guide.tour ? () => guide.go(1) : guide.start}
-      />
-      <main
-        className={hover ? 'dragging' : ''}
-        onDragOver={(e) => {
-          e.preventDefault()
-          if (tab !== 'diff' && e.dataTransfer.types.includes('Files')) setHover(true)
-        }}
-        onDragLeave={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(false)
-        }}
-        onDrop={(e) => {
-          e.preventDefault()
-          setHover(false)
-          if (e.dataTransfer.files.length > 1)
-            intake.setError('Please drop one recording at a time.')
-          else if (e.dataTransfer.files[0]) intake.loadFile(e.dataTransfer.files[0])
-        }}
+        onShortcuts={() => setHelp(true)}
+        onGuide={() => setShowGuide(true)}
+        onBrowse={browse}
       >
-        <input
-          ref={fileInput}
-          type="file"
-          hidden
-          aria-label={tr('Import recording')}
-          accept=".har,.json,application/json,application/octet-stream"
-          onChange={(e) => {
-            if (e.target.files?.[0]) intake.loadFile(e.target.files[0])
-            e.target.value = ''
+        <main
+          className={hover ? 'dragging' : ''}
+          onDragOver={(e) => {
+            e.preventDefault()
+            if (tab !== 'diff' && e.dataTransfer.types.includes('Files')) setHover(true)
           }}
-        />
-        <ImportStatus
-          progress={intake.progress}
-          error={intake.error}
-          onCancel={intake.cancel}
-          onDismiss={() => intake.setError('')}
-        />
-        {demosOpen && (
-          <Dialog title={tr('Load a demo')} onClose={() => setDemosOpen(false)}>
-            <p className="subtle mt-2 mb-5">
-              {tr('Try a synthetic recording using the same local parser as your files.')}
-            </p>
-            <DemoList
-              compact
-              onSelect={(demo) => {
-                setDemosOpen(false)
-                intake.loadDemo(demo)
-              }}
-            />
-          </Dialog>
-        )}
-        <Suspense
-          fallback={
-            <div className="empty-message" role="status">
-              {tr('Opening workspace…')}
-            </div>
-          }
-        >
-          {tab === 'diff' ? (
-            <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
-          ) : dataset ? (
-            <div className="workspace">
-              <Workspace dataset={dataset} onBrowse={browse} />
-            </div>
-          ) : (
-            <Welcome
-              tab={tab}
-              onTour={guide.start}
-              onGuide={() => setShowGuide(true)}
-              onOpen={openSample}
-              onCompare={intake.compareDemo}
-              onBrowse={browse}
-            >
-              <DemoList onSelect={intake.loadDemo} />
-            </Welcome>
-          )}
-        </Suspense>
-        <div className={dataset || tab === 'diff' ? 'workspace' : 'welcome'}>
-          <Sessions onRestore={intake.restore} onError={intake.setError} />
-        </div>
-      </main>
-      {guide.tour && (
-        <Suspense fallback={null}>
-          <Showcase tour={guide.tour} go={guide.go} exit={guide.exit} stress={guide.stress} />
-        </Suspense>
-      )}
-      {help && (
-        <Shortcuts
-          close={() => setHelp(false)}
-          openGuide={() => {
-            setHelp(false)
-            setShowGuide(true)
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(false)
           }}
-        />
-      )}
-      {showGuide && (
-        <Suspense
-          fallback={
-            <Dialog title={tr('Opening guide…')} onClose={() => setShowGuide(false)}>
-              {null}
-            </Dialog>
-          }
+          onDrop={(e) => {
+            e.preventDefault()
+            setHover(false)
+            if (e.dataTransfer.files.length > 1)
+              intake.setError('Please drop one recording at a time.')
+            else if (e.dataTransfer.files[0]) intake.loadFile(e.dataTransfer.files[0])
+          }}
         >
-          <ImportGuide
-            onClose={() => setShowGuide(false)}
-            onFile={(file) => intake.loadFile(file, 'overview')}
+          <input
+            ref={fileInput}
+            type="file"
+            hidden
+            aria-label={tr('Import recording')}
+            accept=".har,.json,application/json,application/octet-stream"
+            onChange={(e) => {
+              if (e.target.files?.[0]) intake.loadFile(e.target.files[0])
+              e.target.value = ''
+            }}
           />
-        </Suspense>
-      )}
-      <footer className="site-footer">
-        <span>
-          <LockKeyhole size={14} /> {tr('Your data stays on this device')}
-        </span>
-        <div className="footer-tools">
-          <label
-            title={tr(
-              'Keep up to five masked snapshots of imported files in this browser. Demo recordings are never saved.',
+          <ImportStatus
+            progress={intake.progress}
+            error={intake.error}
+            onCancel={intake.cancel}
+            onDismiss={() => intake.setError('')}
+          />
+          {demosOpen && (
+            <Dialog title={tr('Load a demo')} onClose={() => setDemosOpen(false)}>
+              <p className="subtle mt-2 mb-5">
+                {tr('Try a synthetic recording using the same local parser as your files.')}
+              </p>
+              <DemoList
+                compact
+                onSelect={(demo) => {
+                  setDemosOpen(false)
+                  intake.loadDemo(demo)
+                }}
+              />
+            </Dialog>
+          )}
+          <Suspense
+            fallback={
+              <div className="empty-message" role="status">
+                {tr('Opening workspace…')}
+              </div>
+            }
+          >
+            {tab === 'diff' ? (
+              <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
+            ) : dataset ? (
+              <div className="workspace">
+                <Workspace dataset={dataset} onBrowse={browse} />
+              </div>
+            ) : (
+              <Welcome
+                tab={tab}
+                onTour={guide.start}
+                onGuide={() => setShowGuide(true)}
+                onOpen={openSample}
+                onCompare={intake.compareDemo}
+                onBrowse={browse}
+              >
+                <DemoList onSelect={intake.loadDemo} />
+              </Welcome>
             )}
+          </Suspense>
+          <div className={dataset || tab === 'diff' ? 'workspace' : 'welcome'}>
+            <Sessions onRestore={intake.restore} onError={intake.setError} />
+          </div>
+        </main>
+        {guide.tour && (
+          <Suspense fallback={null}>
+            <Showcase tour={guide.tour} go={guide.go} exit={guide.exit} stress={guide.stress} />
+          </Suspense>
+        )}
+        {help && (
+          <Shortcuts
+            close={() => setHelp(false)}
+            openGuide={() => {
+              setHelp(false)
+              setShowGuide(true)
+            }}
+          />
+        )}
+        {showGuide && (
+          <Suspense
+            fallback={
+              <Dialog title={tr('Opening guide…')} onClose={() => setShowGuide(false)}>
+                {null}
+              </Dialog>
+            }
           >
-            <input
-              type="checkbox"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-            />{' '}
-            {tr('Save masked history')}
-          </label>
-          {import.meta.env.PROD && import.meta.env.MODE !== 'standalone' && <OfflineAccess />}
-          <button
-            title={tr('Keyboard shortcuts (?)')}
-            aria-label={tr('Keyboard shortcuts')}
-            onClick={() => setHelp(true)}
-          >
-            <Keyboard size={16} />
-            {tr('Shortcuts')}
-          </button>
-          <a href="https://github.com/lixiaonan354-lang/har-lens" target="_blank" rel="noreferrer">
-            GitHub <ArrowUpRight size={14} />
-          </a>
-        </div>
-      </footer>
+            <ImportGuide
+              onClose={() => setShowGuide(false)}
+              onFile={(file) => intake.loadFile(file, 'overview')}
+            />
+          </Suspense>
+        )}
+        <footer className="site-footer">
+          <span>
+            <LockKeyhole size={14} /> {tr('Your data stays on this device')}
+          </span>
+          <div className="footer-tools">
+            <label
+              title={tr(
+                'Keep up to five masked snapshots of imported files in this browser. Demo recordings are never saved.',
+              )}
+            >
+              <input
+                type="checkbox"
+                checked={remember}
+                onChange={(e) => setRemember(e.target.checked)}
+              />{' '}
+              {tr('Save masked history')}
+            </label>
+            {import.meta.env.PROD && import.meta.env.MODE !== 'standalone' && <OfflineAccess />}
+            <button
+              title={tr('Keyboard shortcuts (?)')}
+              aria-label={tr('Keyboard shortcuts')}
+              onClick={() => setHelp(true)}
+            >
+              <Keyboard size={16} />
+              {tr('Shortcuts')}
+            </button>
+            <a
+              href="https://github.com/lixiaonan354-lang/har-lens"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub <ArrowUpRight size={14} />
+            </a>
+          </div>
+        </footer>
+      </AppHeader>
     </>
   )
 }

@@ -41,7 +41,7 @@ function Health({ report, projection }: { report: Diagnostics; projection: Proje
     <section className="panel health">
       <div className="score-meter">
         <svg viewBox="0 0 126 126" aria-hidden="true">
-          <circle cx={63} cy={63} r={55} fill="none" stroke="#2d2d3a" strokeWidth={9} />
+          <circle cx={63} cy={63} r={55} fill="none" stroke="#363636" strokeWidth={9} />
           {report.score !== 0 && (
             <circle
               cx={63}

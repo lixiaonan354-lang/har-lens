@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, Download, FolderOpen, Info, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ChevronDown, Download, Plus, Info, ShieldCheck } from 'lucide-react'
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 import { useTranslate } from '../../i18n/useLocale'
 import { Dialog } from '../../shared/Dialog'
@@ -32,6 +32,7 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
   )
   const [capture, setCapture] = useState(() => device === 'Windows' || device === 'Mac')
   const [index, setIndex] = useState(0)
+  const [direction, setDirection] = useState(1)
   const [practice, setPractice] = useState(false)
   const steps = capture ? captureSteps : openSteps
   const step = steps[index]!
@@ -39,6 +40,7 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
   const current = lesson(step, browser, device, t)
   const picker = useRef<HTMLInputElement>(null)
   const scroll = useRef<HTMLDivElement>(null)
+  const finger = useRef<{ x: number; y: number } | null>(null)
   const last = step === 'open'
   const TipIcon = last || step === 'export' ? ShieldCheck : Info
   useLayoutEffect(() => {
@@ -46,136 +48,174 @@ export default function ImportGuide({ onClose, onFile }: GuideProps) {
   }, [step])
   function start(needFile: boolean) {
     setCapture(needFile)
+    setDirection(needFile ? -1 : 1)
     setIndex(0)
   }
-
+  function move(by: number) {
+    if (index + by < 0 || index + by >= steps.length) return
+    setDirection(by)
+    setIndex(index + by)
+  }
+  const progress = t(
+    'Step ' + (index + 1) + ' of ' + steps.length,
+    '第 ' + (index + 1) + ' / ' + steps.length + ' 步',
+  )
   return (
     <Dialog
       title={t('Your first HAR', '新手图解')}
       className="import-guide"
       onClose={onClose}
       tools={<LanguagePicker />}
+      onKeyDown={(e) => {
+        if (!(e.target instanceof Element) || e.target.closest('dialog') !== e.currentTarget) return
+        if (e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          move(e.key === 'ArrowRight' ? 1 : -1)
+        }
+      }}
     >
-      <div className="guide-scroll" ref={scroll}>
-        <p className={index === 0 ? 'guide-intro' : 'guide-intro next-step'}>
-          {t(
-            'A HAR is a file that lists what a webpage loaded and how long each request took.',
-            'HAR 是网页的网络请求清单，记录加载了哪些内容、各用了多久。',
+      <div className="guide-content">
+        <div className="guide-scroll" ref={scroll}>
+          <div className="guide-paths" role="group" aria-label={t('Starting point', '学习起点')}>
+            <button aria-pressed={capture} onClick={() => start(true)}>
+              {t('I need a HAR', '还没有文件')}
+            </button>
+            <button aria-pressed={!capture} onClick={() => start(false)}>
+              {t('I have a file', '已有文件')}
+            </button>
+          </div>
+          <div className="guide-progress">
+            <span>{progress}</span>
+            {!last && (
+              <div className="lesson-picker">
+                <select
+                  value={recording ? browser : device}
+                  aria-label={recording ? t('Desktop browser', '电脑浏览器') : t('Device', '设备')}
+                  onChange={(e) => {
+                    const value = e.target.value
+                    if (recording) {
+                      setBrowser(browsers.find((b) => b === value) ?? browsers[0])
+                      if (value === 'Safari (Mac)' && device === 'Windows') setDevice('Mac')
+                    } else setDevice(devices.find((d) => d === value) ?? devices[0])
+                  }}
+                >
+                  {(recording ? browsers : devices).map((b) => (
+                    <option key={b}>{b}</option>
+                  ))}
+                </select>
+                <ChevronDown size={15} />
+              </div>
+            )}
+          </div>
+          <div
+            className="guide-page"
+            key={step}
+            data-direction={direction > 0 ? 'forward' : 'back'}
+            onTouchStart={(e) => {
+              const f = e.touches[0]
+              finger.current = f && e.touches.length === 1 ? { x: f.clientX, y: f.clientY } : null
+            }}
+            onTouchCancel={() => {
+              finger.current = null
+            }}
+            onTouchEnd={(e) => {
+              const end = e.changedTouches[0],
+                a = finger.current
+              finger.current = null
+              if (!end || !a || e.touches.length > 0) return
+              const dx = end.clientX - a.x
+              if (Math.abs(dx) > Math.max(46, 1.7 * Math.abs(end.clientY - a.y)))
+                move(dx < 0 ? 1 : -1)
+            }}
+          >
+            <Figure
+              step={step}
+              browser={browser}
+              device={device}
+              t={t}
+              description={current.figure}
+            />
+            <div role="status" aria-atomic="true">
+              <h3>{current.title}</h3>
+              <p>
+                {index === 0 && !practice && (
+                  <>
+                    {t(
+                      'A HAR lists what a page loaded and how long it took. ',
+                      'HAR 是网页的网络请求清单。',
+                    )}
+                  </>
+                )}
+                {current.instruction}
+              </p>
+              <p className="guide-tip">
+                <TipIcon size={16} />
+                {current.tip}
+              </p>
+            </div>
+          </div>
+          <button
+            className="guide-download text-btn"
+            onClick={() => {
+              download(practiceName, practiceArchive())
+              setPractice(true)
+              start(false)
+            }}
+          >
+            <Download size={16} />
+            {practice
+              ? t('Download the practice HAR again', '重新下载练习文件')
+              : t('Download a practice HAR', '下载练习文件')}
+            <span>· {t('6 requests', '6 条请求')}</span>
+          </button>
+          {practice && step === 'find' && (
+            <p className="guide-downloaded" role="status">
+              {t('Look for ', '请查找 ')}
+              <strong>{practiceName}</strong>
+            </p>
           )}
-        </p>
-        <div className="guide-paths" role="group" aria-label={t('Starting point', '学习起点')}>
-          <button aria-pressed={capture} onClick={() => start(true)}>
-            {t('I need a HAR', '还没有文件')}
-          </button>
-          <button aria-pressed={!capture} onClick={() => start(false)}>
-            {t('I have a file', '已有文件')}
-          </button>
         </div>
-        <div className="guide-progress">
-          <div aria-hidden="true">
-            {steps.map((s, i) => (
-              <i key={s} className={i <= index ? 'filled' : ''} />
+        <div className="guide-actions">
+          <button
+            className="lesson-back"
+            aria-label={tr('Back')}
+            title={tr('Back')}
+            disabled={index === 0}
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft size={19} />
+          </button>
+          <div aria-hidden="true" className="guide-dots">
+            {steps.map((s) => (
+              <i key={s} className={s === step ? 'current' : ''} />
             ))}
           </div>
-          <span>
-            {t(
-              'Step ' + (index + 1) + ' of ' + steps.length,
-              '第 ' + (index + 1) + ' / ' + steps.length + ' 步',
-            )}
-          </span>
-          {!last && (
-            <select
-              value={recording ? browser : device}
-              aria-label={recording ? t('Desktop browser', '电脑浏览器') : t('Device', '设备')}
-              onChange={(e) => {
-                const value = e.target.value
-                if (recording) {
-                  setBrowser(browsers.find((b) => b === value) ?? browsers[0])
-                  if (value === 'Safari (Mac)' && device === 'Windows') setDevice('Mac')
-                } else setDevice(devices.find((d) => d === value) ?? devices[0])
-              }}
-            >
-              {(recording ? browsers : devices).map((b) => (
-                <option key={b}>{b}</option>
-              ))}
-            </select>
+          {last ? (
+            <button className="btn primary" onClick={() => picker.current?.click()}>
+              <Plus size={18} /> {tr('Browse files')}
+            </button>
+          ) : (
+            <button className="btn primary" onClick={() => move(1)}>
+              {tr('Next')}
+              <ArrowRight size={17} />
+            </button>
           )}
-        </div>
-        <div className="guide-page" key={step}>
-          <Figure
-            step={step}
-            browser={browser}
-            device={device}
-            t={t}
-            description={current.figure}
+          <input
+            ref={picker}
+            type="file"
+            hidden
+            aria-label={tr('Import recording')}
+            accept=".har,.json,application/json,application/octet-stream"
+            onChange={(event) => {
+              const file = event.target.files?.[0]
+              if (file) {
+                onClose()
+                onFile(file)
+              }
+            }}
           />
-          <div role="status" aria-atomic="true">
-            <h3>{current.title}</h3>
-            <p>{current.instruction}</p>
-            <p className="guide-tip">
-              <TipIcon size={15} />
-              {current.tip}
-            </p>
-          </div>
         </div>
-        <button
-          className="guide-download text-btn"
-          onClick={() => {
-            download(practiceName, practiceArchive())
-            setPractice(true)
-            start(false)
-          }}
-        >
-          <Download size={15} />
-          {practice
-            ? t('Download the practice HAR again', '重新下载练习文件')
-            : t('Download a practice HAR', '下载练习文件')}
-          <span>· {t('6 requests', '6 条请求')}</span>
-        </button>
-        {practice && step === 'find' && (
-          <p className="guide-downloaded" role="status">
-            {t('Look for ', '请查找 ')}
-            <strong>{practiceName}</strong>
-          </p>
-        )}
-      </div>
-      <div className="guide-actions">
-        <button
-          className="text-btn"
-          disabled={index === 0}
-          onClick={() => setIndex((i) => Math.max(0, i - 1))}
-        >
-          <ArrowLeft size={15} />
-          {tr('Back')}
-        </button>
-        {last ? (
-          <button className="btn primary" onClick={() => picker.current?.click()}>
-            <FolderOpen size={16} />
-            {tr('Browse files')}
-          </button>
-        ) : (
-          <button
-            className="btn primary"
-            onClick={() => setIndex((i) => Math.min(steps.length - 1, i + 1))}
-          >
-            {tr('Next')}
-            <ArrowRight size={15} />
-          </button>
-        )}
-        <input
-          ref={picker}
-          type="file"
-          hidden
-          aria-label={tr('Import recording')}
-          accept=".har,.json,application/json,application/octet-stream"
-          onChange={(event) => {
-            const file = event.target.files?.[0]
-            if (file) {
-              onClose()
-              onFile(file)
-            }
-          }}
-        />
       </div>
     </Dialog>
   )

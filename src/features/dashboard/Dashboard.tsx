@@ -72,7 +72,7 @@ function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: No
       {metrics.map(({ icon: Icon, label, value, detail, tone }) => (
         <div className="panel metric" key={label}>
           <div className="metric-label">
-            <Icon size={16} color={tone} />
+            <Icon size={16} color={label === 'HTTP errors' ? tone : 'currentColor'} />
             {tr.label(label)}
           </div>
           <strong style={label === 'HTTP errors' ? { color: tone } : undefined}>{value}</strong>

@@ -24,9 +24,16 @@ test('runs the single HTML file with no network or external assets', async ({
   await page.goto(file)
   await expect(page.locator('.tour-btn')).toBeVisible()
   await expect(button(page, 'Offline access')).toHaveCount(0)
-  await expect
-    .poll(() => page.locator('.brand img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
-    .toBeGreaterThan(0)
+  const icon = page.locator('link[rel="icon"]')
+  await expect(icon).toHaveAttribute('href', /^data:image\/svg\+xml;base64,/)
+  expect(
+    await icon.evaluate(async (node) => {
+      const img = new Image()
+      img.src = (node as HTMLLinkElement).href
+      await img.decode()
+      return img.naturalWidth
+    }),
+  ).toBeGreaterThan(0)
   await page.locator('.demo-card.stress').click()
   await button(page, 'Waterfall').click()
   await expect(page.locator('.map-heading')).toContainText('10,000')

@@ -37,7 +37,7 @@ export function ResourceChart({ summary: s }: { summary: HarDatasetSummary }) {
       <div className="resource-body">
         <div className="donut">
           <svg viewBox="0 0 120 120" aria-hidden="true">
-            <circle cx="60" cy="60" r="51" stroke="#292a38" fill="none" strokeWidth="12" />
+            <circle cx="60" cy="60" r="51" stroke="#393939" fill="none" strokeWidth="12" />
             {segments.map((b) => (
               <circle
                 key={b.key}

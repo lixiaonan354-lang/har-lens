@@ -1,7 +1,7 @@
 /* A dark base stays legible when blur is unavailable or transparency is disabled. */
 :root {
-  --floating-surface: #1c2026;
-  --floating-edge: #404750;
+  --floating-surface: #262626;
+  --floating-edge: #3d3d3d;
   --floating-shadow: 0 18px 52px #02050c66;
   --floating-blur: none;
 }
@@ -9,10 +9,10 @@
   @media not all and (prefers-reduced-transparency: reduce) {
     :root {
       --floating-surface:
-        linear-gradient(124deg, #c6e2ff12, transparent 38%, #47719d06 76%, #ddeeff0d), #161d26c9;
-      --floating-edge: #a8c4df42;
-      --floating-shadow: inset 0 1px 0 #ebf5ff27, inset 1px 0 0 #fff1, 0 18px 56px #02050c80;
-      --floating-blur: saturate(153%) blur(18px);
+        linear-gradient(124deg, #ffffff14, transparent 38%, #adacaa04 76%, #f8f8f80b), #222222d9;
+      --floating-edge: #eeeeee28;
+      --floating-shadow: inset 0 1px 0 #ffffff1c, inset 1px 0 0 #fff1, 0 18px 56px #00000066;
+      --floating-blur: saturate(135%) blur(25px);
     }
   }
 }
@@ -32,7 +32,7 @@ body
   backdrop-filter: var(--floating-blur);
 }
 body .modal::backdrop {
-  background: #01050a87;
+  background: #0007;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -46,13 +46,13 @@ body .modal[open] {
   }
 }
 body .waterfall .inspector-top {
-  background: #1d232cf5;
+  background: #252525ef;
   box-shadow: inset 0 1px 0 #ffffff0d;
 }
 body .waterfall .inspector.pulling {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: #1b2028;
+  background: #242424;
 }
 .language-trigger {
   display: inline-flex;
@@ -113,8 +113,8 @@ body .language-options button:hover {
   background-color: #e9f3ff0b;
 }
 body .language-options button[aria-pressed='true'] {
-  background-color: #5bafff20;
-  color: #9cd1ff;
+  background-color: #ffffff15;
+  color: #fff;
   box-shadow: inset 0 1px 0 #93c7ff17;
 }
 body .language-options button small {
@@ -169,49 +169,7 @@ html[lang='zh-CN'] .trace-name i {
     font-size: 16px;
   }
 }
-@media (max-width: 720px) {
-  #root .app-header .header-inner nav {
-    background: var(--floating-surface);
-    border-top-color: var(--floating-edge);
-    box-shadow: inset 0 1px 0 #d0eaff0a;
-    -webkit-backdrop-filter: var(--floating-blur);
-    backdrop-filter: var(--floating-blur);
-  }
-  #root .app-header .header-inner nav button[aria-current] {
-    background: linear-gradient(165deg, #84c8ff1e, #78bfff11);
-    box-shadow: inset 0 1px #e6f6ff18;
-  }
-}
 @media (max-width: 461px) {
-  #root .app-header .header-actions {
-    gap: 2px;
-  }
-  #root .app-header .header-actions .shield i,
-  #root .app-header .demo-btn :is(span, svg:last-child) {
-    display: none;
-  }
-  #root .app-header .demo-btn svg:first-child {
-    display: block;
-    width: 17px;
-    height: 17px;
-  }
-  #root .app-header .demo-btn {
-    min-width: 44px;
-    padding: 0;
-    position: relative;
-    box-shadow: none;
-    background: transparent;
-    border-color: transparent;
-    color: var(--color-accent);
-  }
-  #root .app-header .demo-btn::before {
-    position: absolute;
-    inset: 5px;
-    content: '';
-    background: #479ff622;
-    border: 1px solid #7dc1ff27;
-    border-radius: 11px;
-  }
   body .language-dialog {
     margin: auto auto max(10px, var(--inset-bottom));
     max-width: calc(100% - 20px);
@@ -227,22 +185,9 @@ html[lang='zh-CN'] .trace-name i {
     }
   }
 }
-@media (max-width: 335px) {
-  #root .app-header .header-actions {
-    gap: 0;
-  }
-  #root .header-inner .brand {
-    font-size: 16px;
-    gap: 4px;
-  }
-  #root .brand img {
-    width: 25px;
-    height: 25px;
-  }
-}
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
   :root {
-    --floating-surface: #191d23;
+    --floating-surface: #222222;
     --floating-blur: none;
     --floating-edge: #626b76;
     --floating-shadow: none;
@@ -261,26 +206,9 @@ html[lang='zh-CN'] .trace-name i {
 .inspector-top .language-trigger > span {
   display: none;
 }
-#root .app-header {
-  background-image: linear-gradient(168deg, #b2d6ff06, transparent 64%);
-  box-shadow: inset 0 -1px #a1caff05;
-}
-#root .panel:not(.finding) {
-  background-image: linear-gradient(155deg, #c5dfff06, transparent 115px);
-}
-#root .dropzone {
-  background-image: linear-gradient(134deg, #c0dbff05, transparent 38%);
-}
 @media (max-width: 380px) {
   .waterfall .inspector-top h2 {
     font-size: 13px;
     line-height: 1.3;
-  }
-}
-@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
-  #root .app-header,
-  #root .dropzone,
-  #root .panel:not(.finding) {
-    background-image: none;
   }
 }

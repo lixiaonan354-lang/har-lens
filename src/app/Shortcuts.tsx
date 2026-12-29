@@ -6,6 +6,7 @@ export function Shortcuts({ close, openGuide }: { close: () => void; openGuide: 
 
   const keys = [
     ['?', 'Show keyboard shortcuts'],
+    ['⌘ / Ctrl + K', 'Search tools and requests'],
     ['⌘ / Ctrl + O', 'Open a HAR file'],
     ['/', 'Focus the request search'],
     ['↑ ↓', 'Select a request in Waterfall'],

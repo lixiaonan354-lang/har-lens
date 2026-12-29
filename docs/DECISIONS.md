@@ -79,3 +79,7 @@ Resolve English or Simplified Chinese from the stored preference or the browser 
 ## 013 · CARD-GUIDE — Teach the real file handoff
 
 Split recording and finding into two paths that share the same final steps. The illustrated guide is lazy loaded and creates a six-request HAR using only reserved domains. The final file picker calls the same parser worker as a normal import. The guide opens Overview only on success, so a broken practice attempt leaves a comparison intact. Keep recording instructions, filename, privacy and the success condition legible without relying on the diagram.
+
+## 014 · CARD-VISUAL — Move the workspace, keep the recording in place
+
+Use the same tabs in a pinned desktop rail, a mobile drawer and a floating tab bar. The rail and the content move together using two CSS properties coalesced with requestAnimationFrame. The gesture starts near the left edge and defers to the inspector, timeline, input fields and multi-touch. No per-frame operation scans the dataset. Tab order persists as validated IDs and remains accessible with Alt + Arrow. The command palette searches only domain and pathname and caps visible matches at ten. Animated lesson close-ups end in a readable still that also serves as the reduced-motion view. Neutral surfaces reserve color for the data. Six real rows per sample are prepared at build time so switching a preview does not trigger a large import.

@@ -15,7 +15,7 @@
 | CARD-OFFLINE | H | Offline shell, portable file and import regression checks | Done | beda19eb054a2b80f405911103cdf33b160824f5 | checkpoint/card-offline |
 | CARD-LANGUAGE | H | Language chooser, localized workspace and restrained glass overlays | Done | d5e669eea3f8e94c88c764130b564dce46d24ce4 | checkpoint/card-language |
 | CARD-GUIDE | L | Illustrated first-import walkthrough and safe practice file | Done | 24d0ab592df9c86c9027253a9e174ad702afe0b2 | checkpoint/card-guide |
-| CARD-VISUAL | H | Visual direction, illustrated walkthrough, light and dark materials across tools | Pending | — | checkpoint/card-visual |
+| CARD-VISUAL | H | Visual direction, monochrome surfaces, navigation and illustrated walkthrough | Done | checkpoint/card-visual^{commit} | checkpoint/card-visual |
 | CARD-FINAL | H | Interactive fix tour, E2E, benchmarks and delivery | Pending | — | v1.0.0-showcase |
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.

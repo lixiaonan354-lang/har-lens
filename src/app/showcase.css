@@ -15,7 +15,7 @@
 .tour-spotlight {
   pointer-events: none;
   border-radius: 15px;
-  outline: 2px solid #7cbeff;
+  outline: 2px solid #eeeeee;
   transition: all 0.18s;
   position: fixed;
   box-shadow:
@@ -24,8 +24,8 @@
 }
 .tour-card,
 .tour-stress {
-  background: #1e2127;
-  border: 1px solid #424a57;
+  background: #292929;
+  border: 1px solid #444;
   border-radius: 16px;
   flex-direction: column;
   width: 372px;

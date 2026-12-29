@@ -1,19 +1,35 @@
 import { useTranslate } from '../../i18n/useLocale'
 import { ArrowUpRight } from 'lucide-react'
 import { bytes, categoryColor, categoryShort, duration } from '../../shared/format'
+import { useState } from 'react'
+import { demos, type DemoPreset } from './presets'
 import { summaries } from './metadata'
 
-export function TracePreview({ onOpen }: { onOpen: (id?: string) => void }) {
+export function TracePreview({ onOpen }: { onOpen: (demo: DemoPreset, id?: string) => void }) {
   const tr = useTranslate()
 
-  const { rows } = summaries.slow
-  const timeScale = 5000
+  const [demo, choose] = useState<DemoPreset>(demos[0])
+  const { rows, totalSpanMs } = summaries[demo.id]
+  const seconds = Math.ceil(totalSpanMs / 500) / 10
+  const timeScale = seconds * 5000
   return (
     <section className="trace-preview">
       <div className="preview-heading">
         <h2>{tr('Waterfall preview')}</h2>
-        <span>{tr('Slow E-Commerce v1')}</span>
-        <button className="text-btn" onClick={() => onOpen()}>
+        <div className="trace-select" role="group" aria-label={tr('Sample recordings')}>
+          {demos.map((d, i) => (
+            <button
+              key={d.id}
+              title={tr.label(d.name)}
+              aria-label={tr('Preview {0}', (d.id === 'stress' ? '10k · ' : '') + tr.label(d.name))}
+              aria-pressed={d === demo}
+              onClick={() => choose(d)}
+            >
+              {['v1', 'v2', '10k'][i]}
+            </button>
+          ))}
+        </div>
+        <button className="text-btn" aria-label={tr('Open Waterfall')} onClick={() => onOpen(demo)}>
           {tr('Open Waterfall')} <ArrowUpRight size={15} />
         </button>
       </div>
@@ -24,17 +40,17 @@ export function TracePreview({ onOpen }: { onOpen: (id?: string) => void }) {
           <div className="trace-axis">
             {[0, 1, 2, 3, 4].map((t) => (
               <span key={t}>
-                {t} {tr('s')}
+                {Number((t * seconds).toFixed(1))} {tr('s')}
               </span>
             ))}
           </div>
           <span>{tr('Duration')}</span>
         </div>
-        {rows.map((row) => (
+        {rows.map((row, index) => (
           <button
-            key={row.id}
+            key={index}
             className="trace-record"
-            onClick={() => onOpen(row.id)}
+            onClick={() => onOpen(demo, row.id)}
             title={tr('Inspect {0}', row.name)}
           >
             <span className="trace-name">

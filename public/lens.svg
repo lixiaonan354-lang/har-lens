@@ -1,6 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" fill="none">
-  <g stroke="#72baff" stroke-width="3.5" stroke-linecap="round">
-    <path d="M28 28L36 36"/><circle cx="17.5" cy="17.5" r="14.3"/>
-    <path d="M10 12h7M14 17.5h10M18 23h7" stroke-width="3.1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="base" x2=".35" y2="1">
+      <stop stop-color="#303030"/><stop offset="1" stop-color="#101010"/>
+    </linearGradient>
+    <linearGradient id="ring" x2=".55" y2="1">
+      <stop stop-color="#ffffff"/><stop offset=".6" stop-color="#ececec"/><stop offset="1" stop-color="#bdbdbd"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" fill="url(#base)"/>
+  <g stroke-linecap="round" stroke-width="4.4">
+    <path d="M41 41L49.8 49.8" stroke="#d8d8d8" stroke-width="5.5"/>
+    <circle cx="28.3" cy="28.3" r="16.7" stroke="url(#ring)"/>
+    <path d="M19.2 22h7M22.4 28.5h12.2M30 35h7.4" stroke="#fafafa" stroke-width="3.15"/>
   </g>
 </svg>

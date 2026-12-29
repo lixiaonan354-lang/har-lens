@@ -27,7 +27,7 @@ export function paintTimeline(canvas: HTMLCanvasElement, opts: DrawOptions) {
   if (!ctx) return
   ctx.setTransform(pixelWidth / width, 0, 0, pixelHeight / height, 0, 0)
   ctx.clearRect(0, 0, width, height)
-  ctx.fillStyle = '#313343'
+  ctx.fillStyle = '#353535'
   for (const tick of ticks)
     ctx.fillRect(Math.floor(project(tick, range, width) * dpr) / dpr, 0, 1 / dpr, height)
   const scale = width / (range.end - range.start)
@@ -41,6 +41,15 @@ export function paintTimeline(canvas: HTMLCanvasElement, opts: DrawOptions) {
       ctx.fillRect(Math.max(0, x), y, 1.3, 13)
       continue
     }
+    // Round the outer ends only. Phase boundaries and subpixel requests stay exact.
+    const span = e.durationMs * scale
+    const round = span >= 8 && typeof ctx.roundRect === 'function'
+    if (round) {
+      ctx.save()
+      ctx.beginPath()
+      ctx.roundRect(x, y, span, 13, 3.5)
+      ctx.clip()
+    }
     for (const key of phaseKeys) {
       const size = e.phases[key] * scale
       if (!size) continue
@@ -52,6 +61,7 @@ export function paintTimeline(canvas: HTMLCanvasElement, opts: DrawOptions) {
       x += size
       if (x >= width) break
     }
+    if (round) ctx.restore()
   }
   ctx.setLineDash(dash)
   for (const marker of markers) {

@@ -60,7 +60,7 @@
   border-radius: 8px;
   display: block;
   height: 6px;
-  background: #2b2d3b;
+  background: #383838;
   margin-top: 8px;
 }
 .subscores i {
@@ -145,7 +145,7 @@
   padding: 16px 20px;
 }
 .finding-trigger:hover {
-  background: #22252c;
+  background: #272727;
 }
 .finding-trigger strong {
   font-size: 14px;

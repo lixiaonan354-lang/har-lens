@@ -1,0 +1,122 @@
+import { useEffect, useRef, type CSSProperties, type PointerEvent } from 'react'
+import { useTranslate } from '../i18n/useLocale'
+import type { WorkspaceTab } from './navigation'
+import type { TabOrder } from './useTabOrder'
+
+interface Props {
+  tab: WorkspaceTab
+  order: TabOrder
+  onTab: (tab: WorkspaceTab) => void
+  reorder: (from: number, to: number) => void
+  dock?: boolean
+}
+interface Drag {
+  from: number
+  to: number
+  start: number
+  timer: number
+  held: boolean
+  pitch: number
+  element: HTMLButtonElement
+}
+
+export function WorkspaceTabs({ tab, order, onTab, reorder, dock = false }: Props) {
+  const tr = useTranslate()
+  const ref = useRef<HTMLElement>(null)
+  const drag = useRef<Drag | null>(null)
+  const suppress = useRef(false)
+  const hint = tr('Hold and drag to reorder, or press Alt + ↑ / ↓')
+  useEffect(() => () => window.clearTimeout(drag.current?.timer), [])
+  function begin(e: PointerEvent<HTMLButtonElement>, from: number) {
+    suppress.current = false
+    if (dock || e.button !== 0 || !e.isPrimary || drag.current) return
+    const element = e.currentTarget
+    const pitch = element.offsetHeight + 4
+    element.setPointerCapture?.(e.pointerId)
+    const timer = window.setTimeout(() => {
+      if (!drag.current) return
+      drag.current.held = true
+      element.dataset.held = ''
+      suppress.current = true
+    }, 320)
+    drag.current = { timer, start: e.clientY, held: false, from, to: from, pitch, element }
+  }
+  function move(e: PointerEvent<HTMLButtonElement>) {
+    const d = drag.current
+    if (!d || !e.isPrimary) return
+    const delta = e.clientY - d.start
+    if (!d.held) {
+      if (Math.abs(delta) > 9) {
+        suppress.current = true
+        end(false)
+      }
+      return
+    }
+    const to = Math.max(0, Math.min(order.length - 1, d.from + Math.round(delta / d.pitch)))
+    d.element.style.translate =
+      '0 ' +
+      Math.max(-d.from * d.pitch - 8, Math.min(delta, (order.length - 1 - d.from) * d.pitch + 8)) +
+      'px'
+    if (d.to === to) return
+    d.to = to
+    ref.current?.querySelectorAll('button').forEach((button, i) => {
+      if (i === d.from) return
+      const sign = i > d.from && i <= to ? -1 : i < d.from && i >= to ? 1 : 0
+      button.style.translate = '0 ' + sign * d.pitch + 'px'
+    })
+  }
+  function end(commit: boolean) {
+    const d = drag.current
+    if (!d) return
+    window.clearTimeout(d.timer)
+    drag.current = null
+    if (!d.held) return
+    delete d.element.dataset.held
+    ref.current?.querySelectorAll('button').forEach((el) => {
+      el.style.transition = 'none'
+      el.style.translate = ''
+      requestAnimationFrame(() => el.style.removeProperty('transition'))
+    })
+    if (commit) reorder(d.from, d.to)
+  }
+  return (
+    <nav
+      ref={ref}
+      style={{ '--tab-index': order.findIndex((t) => t.id === tab) } as CSSProperties}
+      className={dock ? 'tab-dock' : 'rail-tabs'}
+      aria-label={tr('Workspace')}
+    >
+      {order.map(({ id, title, icon: Icon }, i) => (
+        <button
+          key={id}
+          type="button"
+          data-reorder={!dock ? '' : undefined}
+          aria-current={tab === id ? 'page' : undefined}
+          title={dock ? undefined : hint}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          onPointerDown={(e) => begin(e, i)}
+          onPointerMove={move}
+          onPointerUp={() => end(true)}
+          onPointerCancel={() => end(false)}
+          onLostPointerCapture={() => end(false)}
+          onKeyDown={(e) => {
+            if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+              e.preventDefault()
+              reorder(i, i + (e.key === 'ArrowUp' ? -1 : 1))
+            }
+          }}
+          onContextMenu={(e) => {
+            if (drag.current) e.preventDefault()
+          }}
+          onClick={(e) => {
+            if (!suppress.current || e.detail === 0) onTab(id)
+            suppress.current = false
+          }}
+        >
+          <Icon size={21} />
+          <span>{tr.label(title)}</span>
+        </button>
+      ))}
+    </nav>
+  )
+}

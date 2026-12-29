@@ -1,5 +1,5 @@
 import { useTranslate } from '../i18n/useLocale'
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode, type KeyboardEventHandler } from 'react'
 import { X } from 'lucide-react'
 
 interface DialogProps {
@@ -8,9 +8,17 @@ interface DialogProps {
   children: ReactNode
   tools?: ReactNode
   className?: string
+  onKeyDown?: KeyboardEventHandler<HTMLDialogElement>
 }
 
-export function Dialog({ title, onClose, children, tools, className = '' }: DialogProps) {
+export function Dialog({
+  title,
+  onClose,
+  children,
+  tools,
+  onKeyDown,
+  className = '',
+}: DialogProps) {
   const tr = useTranslate()
 
   const ref = useRef<HTMLDialogElement>(null)
@@ -25,6 +33,7 @@ export function Dialog({ title, onClose, children, tools, className = '' }: Dial
       ref={ref}
       className={'modal ' + className}
       aria-labelledby={titleId}
+      onKeyDown={onKeyDown}
       onCancel={(event) => {
         event.stopPropagation()
         onClose()

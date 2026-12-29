@@ -76,4 +76,4 @@ Apply restrained glass surfaces to floating panels and navigation. Preserve opaq
 
 CARD-GUIDE [L] adds a compact illustrated beginner guide covering how to obtain a HAR, find an existing recording and open it locally. Provide a safe practice file and touch-friendly steps in both languages. Keep this separate from the four-step analysis tour.
 
-CARD-VISUAL [H] refines the guide and the application as one design. Prioritize clear operation close-ups, thoughtful typography and spacing, legible charts and native-feeling interaction. Preserve import, language, touch, accessibility, reduced-motion and privacy behavior. Verify both screen sizes and appearance modes before the final release.
+CARD-VISUAL [H] refines the guide and the application as one design. Prioritize clear operation close-ups, thoughtful typography and spacing, legible charts and native-feeling interaction. Preserve import, language, touch, accessibility, reduced-motion and privacy behavior. Use the user's Muse reference for a monochrome, sliding sidebar. Verify both screen sizes and reduced motion before the final release.

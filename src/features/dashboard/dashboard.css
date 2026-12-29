@@ -352,3 +352,9 @@ button.dist-row:hover {
     width: 125px;
   }
 }
+
+.resources circle {
+  transition:
+    stroke-dasharray 0.3s var(--spring),
+    stroke-dashoffset 0.3s var(--spring);
+}
