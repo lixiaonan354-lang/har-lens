@@ -99,6 +99,7 @@ function ChooseRequest({ rows, baseline }: Pick<Props, 'rows' | 'baseline'>) {
             {options.map((item) => (
               <button
                 key={item.id}
+                disabled={term !== query}
                 onClick={() => inspect(item.id, baseline.id)}
                 className="compare-option"
                 title={item.domain + item.pathname}

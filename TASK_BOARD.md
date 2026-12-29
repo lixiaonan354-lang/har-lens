@@ -22,8 +22,8 @@
 | CARD-SIDEBAR | H | Interruptible mobile sidebar motion, flicks and touch ownership | Done | 85963b8b6e1fe825f3171126db44b808c9295b99 | checkpoint/card-sidebar |
 | CARD-INSPECTOR | H | Two-height mobile request inspector with a live waterfall | Done | a401507f2d3f76d1d5dbe390ed33f428710bc004 | checkpoint/card-inspector-webkit |
 | CARD-COMPARE | H | Compare two requests within one recording | Done | 72259f8b5cd24f52fb5521e4c1b3ea2d5fef7398 | checkpoint/card-compare |
-| CARD-POLISH | H | Final optimization, verification and delivery | Queued | — | — |
+| CARD-POLISH | H | Final optimization, verification and delivery | Done | pending commit | checkpoint/card-polish |
 
-The original CARD-INSPECTOR checkpoint remains at `7ced76eec23762f4130ab9f8b7998c3b9ca57db0` (`checkpoint/card-inspector`). The table includes the follow-up fix for repeated WebKit drags.
+The 1.1.0 release tag includes the final task board and the CARD-POLISH implementation. The original CARD-INSPECTOR checkpoint remains at `7ced76eec23762f4130ab9f8b7998c3b9ca57db0` (`checkpoint/card-inspector`). The table includes the follow-up fix for repeated WebKit drags.
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.

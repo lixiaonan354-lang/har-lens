@@ -58,12 +58,14 @@ describe('timeline coordinates', () => {
     expect(hitTest(rows, 0, 499, 20, 500, window)).toBeNull()
     expect(hitTest(rows, 0, 90, 240, 500, window)).toBeNull()
   })
-  it('keeps a bounded overscan window at the top, middle, and bottom of 10k rows', () => {
+  it('keeps a fixed canvas height at the top, middle, and bottom of 10k rows', () => {
+    const initial = visibleSlice(0, 480, 10000)
     for (const top of [0, 319, 320, 235780, 10000 * rowHeight - 480]) {
       const { start, end } = visibleSlice(top, 480, 10000)
       expect(start * rowHeight).toBeLessThanOrEqual(top)
       expect(end * rowHeight).toBeGreaterThanOrEqual(top + 480)
       expect(end - start).toBeLessThanOrEqual(36)
+      expect(end - start).toBe(initial.end - initial.start)
       expect(end).toBeLessThanOrEqual(10000)
     }
   })

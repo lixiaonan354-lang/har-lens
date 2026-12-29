@@ -62,6 +62,7 @@ export function App() {
   const dataset = useWorkspace((s) => s.primaryDataset)
   const tab = useWorkspace((s) => s.activeTab)
   const visibleTab = useDeferredValue(tab)
+  const comparing = useWorkspace((s) => s.pinnedEntryId !== null)
   const navigate = useWorkspace((s) => s.navigate)
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
   const toggle = useWorkspace((s) => s.toggleShield)
@@ -71,11 +72,15 @@ export function App() {
   const browse = () => fileInput.current?.click()
   const guide = useShowcase(intake)
   const openSample: OpenSample = async (demo, selection) => {
-    if (await intake.loadDemo(demo)) {
-      const state = useWorkspace.getState()
-      if (selection) state.inspect(selection.id, selection.pinnedId)
-      else state.navigate('waterfall')
-    }
+    // Preview links start in the library. Set their destination before the
+    // worker returns so the deferred tab never mounts an unused dashboard.
+    navigate('waterfall')
+    if ((await intake.loadDemo(demo)) && selection)
+      useWorkspace.getState().inspect(selection.id, selection.pinnedId)
+  }
+  function compareSamples() {
+    navigate('diff')
+    return intake.compareDemo()
   }
   const launch = useEffectEvent(() => {
     const args = new URLSearchParams(window.location.search)
@@ -93,7 +98,7 @@ export function App() {
       return
     }
     if (preset === 'diff') {
-      void intake.compareDemo()
+      void compareSamples()
       return
     }
     const data = demos.find((d) => d.id === preset)
@@ -144,6 +149,8 @@ export function App() {
     <>
       <AppHeader
         tab={tab}
+        showingTour={!!guide.tour && !guide.tour.stress}
+        comparing={comparing && visibleTab === 'waterfall'}
         onTab={navigate}
         shield={shield}
         onToggle={toggle}
@@ -222,7 +229,7 @@ export function App() {
                 onTour={guide.start}
                 onGuide={() => setShowGuide(true)}
                 onOpen={openSample}
-                onCompare={intake.compareDemo}
+                onCompare={compareSamples}
                 onBrowse={browse}
               >
                 <DemoList onSelect={intake.loadDemo} />

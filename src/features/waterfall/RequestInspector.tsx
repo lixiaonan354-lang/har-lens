@@ -1,6 +1,6 @@
 import { LanguagePicker } from '../../i18n/LanguagePicker'
 import { useTranslate } from '../../i18n/useLocale'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   ChevronDown,
   ChevronUp,
@@ -35,9 +35,8 @@ interface Props {
   entry: NormalizedEntry
   baseline?: NormalizedEntry
   rows: NormalizedEntry[]
-  onClose: () => void
-  previous?: () => void
-  next?: () => void
+  previousId?: string
+  nextId?: string
   snapshot: boolean
 }
 
@@ -172,13 +171,12 @@ function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
   )
 }
 
-export function RequestInspector({
+export const RequestInspector = memo(function RequestInspector({
   entry,
   baseline,
   rows,
-  onClose,
-  previous,
-  next,
+  previousId,
+  nextId,
   snapshot,
 }: Props) {
   const tr = useTranslate()
@@ -186,6 +184,7 @@ export function RequestInspector({
   const [detail, setDetail] = useState<Exclude<InspectorTab, 'Compare'>>('Timing')
   const tab = baseline ? 'Compare' : detail
   const inspect = useWorkspace((s) => s.inspect)
+  const onClose = () => inspect(null)
   function selectTab(nextTab: InspectorTab) {
     if (tab === nextTab) return
     if (nextTab === 'Compare') {
@@ -249,8 +248,8 @@ export function RequestInspector({
               className="icon-btn"
               title={tr('Previous request')}
               aria-label={tr('Previous request')}
-              disabled={!previous}
-              onClick={previous}
+              disabled={!previousId}
+              onClick={() => previousId && inspect(previousId, baseline?.id)}
             >
               <ChevronUp />
             </button>
@@ -258,8 +257,8 @@ export function RequestInspector({
               className="icon-btn"
               title={tr('Next request')}
               aria-label={tr('Next request')}
-              disabled={!next}
-              onClick={next}
+              disabled={!nextId}
+              onClick={() => nextId && inspect(nextId, baseline?.id)}
             >
               <ChevronDown />
             </button>
@@ -296,7 +295,15 @@ export function RequestInspector({
               </div>
             </>
           )}
-          <div className="inspector-tabs">
+          <div
+            className="inspector-tabs"
+            style={
+              {
+                '--tab-width': 100 / tabs.length + '%',
+                '--tab-offset': tabs.indexOf(tab) * 100 + '%',
+              } as CSSProperties
+            }
+          >
             {tabs.map((t) => (
               <button key={t} aria-pressed={tab === t} onClick={() => selectTab(t)}>
                 {tr(t)}
@@ -336,4 +343,4 @@ export function RequestInspector({
       </aside>
     </>
   )
-}
+})

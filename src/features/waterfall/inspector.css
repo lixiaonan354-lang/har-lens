@@ -73,25 +73,25 @@
   .waterfall .inspector-tabs button {
     flex: 1;
   }
-  body:has(.tour-layer) .inspector {
+  .stage[data-tour] .inspector {
     height: 100dvh;
     max-height: 100dvh;
     border-radius: 0;
     animation: none;
   }
-  body:has(.tour-layer) .inspector-scrim {
+  .stage[data-tour] .inspector-scrim {
     display: none;
   }
   @media (min-height: 510px) {
     /* Leave the original table in the document. Its slot keeps the underlying
        workspace at the same scroll position when the inspector closes. */
-    body:not(:has(.tour-layer)) .stage:has(.inspector) {
+    .stage:not([data-tour]):has(.inspector) {
       visibility: hidden;
       dialog[open] {
         visibility: visible;
       }
     }
-    body:not(:has(.tour-layer)) #root .waterfall:has(> .inspector) {
+    #root .stage:not([data-tour]) .waterfall[data-inspecting] {
       --caption-height: 52px;
       --row-space: calc(100dvh - var(--inset-top) - var(--caption-height) - 44px);
       --list-target: calc(var(--row-space) - clamp(330px, 46dvh, 510px) - var(--inset-bottom));
@@ -247,20 +247,12 @@
         position: absolute;
         bottom: 0;
         left: 0;
-        width: 25%;
+        width: var(--tab-width);
+        transform: translateX(var(--tab-offset));
         height: 2px;
         border-radius: 2px;
         background: currentColor;
         transition: transform 0.28s var(--spring);
-      }
-      .inspector-tabs:has(:nth-child(2)[aria-pressed='true'])::after {
-        transform: translateX(100%);
-      }
-      .inspector-tabs:has(:nth-child(3)[aria-pressed='true'])::after {
-        transform: translateX(200%);
-      }
-      .inspector-tabs:has(:last-child[aria-pressed='true'])::after {
-        transform: translateX(300%);
       }
       .timing-breakdown {
         display: grid;

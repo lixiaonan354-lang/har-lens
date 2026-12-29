@@ -16,113 +16,157 @@
   },
   "frames": 180,
   "stride": 84,
+  "phone": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 2,
+    "actions": 50,
+    "warmups": 5
+  },
   "warmups": 1,
   "runs": [
     {
       "requests": 10000,
       "inputBytes": 8742987,
-      "parseMs": 341.9,
-      "clickToOverviewMs": 930,
-      "retainedMainHeapMiB": 11.44,
-      "fps": 60,
+      "parseMs": 541.4,
+      "clickToOverviewMs": 1406.3,
+      "retainedMainHeapMiB": 11.75,
+      "fps": 58.38,
       "p95FrameMs": 16.8,
-      "framesOver25ms": 0,
-      "canvasPaints": 42,
-      "p95CanvasMs": 1.1,
+      "framesOver25ms": 3,
+      "canvasPaints": 41,
+      "p95CanvasMs": 3.3,
       "maxNodes": 35,
-      "uncovered": 0
+      "uncovered": 0,
+      "changeMedianMs": 4.9,
+      "changeP95Ms": 9.6,
+      "swapMedianMs": 12.2,
+      "swapP95Ms": 17
     },
     {
       "requests": 10000,
       "inputBytes": 8742987,
-      "parseMs": 764,
-      "clickToOverviewMs": 1375.4,
-      "retainedMainHeapMiB": 11.45,
+      "parseMs": 732.2,
+      "clickToOverviewMs": 1618.1,
+      "retainedMainHeapMiB": 11.75,
       "fps": 60,
       "p95FrameMs": 16.7,
       "framesOver25ms": 0,
-      "canvasPaints": 42,
-      "p95CanvasMs": 0.6,
+      "canvasPaints": 41,
+      "p95CanvasMs": 2.9,
       "maxNodes": 35,
-      "uncovered": 0
+      "uncovered": 0,
+      "changeMedianMs": 5.4,
+      "changeP95Ms": 12.6,
+      "swapMedianMs": 20.6,
+      "swapP95Ms": 26.3
     },
     {
       "requests": 10000,
       "inputBytes": 8742987,
-      "parseMs": 322.6,
-      "clickToOverviewMs": 783.9,
-      "retainedMainHeapMiB": 11.44,
-      "fps": 60,
-      "p95FrameMs": 16.7,
-      "framesOver25ms": 0,
-      "canvasPaints": 42,
-      "p95CanvasMs": 1.8,
-      "maxNodes": 35,
-      "uncovered": 0
-    },
-    {
-      "requests": 10000,
-      "inputBytes": 8742987,
-      "parseMs": 690.2,
-      "clickToOverviewMs": 1247.4,
-      "retainedMainHeapMiB": 11.45,
-      "fps": 59.67,
+      "parseMs": 385,
+      "clickToOverviewMs": 1219,
+      "retainedMainHeapMiB": 11.74,
+      "fps": 58.38,
       "p95FrameMs": 16.8,
-      "framesOver25ms": 1,
-      "canvasPaints": 42,
-      "p95CanvasMs": 0.5,
+      "framesOver25ms": 3,
+      "canvasPaints": 41,
+      "p95CanvasMs": 1.7,
       "maxNodes": 35,
-      "uncovered": 0
+      "uncovered": 0,
+      "changeMedianMs": 5.8,
+      "changeP95Ms": 20.5,
+      "swapMedianMs": 20.4,
+      "swapP95Ms": 41.2
     },
     {
       "requests": 10000,
       "inputBytes": 8742987,
-      "parseMs": 801.5,
-      "clickToOverviewMs": 1553.4,
-      "retainedMainHeapMiB": 11.45,
+      "parseMs": 556.8,
+      "clickToOverviewMs": 1363.1,
+      "retainedMainHeapMiB": 11.75,
+      "fps": 57.76,
+      "p95FrameMs": 16.8,
+      "framesOver25ms": 4,
+      "canvasPaints": 41,
+      "p95CanvasMs": 0.7,
+      "maxNodes": 35,
+      "uncovered": 0,
+      "changeMedianMs": 5.9,
+      "changeP95Ms": 19.5,
+      "swapMedianMs": 26.8,
+      "swapP95Ms": 35.5
+    },
+    {
+      "requests": 10000,
+      "inputBytes": 8742987,
+      "parseMs": 582,
+      "clickToOverviewMs": 1441.5,
+      "retainedMainHeapMiB": 11.75,
       "fps": 60,
       "p95FrameMs": 16.7,
       "framesOver25ms": 0,
-      "canvasPaints": 42,
-      "p95CanvasMs": 2.4,
+      "canvasPaints": 41,
+      "p95CanvasMs": 1.5,
       "maxNodes": 35,
-      "uncovered": 0
+      "uncovered": 0,
+      "changeMedianMs": 5,
+      "changeP95Ms": 23.5,
+      "swapMedianMs": 22.4,
+      "swapP95Ms": 65.8
     }
   ],
   "medians": {
     "requests": 10000,
     "inputBytes": 8742987,
-    "parseMs": 690.2,
-    "clickToOverviewMs": 1247.4,
-    "retainedMainHeapMiB": 11.45,
-    "fps": 60,
-    "p95FrameMs": 16.7,
-    "framesOver25ms": 0,
-    "canvasPaints": 42,
-    "p95CanvasMs": 1.1,
+    "parseMs": 556.8,
+    "clickToOverviewMs": 1406.3,
+    "retainedMainHeapMiB": 11.75,
+    "fps": 58.38,
+    "p95FrameMs": 16.8,
+    "framesOver25ms": 3,
+    "canvasPaints": 41,
+    "p95CanvasMs": 1.7,
     "maxNodes": 35,
-    "uncovered": 0
+    "uncovered": 0,
+    "changeMedianMs": 5.4,
+    "changeP95Ms": 19.5,
+    "swapMedianMs": 20.6,
+    "swapP95Ms": 35.5
+  },
+  "highlights": {
+    "warmups": 5,
+    "fullSortMs": [
+      9.75, 6.8, 7.26, 3.56, 8.17, 6.8, 9.84, 5.37, 8.91, 6.02, 4.3, 3.6, 18.28, 4.97, 10.9, 6.11,
+      12.88, 11.22, 6.46, 5.7, 8.89
+    ],
+    "onePassMs": [
+      0.62, 0.59, 3.82, 0.72, 1.32, 0.56, 1.11, 0.58, 0.99, 0.58, 0.61, 7.05, 0.63, 5.38, 0.71,
+      3.54, 0.91, 0.55, 5.11, 0.51, 2.32
+    ]
   },
   "bundles": {
     "entryJS": {
-      "bytes": 315115,
-      "gzipBytes": 103937
+      "bytes": 309609,
+      "gzipBytes": 102367
     },
     "entryCSS": {
-      "bytes": 54771,
-      "gzipBytes": 13372
+      "bytes": 49006,
+      "gzipBytes": 12170
     },
     "allJavaScript": {
-      "bytes": 474449,
-      "gzipBytes": 170252
+      "bytes": 489809,
+      "gzipBytes": 176181
     },
     "fonts": {
       "bytes": 117872,
       "gzipBytes": 117929
     },
     "portable": {
-      "bytes": 748180,
-      "gzipBytes": 304803
+      "bytes": 776743,
+      "gzipBytes": 311962
     }
   }
 }

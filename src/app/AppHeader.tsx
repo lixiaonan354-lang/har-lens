@@ -29,6 +29,8 @@ const QuickSearch = lazyTool(
 )
 interface AppHeaderProps {
   tab: WorkspaceTab
+  showingTour: boolean
+  comparing: boolean
   onTab: (tab: WorkspaceTab) => void
   shield: boolean
   onToggle: () => void
@@ -50,6 +52,8 @@ function readMotion() {
 
 export function AppHeader({
   tab,
+  showingTour,
+  comparing,
   onTab,
   shield,
   onToggle,
@@ -183,7 +187,13 @@ export function AppHeader({
           </button>
         </div>
       </aside>
-      <div ref={stage} className="stage" inert={open}>
+      <div
+        ref={stage}
+        className="stage"
+        inert={open}
+        data-tour={showingTour ? '' : undefined}
+        data-comparing={comparing ? '' : undefined}
+      >
         <header className="app-header">
           <div className="header-inner">
             {!pinned && (

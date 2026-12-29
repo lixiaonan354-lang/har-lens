@@ -21,15 +21,13 @@ import type {
 import { summarize } from '../parser/summary'
 import { ActivityChart } from './ActivityChart'
 import { ResourceChart } from './ResourceChart'
+import { overviewHighlights } from './highlights'
 import './dashboard.css'
 
-function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: NormalizedEntry[] }) {
+function Kpis({ summary: s, encodedBytes }: { summary: HarDatasetSummary; encodedBytes: number }) {
   const tr = useTranslate()
 
-  const savings = compression(
-    entries.reduce((n, e) => n + e.encodedSize, 0),
-    s.totalDecodedBytes,
-  )
+  const savings = compression(encodedBytes, s.totalDecodedBytes)
   const metrics = [
     {
       icon: ListTree,
@@ -86,19 +84,15 @@ function Kpis({ summary: s, entries }: { summary: HarDatasetSummary; entries: No
 function Spotlight({
   title,
   field,
-  entries,
+  items,
 }: {
   title: string
   field: 'durationMs' | 'transferSize'
-  entries: NormalizedEntry[]
+  items: NormalizedEntry[]
 }) {
   const tr = useTranslate()
 
   const inspect = useWorkspace((s) => s.inspect)
-  const items = useMemo(
-    () => [...entries].sort((a, b) => b[field] - a[field]).slice(0, 5),
-    [entries, field],
-  )
   const max = items[0]?.[field] || 1
   const format = field === 'durationMs' ? duration : bytes
   return (
@@ -175,7 +169,7 @@ function Distribution({
   )
 }
 
-export function Dashboard({
+export default function Dashboard({
   dataset,
   entries,
 }: {
@@ -188,17 +182,18 @@ export function Dashboard({
     () => (entries === dataset.entries ? dataset.summary : summarize(entries)),
     [entries, dataset],
   )
+  const highlights = useMemo(() => overviewHighlights(entries), [entries])
   if (!entries.length) return <NothingMatched />
   return (
     <div className="dashboard">
-      <Kpis summary={summary} entries={entries} />
+      <Kpis summary={summary} encodedBytes={highlights.encodedBytes} />
       <div className="analytics">
         <ActivityChart entries={entries} span={Math.max(1, dataset.summary.maxEndMs)} />
         <ResourceChart summary={summary} />
       </div>
       <div className="paired">
-        <Spotlight entries={entries} field="durationMs" title={tr('Slowest requests')} />
-        <Spotlight entries={entries} field="transferSize" title={tr('Largest assets')} />
+        <Spotlight items={highlights.slowest} field="durationMs" title={tr('Slowest requests')} />
+        <Spotlight items={highlights.largest} field="transferSize" title={tr('Largest assets')} />
         <Distribution data={summary.byDomain} total={summary.totalRequests} domains />
         <Distribution data={summary.byProtocol} total={summary.totalRequests} />
       </div>

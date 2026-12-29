@@ -192,7 +192,21 @@ test('keeps the last of 10,000 requests reachable after a resize and a rotation'
       )
       .toBe(true)
     await expect(panel.locator('.timing-lead')).toBeInViewport({ ratio: 1 })
-    expect(await page.locator('.request-row').count()).toBeLessThan(55)
+    // Do not format hidden values on small screens. Rotation must bring them back.
+    await expect(last.locator('.col-durationMs')).toHaveCount(width <= 500 ? 0 : 1)
+    // The hidden part of the table under the sheet must not count as viewport height.
+    await expect
+      .poll(() =>
+        view.evaluate((el) => {
+          const available =
+            document.querySelector('.inspector')!.getBoundingClientRect().top -
+            el.getBoundingClientRect().top
+          const rows = el.querySelectorAll('.request-row')
+          const rowHeight = rows[0]!.getBoundingClientRect().height
+          return rows.length - Math.ceil(available / rowHeight)
+        }),
+      )
+      .toBeLessThanOrEqual(24)
   }
   await toggle.tap()
   await page.setViewportSize({ width: 844, height: 390 })

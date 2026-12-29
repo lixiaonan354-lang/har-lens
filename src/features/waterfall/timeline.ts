@@ -42,11 +42,11 @@ export function ticksFor(range: TimeWindow, width: number): number[] {
 /** Scroll pixels and table cells share a coordinate system, including overscanned rows. */
 export function visibleSlice(top: number, height: number, length: number) {
   const block = Math.floor(Math.max(0, top) / rowHeight / overscan) * overscan
-  const start = Math.min(
-    Math.max(0, length - Math.ceil(height / rowHeight) - overscan),
-    Math.max(0, block - overscan),
-  )
-  return { start, end: Math.min(length, block + Math.ceil(height / rowHeight) + overscan * 2) }
+  // Keep the same canvas backing store at both ends. One block absorbs
+  // rounding to the previous boundary, with one buffer on either side.
+  const size = Math.min(length, Math.ceil(height / rowHeight) + 3 * overscan)
+  const start = Math.min(length - size, Math.max(0, block - overscan))
+  return { start, end: start + size }
 }
 export function hitTest(
   entries: readonly NormalizedEntry[],

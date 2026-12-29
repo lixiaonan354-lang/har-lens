@@ -261,7 +261,7 @@
 
 /* Dock the inspector on wide screens so A and B remain visible on the live time axis. */
 @media (min-width: 1025px) {
-  .stage:has(.inspector-content[data-comparing]) {
+  .stage[data-comparing] {
     --compare-width: clamp(384px, 31vw, 474px);
     padding-right: var(--compare-width);
 

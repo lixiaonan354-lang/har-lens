@@ -4,15 +4,21 @@
 [![Release](https://img.shields.io/github/v/release/lixiaonan354-lang/har-lens?color=353535&label=download)](https://github.com/lixiaonan354-lang/har-lens/releases)
 [![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)](tsconfig.json)
 
-**Find the request that got slower in a faster release.** Open a browser network recording, inspect the waterfall and compare two builds. The entire analysis runs on your device.
+**Inspect a HAR file without uploading it.** See where a request spent its time, compare two calls to the same endpoint or find a regression across releases. The analysis runs in your browser.
 
-**[Open HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [Take the four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Compare two releases](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
+**[Open HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [Four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Compare requests](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) · [Compare releases](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
 
 [Portable HTML and videos](https://github.com/lixiaonan354-lang/har-lens/releases) · [中文使用指南](docs/README.zh-CN.md) · [Example comparison](docs/examples/comparison.md) · [Measurements](docs/BENCHMARKS.md)
 
-[Watch the 60-second investigation](docs/media/har-lens-demo-en.mp4) · [See the touch controls](docs/media/HAR-Lens-mobile.mp4)
+[Watch the 60-second investigation](docs/media/har-lens-demo-en.mp4) · [Watch the 49-second touch demo](docs/media/HAR-Lens-mobile.mp4)
 
-![A request waterfall for an e-commerce page. Request names, transfer sizes and timings line up with the colored network phases.](docs/images/waterfall.png)
+[![The waterfall and request comparison share one view. The API finishes 1.76 seconds faster than the image despite a longer wait for its first byte.](docs/images/request-comparison.png)](https://lixiaonan354-lang.github.io/har-lens/?demo=compare)
+
+## Faster overall, longer to first byte
+
+[Open the example pair](https://lixiaonan354-lang.github.io/har-lens/?demo=compare). The hero image takes **3.81 s**. The recommendations API takes **2.05 s**. Its download is **2.99 s shorter**, but it spends **1.22 s longer** waiting for the first byte. Look at image size for the first request and server timings for the second.
+
+To try it on your own recording, open a waterfall row and choose **Compare** to pin A. Select B in the table or search by path, domain or request number. Repeated paths appear first. Both bars share a scale. Each difference is B minus A. Swap the pair to reverse the comparison. **Copy comparison** includes only labels and numbers, even with Privacy Shield off.
 
 ## A regression hidden by the page total
 
@@ -40,10 +46,6 @@ For a two-file exercise, extract `HAR-Lens-Starter.zip`. In **Version Diff**, ch
 | [10,000-Request Stress Test](https://lixiaonan354-lang.github.io/har-lens/?demo=stress) | Scroll to the end, drag a time range and filter by host or resource type.                                              |
 | [Compare v1 and v2](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)            | Inspect renamed assets and export the Markdown report for a pull request.                                              |
 
-## Compare two requests
-
-In the waterfall, open a request and select **Compare** to pin it as A. Pick B from the table or search by path, domain or request number. Repeated paths appear first. Both bars share a time scale. Each difference is B minus A. Swap the pair to reverse the comparison or choose a different B. **Copy comparison** includes only labels and numbers, even when the Privacy Shield is off.
-
 ## Decide what to fix
 
 Eight rules check server wait, text compression, asset size, cache policy, duplicate requests, failures, potential render blocking and connection overhead. Switch between **Relaxed**, **Standard** and **Strict** to see how the thresholds affect the findings.
@@ -62,10 +64,10 @@ Each finding links to the affected requests. Snippets use the recorded server, M
     <img src="docs/images/phone-menu.png" width="31%" alt="Swipe to open the menu and hold a tab to move it above Waterfall" />
   </picture>
   <img src="docs/images/phone-export.png" width="31%" alt="The illustrated lesson highlights the HAR export button" />
-  <img src="docs/images/phone-timing.png" width="31%" alt="Request timings in the swipe-down inspector" />
+  <img src="docs/images/phone-compare.png" width="31%" alt="The waterfall stays visible above the A and B comparison" />
 </p>
 
-Swipe in from the left or use the menu button. Hold a tab to reorder it. Pinch the timeline, pan or double-tap to reset, then drag the inspector handle down to dismiss it. The globe switches between English, 简体中文 and the system setting. Settings include reduced motion.
+Swipe in from the left or use the menu button. Hold a tab to reorder it. Pinch the timeline, pan or double-tap to reset. Tap a row to open the inspector. Drag the handle up for the full breakdown and down to return to the live list. Tap another row to change B, or pull down again to dismiss. The globe switches between English, 简体中文 and the system setting. Settings include reduced motion.
 
 On a keyboard, use **⌘/Ctrl + K** to find tools or requests, **/** for filters, **↑ / ↓** to move between requests and **Esc** to close a panel. Reorder a focused tab with **Alt + ↑ / ↓**. Press **?** for the shortcut list.
 
@@ -103,16 +105,18 @@ One warm-up, five measured production runs, a 1440 × 900 viewport at DPR 1 and 
 
 | Observation                           |     Result |
 | ------------------------------------- | ---------: |
-| Worker parse and index                |   690.2 ms |
-| Sample click to Overview              | 1,247.4 ms |
-| Retained main-thread JS heap increase |  11.45 MiB |
-| Scroll frame rate                     |  60.00 fps |
-| Frame interval, p95                   |    16.7 ms |
-| Canvas draw commands, p95             |     1.1 ms |
+| Worker parse and index                |   556.8 ms |
+| Sample click to Overview              | 1,406.3 ms |
+| Retained main-thread JS heap increase |  11.75 MiB |
+| Scroll frame rate                     |  58.38 fps |
+| Frame interval, p95                   |    16.8 ms |
+| Canvas draw commands, p95             |     1.7 ms |
 | Most request rows mounted             |         35 |
-| Frames with uncovered rows            |    0 / 180 |
-| Entry JavaScript, gzip                | 101.50 KiB |
-| Entry CSS, gzip                       |  13.06 KiB |
+| Frames with uncovered rows per run    |    0 / 180 |
+| Entry JavaScript, gzip                |  99.97 KiB |
+| Entry CSS, gzip                       |  11.88 KiB |
+
+The table covered its viewport in all **900** sampled frames. The runner also measures two ways of finding the slowest and largest five requests. On the same preprocessed sample in Node, two full sorts plus aggregation took **6.80 ms**. A single pass with two fixed-size lists took **0.72 ms**. Those figures cover ranking and aggregation only.
 
 [How the benchmark works](docs/BENCHMARKS.md) · [All five runs](docs/benchmarks.json)
 

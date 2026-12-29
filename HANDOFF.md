@@ -1,27 +1,32 @@
-# HAR Lens · Request comparison
+# HAR Lens 1.1.0
 
-Branch `main` · `checkpoint/card-compare` · [Milestones and implementation SHAs](TASK_BOARD.md)
+Branch `main` · Release `v1.1.0` · Final implementation `checkpoint/card-polish` · [All milestones](TASK_BOARD.md)
 
-[Compare requests](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) · [Guided tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Two versions](https://lixiaonan354-lang.github.io/har-lens/?demo=diff) · [First import](https://lixiaonan354-lang.github.io/har-lens/?guide=1)
+[Live application](https://lixiaonan354-lang.github.io/har-lens/) · [Request pair](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) · [Four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Two versions](https://lixiaonan354-lang.github.io/har-lens/?demo=diff) · [First import](https://lixiaonan354-lang.github.io/har-lens/?guide=1)
 
-## Current application
+## Architecture
 
-A static React, strict TypeScript, Vite, Tailwind and Zustand application for local analysis of HAR 1.2 recordings, with English and Simplified Chinese interfaces. Disposable workers parse whole JSON documents and compare releases. The parser drops raw bodies and streams normalized metadata in batches of 256. An overscanned table and a DPR-aware canvas share a native scroll container. Eight diagnostic rules and three sensitivity profiles feed the score and overlapping savings model. Users can opt into masked local history and offline static assets separately. Review paths and custom fields before sharing files or reports.
+- React 19, strict TypeScript, Vite, Tailwind CSS and Zustand. The application is static. English and Simplified Chinese share the same recording and workspace state. Overview, Waterfall, Diagnostics, Version Diff, the guide and the tour load on demand.
+- Disposable workers parse HAR 1.2, analyze large recordings and match versions. Parsing decodes the complete JSON in a worker, drops response bodies and transfers normalized metadata in batches of up to 256 entries. Peak memory still depends on the input.
+- Privacy Shield masks common credentials and sensitive parameters. Saving masked history to IndexedDB and caching static app files for offline use are separate opt-ins. No HAR is sent to a backend. Inspect paths, business identifiers, headers and commands before sharing.
+- A virtual request table and a DPR-aware canvas share a native scroll container. Eight diagnostic rules, three sensitivity profiles and a model of overlapping savings drive the health score and What-If previews. The rule estimates need verification against another recording.
+- Version Diff pairs requests across two recordings and exposes the matching evidence. Request comparison uses two IDs inside one recording. Selecting **Compare** pins A. Find B in the live list or by name, domain or number. Both bars use one scale and each difference is B minus A. Copying includes fixed labels and measurements only. [Decisions 019–021](docs/DECISIONS.md) describe the inspector, stable IDs and frame updates.
 
-## CARD-COMPARE
+## Final optimization
 
-- Try the sample pair. At 2.05 s, the recommendations request takes 1.76 s less than the hero image, even though it waits 1.22 s longer for its first byte. The common scale makes the difference in download time visible. This compares two observations in one trace. Use Version Diff for a comparison between builds.
-- On a recording, open a row and choose **Compare** to pin A. Select B from the table or search by endpoint or request number. Identical paths are suggested first. Swap to pin the other request, press the arrow keys to move B or open the timing tab for the selected request. The phone retains the draggable sheet. Wide desktop layouts dock the comparison alongside the waterfall.
-- See `src/features/waterfall/compare.ts`, `RequestCompare.tsx` and [decision 020](docs/DECISIONS.md). The workspace stores IDs, clears them together and restores the pair when the tour ends. Clipboard text only includes product labels and numeric evidence. The parser, privacy preferences and persisted session schema are unchanged.
+The [Overview calculation](src/features/dashboard/highlights.ts) keeps two five-entry lists while counting encoded bytes. On the 10,000-entry Node.js sample, the median for this calculation fell from 6.80 ms to 0.72 ms over 21 measured pairs. The landing page and both comparison links skip the Overview code until requested. The initial JavaScript and CSS together use 3,726 fewer gzip bytes than `checkpoint/card-compare`.
+
+[Viewport management](src/features/waterfall/useViewport.ts) measures the part of the list above the phone sheet. Resize, orientation and pixel density changes refresh its bounds. Distant jumps update the virtual range in the same layout cycle as the scroll offset. A fixed-height window avoids reallocating the canvas at the ends of a long recording. The tests check the first animation frame after swapping requests 1 and 10,000 and restore hidden columns after rotation.
 
 ## Verification
 
-- Passed TypeScript, ESLint, Prettier, 116 Vitest tests in 19 files, the production build and the standalone HTML build.
-- All 68 Playwright checks passed across Chromium and WebKit. They cover both deployment paths, 55 MiB body disposal, offline operation, import errors, diagnostics, comparison, dialogs, gestures, language and the tour. The comparison tests include shield-off clipboard privacy, identical paths, unknown TTFB, stable sorting and the last of 10,000 rows. A WCAG label mismatch on the B selector was corrected and retested with axe.
-- Inspected the comparison at 320, 390, 768, 844 and 1440 CSS pixels. An additional layout check ran 15 desktop widths between 1025 and 2500 in both languages and both engines. The toolbar, table and time axis fit beside the inspector in all 60 cases. A separate 10,000-row Chromium experiment exercised 55 B changes and 55 swaps per layout with at most 35 rows mounted on desktop and 41 on a phone. No full-array scan was observed during those changes.
+- TypeScript, ESLint, Prettier, 124 Vitest checks in 20 files, production build, single-file build and 70 Playwright checks across Chromium and WebKit passed. Browser coverage includes root and project paths, 55 MiB response body disposal, masked snapshots, cancellation, offline recovery, all workers, profile switching, export, gestures and bilingual navigation.
+- Automated axe checks cover the primary desktop views and the phone comparison at both sheet heights, including reselecting B. Browser emulation does not establish hardware performance or replace manual assistive technology checks.
+- The docked comparison was also checked at 15 desktop widths between 1025 and 2500 CSS pixels, in both languages and both browser engines. All 60 combinations kept the toolbar, labels and time axis inside the available width.
+- In an offline WebKit session, the extracted starter HTML opened the sample pair and swapped A and B. Importing the two practice files identified a 200 ms increase in waiting time for `products`. The exported report matched the reference with no HTTP requests.
+- The production assets, service worker and portable HTML matched the measured build byte for byte. Across five desktop Chromium runs, the median parse took 556.8 ms, the median scroll rate was 58.38 fps, and all 900 sampled frames had row coverage. At most 35 rows were mounted. [Method](docs/BENCHMARKS.md) · [Observations](docs/benchmarks.json)
+- The [showcase guide](docs/SHOWCASE_SCRIPT.md) covers the original desktop walkthroughs, the 1.1 touch recording and deterministic packaging. Retain the existing `v1.0.0-showcase` tag and downloads. The starter ZIP includes an offline HTML file, two six-request exercises, instructions and the reference report.
 
-## Next milestone
+## Maintenance
 
-CARD-POLISH [H] covers the final runtime and load audit, measured performance, current screenshots, presentation and distribution packages. Use Node 24 and `npm ci`. Build the web app before the standalone HTML. Run `npx playwright install --with-deps chromium webkit` once, then `npx playwright test`. The benchmark script writes raw observations in `.cache`. Keep the existing `v1.0.0-showcase` tag and downloads intact. The [showcase guide](docs/SHOWCASE_SCRIPT.md) covers release packaging.
-
-After CI publishes a push to `main`, verify the Pages deployment SHA, public app assets and demo paths. Browser tests cover viewport and touch emulation. They do not establish a frame rate on physical iPhones or iPads.
+All 21 planned cards are complete. There is no pending implementation card. For a new request, add a scoped card and follow [the repository protocol](AGENTS.md). Use Node.js 24 and `npm ci`. Run the [verification commands](README.md#run-locally) from a clean checkout. Build the web app before the portable app because the web build clears `dist`. After a main-branch deployment verify the published SHA, static assets and direct example URLs. For a release, verify the starter archive and all six download digests before publication.

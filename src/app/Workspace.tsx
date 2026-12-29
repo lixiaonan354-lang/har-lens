@@ -3,11 +3,11 @@ import type { WorkspaceTab } from './navigation'
 import { lazyTool } from '../shared/lazyTool'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
-import { Dashboard } from '../features/dashboard/Dashboard'
 import { FilterBar } from '../shared/FilterBar'
 import type { HarDataset } from '../shared/types/har'
 import { count, duration } from '../shared/format'
 
+const Dashboard = lazyTool(() => import('../features/dashboard/Dashboard'))
 const Waterfall = lazyTool(() => import('../features/waterfall/Waterfall'))
 const DiagnosticsPanel = lazyTool(() => import('../features/diagnostics/DiagnosticsPanel'))
 

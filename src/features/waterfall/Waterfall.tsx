@@ -101,6 +101,7 @@ export default function Waterfall({
   return (
     <section
       className="panel waterfall"
+      data-inspecting={entry ? '' : undefined}
       style={{ '--rows-height': rows.length * rowHeight + 'px' } as CSSProperties}
     >
       <Minimap entries={entries} extent={extent} range={range} onChange={setRange} />
@@ -151,9 +152,8 @@ export default function Waterfall({
           baseline={baseline}
           rows={rows}
           snapshot={!!dataset.snapshot}
-          onClose={() => inspect(null)}
-          previous={previous ? () => inspect(previous.id, pinned) : undefined}
-          next={next ? () => inspect(next.id, pinned) : undefined}
+          previousId={previous?.id}
+          nextId={next?.id}
         />
       )}
     </section>

@@ -20,23 +20,31 @@ Open [HAR Lens](https://lixiaonan354-lang.github.io/har-lens/) and use the built
 
 **For a live walkthrough**, [start the four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1). The stress sample is optional. The diagnosis step uses the actual profile switcher, simulator and clipboard. Exit to restore the recording that was open before the tour.
 
+## A shorter pitch for a phone
+
+[Open the request pair](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) and ask why the smaller request still takes two seconds. The recommendations API finishes 1.76 seconds faster than the hero image. Its download is shorter by 2.99 seconds. Pull the handle up to see the cost hidden in the total. The API waits 1.22 seconds longer for the first byte.
+
+Swap A and B, tap B and choose the other call to `recommendations`. Its wait is 825 ms shorter. Pull down to see the list, then pick another row. This compares individual observations in one recording. Use Version Diff to match requests between releases.
+
 ## Screenshot checklist
 
 Use 1440 × 900 for desktop and 390 × 844 at 2× for the phone. Move the cursor away from the selection and wait for fonts to load. Use reduced motion for stills.
 
 - [x] [Waterfall](images/waterfall.png) · labels, ruler, overview and long `recommendations` wait in one frame
+- [x] [Request pair](images/request-comparison.png) · shared scale, signed differences and matching A and B badges
 - [x] [Diagnostics](images/diagnostics.png) · Standard, both quick wins, 36 current and 57 projected
 - [x] [Comparison](images/diff.png) · one expanded regression, overall totals and Markdown export
 - [x] [Mobile navigation](images/phone-menu.png) · active tab, search, settings and a sliver of the workspace
 - [x] [First import](images/phone-export.png) · highlighted export button and the practice-file action
 - [x] [Inspector](images/phone-timing.png) · timing breakdown, pull handle and visible units
+- [x] [Mobile comparison](images/phone-compare.png) · the next request is selectable while the comparison is open
 - [x] [Report](examples/comparison.md) · inspect the exported comparison for masked or omitted fields before publishing
 
-For a separate touch clip, open the rail from the left edge, hold Diagnostics and drag it above Waterfall. Close the rail, swipe through the import lesson and open the language sheet. Pull down to dismiss each layer. Finish by selecting and dismissing a request on the timeline. Keep vertical scrolling visible during the recording.
+For the touch clip, open the rail from the left edge, hold Diagnostics and drag it above Waterfall. Close the rail, swipe through the import lesson and open the language sheet. Pull down to dismiss each layer. Open v1 and pinch the waterfall, then double-tap to reset. Choose `hero.png`, tap **Compare** and select `recommendations` in the list. Continue with the phone pitch above.
 
 ## Rebuild the downloads
 
-The [desktop walkthrough](media/har-lens-demo-en.mp4), [Chinese walkthrough](media/har-lens-demo.mp4) and [touch recording](media/HAR-Lens-mobile.mp4) use the built-in samples. The touch overlay visualizes contact points during playback. The screen recordings are documentation and stay outside the application bundle.
+The [desktop walkthrough](media/har-lens-demo-en.mp4) and [Chinese walkthrough](media/har-lens-demo.mp4) show the original showcase. The [49-second touch recording](media/HAR-Lens-mobile.mp4) shows the 1.1 interface with emulated touches in Chromium. Dots mark contact points. All three use the built-in samples and stay outside the application bundle.
 
 On Linux with Node 24 and Info-ZIP, run these commands after installing dependencies.
 

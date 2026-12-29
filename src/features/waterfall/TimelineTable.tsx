@@ -44,23 +44,29 @@ const RequestRow = memo(function RequestRow({
   e,
   index,
   selected,
-  pinnedId,
+  nameOnly,
+  letter,
 }: {
   e: NormalizedEntry
   index: number
   selected: boolean
-  pinnedId: string | null
+  nameOnly: boolean
+  letter?: 'A' | 'B'
 }) {
   const tr = useTranslate()
-  const inspect = useWorkspace((s) => s.inspect)
-  const letter = pinnedId === e.id ? 'A' : pinnedId && selected ? 'B' : undefined
+  // Read the pin when activating. A swap only changes the two badges.
+  function activate() {
+    const { inspect, pinnedEntryId } = useWorkspace.getState()
+    inspect(e.id, pinnedEntryId)
+  }
   return (
     <button
       className="request-row"
       aria-pressed={selected}
-      onClick={() => inspect(e.id, pinnedId)}
+      onClick={activate}
       data-side={letter}
       data-index={index}
+      data-striped={index % 2 ? '' : undefined}
       tabIndex={-1}
       style={{ height: rowHeight }}
     >
@@ -76,13 +82,17 @@ const RequestRow = memo(function RequestRow({
           )}
           <span title={e.url}>{entryName(e)}</span>
         </span>
-        <span className={'col-status status-' + Math.floor(e.status / 100)}>
-          {e.status || tr('Failed')}
-        </span>
-        <span className="col-transferSize">{bytes(e.transferSize)}</span>
-        <span className="col-wait">{e.hasWait ? duration(e.phases.wait) : '—'}</span>
-        <span className="col-durationMs">{duration(e.durationMs)}</span>
-        <span className="col-startTimeMs">{duration(e.startTimeMs)}</span>
+        {!nameOnly && (
+          <>
+            <span className={'col-status status-' + Math.floor(e.status / 100)}>
+              {e.status || tr('Failed')}
+            </span>
+            <span className="col-transferSize">{bytes(e.transferSize)}</span>
+            <span className="col-wait">{e.hasWait ? duration(e.phases.wait) : '—'}</span>
+            <span className="col-durationMs">{duration(e.durationMs)}</span>
+            <span className="col-startTimeMs">{duration(e.startTimeMs)}</span>
+          </>
+        )}
       </span>
     </button>
   )
@@ -197,7 +207,11 @@ export function TimelineTable({
   const view = useRef<HTMLDivElement>(null)
   const header = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
-  const { start, end, width, gutter, dpr } = useViewport(view, header, entries.length)
+  const { start, end, width, height, gutter, dpr, nameOnly, syncScroll } = useViewport(
+    view,
+    header,
+    entries.length,
+  )
   const touch = useTimelineTouch('table', range, extent, onRange, width)
   const ticks = useMemo(() => ticksFor(range, width), [range, width])
   const last = Math.min(end, entries.length)
@@ -210,28 +224,21 @@ export function TimelineTable({
   }, [entries, start, last, width, range, ticks, markers, dpr])
   useLayoutEffect(() => {
     const el = view.current
-    if (!el) return
+    if (!el || !el.scrollTop) return
     el.scrollTop = 0
-  }, [entries])
+    syncScroll(0)
+  }, [entries, syncScroll])
   useLayoutEffect(() => {
     const el = view.current
-    if (!el || selectedIndex < 0) return
-    const revealSelection = () => {
-      // In split view the bottom padding lets even the last row scroll above the sheet.
-      const visible = el.clientHeight - parseFloat(getComputedStyle(el).paddingBottom)
-      const top = selectedIndex * rowHeight
-      if (top < el.scrollTop || top + rowHeight > el.scrollTop + visible) {
-        el.scrollTop = Math.max(
-          0,
-          top - Math.floor((visible - rowHeight) / (2 * rowHeight)) * rowHeight,
-        )
-      }
+    if (!el || selectedIndex < 0 || !height) return
+    const top = selectedIndex * rowHeight
+    const offset = el.scrollTop
+    if (top < offset || top + rowHeight > offset + height) {
+      const before = Math.max(0, Math.floor((height - rowHeight) / (2 * rowHeight)))
+      el.scrollTop = Math.max(0, top - before * rowHeight)
+      syncScroll(el.scrollTop)
     }
-    revealSelection()
-    const resize = new ResizeObserver(revealSelection)
-    resize.observe(el)
-    return () => resize.disconnect()
-  }, [selectedIndex, entries])
+  }, [selectedIndex, entries, height, syncScroll])
 
   return (
     <div className="timeline-table">
@@ -303,7 +310,14 @@ export function TimelineTable({
                 e={e}
                 index={i + start}
                 selected={i + start === selectedIndex}
-                pinnedId={pinnedId}
+                nameOnly={nameOnly}
+                letter={
+                  pinnedId === e.id
+                    ? 'A'
+                    : pinnedId && i + start === selectedIndex
+                      ? 'B'
+                      : undefined
+                }
               />
             ))}
             <canvas

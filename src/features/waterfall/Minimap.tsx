@@ -1,7 +1,7 @@
 import { useTranslate } from '../../i18n/useLocale'
 import { useTimelineTouch } from './useTimelineTouch'
 import { panWindow } from './gestures'
-import { useCallback, useEffect, useMemo, useRef, type PointerEvent } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, type PointerEvent } from 'react'
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
 import type { NormalizedEntry } from '../../shared/types/har'
 import { count, duration } from '../../shared/format'
@@ -15,7 +15,7 @@ interface Props {
   onChange: (range: TimeWindow) => void
 }
 
-export function Minimap({ entries, extent, range, onChange }: Props) {
+export const Minimap = memo(function Minimap({ entries, extent, range, onChange }: Props) {
   const tr = useTranslate()
 
   const touch = useTimelineTouch('overview', range, extent, onChange)
@@ -187,4 +187,4 @@ export function Minimap({ entries, extent, range, onChange }: Props) {
       <p className="touch-tip">{tr('Pinch to zoom · Drag to pan · Double-tap here to reset')}</p>
     </div>
   )
-}
+})

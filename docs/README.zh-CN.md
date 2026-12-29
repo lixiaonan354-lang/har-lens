@@ -2,11 +2,11 @@
 
 HAR Lens 帮你看清一次网页加载中，每个请求的时间花在哪里。你可以打开自己的网络记录，也可以直接试用内置示例。所有分析都在当前浏览器完成。
 
-**[在线打开 HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [新手图解](https://lixiaonan354-lang.github.io/har-lens/?guide=1) · [四步导览](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [版本对比示例](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
+**[在线打开 HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [新手图解](https://lixiaonan354-lang.github.io/har-lens/?guide=1) · [四步导览](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [请求对比](https://lixiaonan354-lang.github.io/har-lens/?demo=compare) · [版本对比](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
 
 [返回项目首页](../README.md) · [下载离线版和演示录像](https://github.com/lixiaonan354-lang/har-lens/releases) · [查看对比报告](examples/comparison.md)
 
-[40 秒手机操作](media/HAR-Lens-mobile.mp4) · [60 秒中文演示](media/har-lens-demo.mp4) · [练习文件参考答案](examples/practice.zh-CN.md)
+[49 秒手机手势演示](media/HAR-Lens-mobile.mp4) · [60 秒中文演示](media/har-lens-demo.mp4) · [练习文件参考答案](examples/practice.zh-CN.md)
 
 ## 第一次用，先试这 3 步
 
@@ -46,13 +46,23 @@ HAR 是浏览器保存的一份网络活动记录。它可以包含网址、请�
 
 打开[请求对比示例](https://lixiaonan354-lang.github.io/har-lens/?demo=compare)。大图用了 3.81 秒，推荐接口用了 2.05 秒。看「下载」这一行，接口省下 2.99 秒。再看 TTFB，也就是等到第一个字节的时间，接口反而多等了 1.22 秒。两个请求的慢点不同。
 
+[![同一份录制中，图片与推荐接口的各阶段耗时和差值](images/zh-compare.png)](https://lixiaonan354-lang.github.io/har-lens/?demo=compare)
+
 用自己的文件时，在「瀑布图」点一条请求，点「对比」固定为 A。再点另一行选 B，也可以按路径、域名或 `#编号` 搜索。点交换按钮可对调 A 和 B。点 B 的名称可以重选。差值按 B 减 A 计算。复制对比结果只会带上指标名称和数值。
 
 ## 手势与离线使用
 
-从屏幕左边缘向右拖动可展开侧栏，也可以点左上角菜单。长按拖动可调整标签顺序。双指缩放瀑布图，双击复位。向下拖动窗口顶部的短横条可以收起详情和图解。点设置可减少动态效果。
+从屏幕左边缘向右拖动可展开侧栏，也可以点左上角菜单。长按标签后拖动可调整顺序。双指缩放瀑布图，双击复位。在设置里可以减少动态效果。
+
+竖屏下点开请求，详情上方仍可滚动列表。向上拖动短横条查看全部指标。向下拖一次回到半屏，再拖一次关闭。也可以直接点「展开」「收起」或关闭按钮。对比时在上方列表点另一行，就能换掉 B。
 
 在 iPhone 或 iPad 上，用 Safari 打开 [HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)，点「分享」→「添加到主屏幕」。首次从图标启动时保持联网，打开「离线使用」并按提示保存。iOS 的文件预览器可能不执行本地 HTML 中的脚本，推荐使用网页。桌面端可以直接用离线 HTML。
+
+## 一万条请求的实测结果
+
+桌面 Chromium 在 1440 × 900、DPR 1 的窗口中，用内置的 10,000 条请求预热一次，再测五轮。虚拟列表最多挂载 35 行，抽查的 900 帧均覆盖可见区域，滚动帧率中位数为 58.38 fps。Worker 解析与索引的中位耗时为 556.8 毫秒。设备和录制内容不同，结果会变化。
+
+[查看原始记录](benchmarks.json) · [测试方法和复现命令](BENCHMARKS.md) · [设计取舍](DECISIONS.md)
 
 ## 分享前请检查
 

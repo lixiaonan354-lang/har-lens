@@ -55,3 +55,25 @@ test('an unavailable tool keeps the recording and other tabs usable', async ({ p
   await button(page, 'Diagnostics').click()
   await expect(page.locator('.score-meter strong')).toHaveText('36')
 })
+
+test('loads overview charts on demand and skips them for direct comparisons', async ({ page }) => {
+  const charts: string[] = []
+  page.on('request', (request) => {
+    if (/\/Dashboard-[^/]+\.(js|css)$/.test(request.url())) charts.push(request.url())
+  })
+  await page.goto('./')
+  await expect(button(page, 'Compare requests')).toBeVisible()
+  expect(charts).toHaveLength(0)
+  await button(page, 'Compare requests').click()
+  await expect(page.locator('.compare-head')).toBeVisible()
+  expect(charts).toHaveLength(0)
+  await page.goto('./?demo=compare')
+  await expect(page.locator('.compare-head')).toBeVisible()
+  expect(charts).toHaveLength(0)
+  await page.goto('./?demo=diff')
+  await expect(page.locator('.regression-hint')).toBeVisible()
+  expect(charts).toHaveLength(0)
+  await button(page, 'Overview').click()
+  await expect(page.locator('.metrics')).toBeVisible()
+  expect(charts.some((name) => name.endsWith('.js'))).toBe(true)
+})

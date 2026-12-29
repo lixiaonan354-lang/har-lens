@@ -8,6 +8,9 @@ import { createServer } from 'node:http'
 import { availableParallelism, arch, platform, release } from 'node:os'
 import { once } from 'node:events'
 import { strict as assert } from 'node:assert'
+import { demoArchive } from '../src/features/demo/generate.ts'
+import { normalizeEntry } from '../src/features/parser/normalize.ts'
+import { overviewHighlights } from '../src/features/dashboard/highlights.ts'
 
 const count = Number(process.env.BENCH_RUNS ?? 5)
 if (!Number.isInteger(count) || count < 3 || count > 21)
@@ -38,7 +41,7 @@ async function staticBuild() {
   assert.ok(entry, 'Run npm run build first')
   files.set(base, entry)
   const server = createServer((req, res) => {
-    const file = files.get(req.url)
+    const file = files.get(req.url.split('?')[0])
     if (!file) {
       res.writeHead(404).end()
       return
@@ -151,6 +154,18 @@ async function retainedHeap(client) {
   return (await client.send('Runtime.getHeapUsage')).usedSize
 }
 
+function watchPage(page) {
+  const faults = []
+  page.on('pageerror', (err) => faults.push(err.message))
+  page.on('response', (r) => {
+    if (r.status() >= 400) faults.push(r.url())
+  })
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type())) faults.push(m.text())
+  })
+  return faults
+}
+
 async function sample(browser, url) {
   const context = await browser.newContext({
     viewport,
@@ -161,14 +176,7 @@ async function sample(browser, url) {
   try {
     await context.addInitScript(observePage)
     const page = await context.newPage()
-    const faults = []
-    page.on('pageerror', (err) => faults.push(err.message))
-    page.on('response', (r) => {
-      if (r.status() >= 400) faults.push(r.url())
-    })
-    page.on('console', (m) => {
-      if (['error', 'warning'].includes(m.type())) faults.push(m.text())
-    })
+    const faults = watchPage(page)
     const client = await context.newCDPSession(page)
     await page.goto(url)
     await page.locator('.demo-card.stress').waitFor()
@@ -210,6 +218,118 @@ async function sample(browser, url) {
   } finally {
     await context.close()
   }
+}
+
+// Only the ranking and byte aggregation are timed. Both algorithms see the
+// same normalized rows. Alternate the order within each pair of observations.
+function sampleHighlights() {
+  const rows = JSON.parse(demoArchive('stress')).log.entries.map((raw, index) =>
+    normalizeEntry(raw, String(index + 1), 0),
+  )
+  assert.equal(rows.length, 10000)
+  const sortBoth = () => ({
+    slowest: [...rows].sort((a, b) => b.durationMs - a.durationMs).slice(0, 5),
+    largest: [...rows].sort((a, b) => b.transferSize - a.transferSize).slice(0, 5),
+    encodedBytes: rows.reduce((total, row) => total + row.encodedSize, 0),
+  })
+  const selectBoth = () => overviewHighlights(rows)
+  const expected = sortBoth()
+  assert.deepEqual(selectBoth(), expected)
+
+  const fullSortMs = [],
+    onePassMs = []
+  const measure = (fn, list) => {
+    const start = performance.now()
+    const result = fn()
+    list.push(round(performance.now() - start))
+    assert.deepEqual(result, expected)
+  }
+  for (let i = 0; i < 26; i++) {
+    if (i % 2) measure(sortBoth, fullSortMs)
+    measure(selectBoth, onePassMs)
+    if (!(i % 2)) measure(sortBoth, fullSortMs)
+  }
+  const warmups = 5
+  return { warmups, fullSortMs: fullSortMs.slice(warmups), onePassMs: onePassMs.slice(warmups) }
+}
+
+// Measure the synchronous work of a real selection handler, React commit and
+// forced layout. Paint, input hardware, network and animation time are excluded.
+async function compareRun({ actions, warmups }) {
+  const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+  const panel = document.querySelector('.inspector')
+  const list = document.querySelector('.scroll-viewport')
+  const canvas = list.querySelector('.waterfall-canvas')
+  const change = panel.querySelector('button[aria-label="Next request"]')
+  const swap = panel.querySelector('.compare-swap')
+  const identity = () => panel.querySelector('[data-side=B] .compare-number').textContent
+  async function timings(button) {
+    const samples = []
+    for (let i = 0; i < actions + warmups; i++) {
+      await frame()
+      const previous = identity()
+      const start = performance.now()
+      button.click()
+      await Promise.resolve()
+      const current = identity()
+      panel.getBoundingClientRect()
+      const elapsed = performance.now() - start
+      if (current === previous) throw new Error('Comparison selection did not change')
+      // Verify outside the timed region. Swaps after 55 steps exceed overscan.
+      const selected = list.querySelector('.request-row[data-side=B]')
+      if (Number(selected?.dataset.index) + 1 !== Number(current.slice(1)))
+        throw new Error('Waterfall selection is a frame behind the inspector')
+      const box = list.getBoundingClientRect()
+      const bottom = box.bottom - parseFloat(getComputedStyle(list).paddingBottom)
+      const chart = canvas.getBoundingClientRect()
+      if (chart.top > box.top + 1 || chart.bottom < bottom - 1)
+        throw new Error('Jump left a gap in the waterfall')
+      if (i >= warmups) samples.push(elapsed)
+    }
+    return samples
+  }
+  return { change: await timings(change), swap: await timings(swap) }
+}
+
+const phone = {
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  actions: 50,
+  warmups: 5,
+}
+async function phoneSample(browser, url) {
+  const context = await browser.newContext({
+    viewport: phone.viewport,
+    deviceScaleFactor: phone.deviceScaleFactor,
+    isMobile: true,
+    hasTouch: true,
+    locale: 'en-US',
+    reducedMotion: 'reduce',
+  })
+  try {
+    const page = await context.newPage()
+    const faults = watchPage(page)
+    await page.goto(url + '?demo=stress')
+    await page.locator('.request-row[data-index="0"]').tap()
+    await page.locator('.inspector').getByRole('button', { name: 'Compare', exact: true }).tap()
+    await page.locator('.request-row[data-index="1"]').tap()
+    await page.locator('.compare-swap').waitFor()
+    await page.evaluate(() => document.fonts.ready)
+    const { change, swap } = await page.evaluate(compareRun, phone)
+    assert.deepEqual(faults, [])
+    return {
+      changeMedianMs: round(percentile(change, 0.5)),
+      changeP95Ms: round(percentile(change, 0.95)),
+      swapMedianMs: round(percentile(swap, 0.5)),
+      swapP95Ms: round(percentile(swap, 0.95)),
+    }
+  } finally {
+    await context.close()
+  }
+}
+
+async function run(browser, url) {
+  return { ...(await sample(browser, url)), ...(await phoneSample(browser, url)) }
 }
 
 function sizes(files) {
@@ -261,10 +381,10 @@ try {
       .catch(() => undefined),
   }
   const bundles = sizes(files)
-  console.log('Warmup', await sample(browser, url))
+  console.log('Warmup', await run(browser, url))
   const runs = []
   for (let i = 0; i < count; i++) {
-    const result = await sample(browser, url)
+    const result = await run(browser, url)
     runs.push(result)
     console.log('Run', i + 1, JSON.stringify(result))
   }
@@ -277,7 +397,22 @@ try {
       ),
     ]),
   )
-  const output = { environment, frames, stride, warmups: 1, runs, medians, bundles }
+  const highlights = sampleHighlights()
+  const output = {
+    environment,
+    frames,
+    stride,
+    phone,
+    warmups: 1,
+    runs,
+    medians,
+    highlights,
+    bundles,
+  }
+  console.log('Overview median ms', {
+    fullSort: percentile(highlights.fullSortMs, 0.5),
+    onePass: percentile(highlights.onePassMs, 0.5),
+  })
   await mkdir('.cache', { recursive: true })
   await writeFile('.cache/benchmark.json', JSON.stringify(output, null, 2) + '\n')
   console.log('Medians', medians)

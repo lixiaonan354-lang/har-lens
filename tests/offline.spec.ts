@@ -47,6 +47,8 @@ test('keeps only opted-in build assets and runs every worker offline under a sub
   await expect(page.locator('.map-heading')).toContainText('10,000')
   await button(page, 'Diagnostics').click()
   await expect(page.locator('.score-meter strong')).toBeVisible()
+  await page.goto('./?demo=compare')
+  await expect(page.locator('.compare-head')).toContainText('B took 1.76 s less')
   await page.goto('./index.html?demo=diff')
   await expect(page.locator('.regression-hint')).toContainText('TTFB +184 ms')
   await page.goto('./?tour=1')

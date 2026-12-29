@@ -204,7 +204,7 @@
   background: #202020;
   transition: none;
 }
-.request-row:nth-child(even) {
+.request-row[data-striped] {
   background: #222;
 }
 .request-row:hover {

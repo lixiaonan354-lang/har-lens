@@ -38,6 +38,7 @@ it('updates KPIs with filters, handles empty states and sends request IDs to the
   const dataset = await parseArchive(demoArchive('slow'), 'Slow fixture')
   useWorkspace.getState().open(dataset)
   render(<Workspace dataset={dataset} tab="overview" onBrowse={() => {}} />)
+  await screen.findByRole('region', { name: 'Performance metrics' })
   const metrics = () => within(screen.getByRole('region', { name: 'Performance metrics' }))
   expect(metrics().getByText('120')).toBeVisible()
   fireEvent.click(screen.getByRole('button', { name: '4xx' }))
