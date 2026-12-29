@@ -2,7 +2,7 @@ import { useTranslate } from '../i18n/useLocale'
 import { BookOpen, Plus, CirclePlay, GitCompareArrows } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { TracePreview } from '../features/demo/TracePreview'
-import type { DemoPreset } from '../features/demo/presets'
+import type { OpenSample } from '../features/demo/metadata'
 import type { WorkspaceTab } from './navigation'
 
 const titles: Record<WorkspaceTab, string> = {
@@ -75,7 +75,7 @@ export function Welcome({
   children: ReactNode
   onTour: () => void
   onGuide: () => void
-  onOpen: (demo: DemoPreset, id?: string) => void
+  onOpen: OpenSample
   onCompare: () => void
   onBrowse: () => void
 }) {

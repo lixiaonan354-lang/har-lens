@@ -199,6 +199,12 @@
       .inspector-content {
         padding: 14px 18px 24px;
       }
+      .inspector-content[data-comparing] {
+        padding-top: 0;
+      }
+      .inspector-content[data-comparing] .inspector-tabs {
+        margin-top: 0;
+      }
       .inspector-url {
         margin: 5px 0 8px;
       }
@@ -241,7 +247,7 @@
         position: absolute;
         bottom: 0;
         left: 0;
-        width: calc(100% / 3);
+        width: 25%;
         height: 2px;
         border-radius: 2px;
         background: currentColor;
@@ -250,8 +256,11 @@
       .inspector-tabs:has(:nth-child(2)[aria-pressed='true'])::after {
         transform: translateX(100%);
       }
-      .inspector-tabs:has(:last-child[aria-pressed='true'])::after {
+      .inspector-tabs:has(:nth-child(3)[aria-pressed='true'])::after {
         transform: translateX(200%);
+      }
+      .inspector-tabs:has(:last-child[aria-pressed='true'])::after {
+        transform: translateX(300%);
       }
       .timing-breakdown {
         display: grid;

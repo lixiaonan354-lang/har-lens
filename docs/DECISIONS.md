@@ -111,3 +111,9 @@ Keep the virtual rows, time axis and canvas mounted when a phone opens a request
 Only the handle starts a pull. Sample the visible edge on contact and coalesce height updates on the fixed sheet with requestAnimationFrame. Its contents still use native scrolling. Gesture bookkeeping is constant in time and space per event, independent of the recording size. Browser layout of the sheet still has a cost. Pulling down from full height stops at the list first, so one accidental flick cannot discard the selection.
 
 WebKit could begin a native mouse drag on a later pull and stop delivering pointer movements. Cancel the browser default only after the grip has accepted the primary pointer. This preserves button activation, text selection and native scrolling in the body.
+
+## 020 · CARD-COMPARE — Keep request identity separate from table position
+
+A pair in one recording has two stable entry IDs. Sorting changes their row positions, and a scroll may unmount either row. The inspector resolves both IDs with a map built once per ordered list. The map costs O(n) space and construction time. Lookups take expected constant time. Suggestions scan at most the filtered recording and display six rows. Both choices reset together on a filter or recording change. The tour saves and restores the original pair.
+
+Subtract A from B on each of eight normalized phases. The chart uses a single time scale. A missing wait stays unknown while an explicit zero remains zero. The largest phase difference can point in the opposite direction to the total when phases offset each other. The copy function receives only measurements and fixed phase keys, keeping even unmasked URLs, headers and bodies out of its input.

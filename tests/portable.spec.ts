@@ -34,6 +34,10 @@ test('runs the single HTML file with no network or external assets', async ({
       return img.naturalWidth
     }),
   ).toBeGreaterThan(0)
+  await button(page, 'Compare requests').click()
+  await expect(page.locator('.compare-head')).toContainText('B took 1.76 s less')
+  await button(page, 'Close inspector').click()
+  await button(page, 'Close recording').click()
   await page.locator('.demo-card.stress').click()
   await button(page, 'Waterfall').click()
   await expect(page.locator('.map-heading')).toContainText('10,000')

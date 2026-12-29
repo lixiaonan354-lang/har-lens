@@ -21,6 +21,8 @@ test('investigates a slow store, models fixes and exports the one remaining regr
   await page.locator('.request-row').click()
   const inspector = page.locator('.inspector')
   await expect(inspector).toContainText('1011 ms')
+  await button(inspector, 'Compare').click()
+  await expect(inspector).toContainText('Only one request is visible.')
   await button(inspector, 'Headers').click()
   await expect(inspector).toContainText('[redacted]')
   await expect(inspector).not.toContainText(secrets)

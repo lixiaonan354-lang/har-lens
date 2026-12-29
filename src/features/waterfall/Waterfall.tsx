@@ -47,9 +47,19 @@ export default function Waterfall({
   const [sort, setSort] = useState(defaultSort)
   const rows = useMemo(() => sortEntries(entries, sort), [entries, sort])
   const selected = useWorkspace((s) => s.selectedEntryId)
+  const pinned = useWorkspace((s) => s.pinnedEntryId)
   const inspect = useWorkspace((s) => s.inspect)
-  const index = selected === null ? -1 : rows.findIndex((e) => e.id === selected)
+  const positions = useMemo(() => {
+    const map = new Map<string, number>()
+    rows.forEach((row, i) => map.set(row.id, i))
+    return map
+  }, [rows])
+  const index = selected === null ? -1 : (positions.get(selected) ?? -1)
   const entry = rows[index]
+  const baseline = pinned === null ? undefined : rows[positions.get(pinned) ?? -1]
+  // B can move through the current sort order without stopping on A.
+  const previous = rows[index - (rows[index - 1]?.id === pinned ? 2 : 1)]
+  const next = rows[index + (rows[index + 1]?.id === pinned ? 2 : 1)]
   const keys = useMemo(
     () =>
       phaseKeys.filter(
@@ -78,18 +88,16 @@ export default function Waterfall({
       )
         return
       if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return
-      const next = rows[Math.max(0, index + (e.key === 'ArrowDown' ? 1 : -1))]
-      if (next) {
+      const target = index < 0 ? rows[0] : e.key === 'ArrowDown' ? next : previous
+      if (target) {
         e.preventDefault()
-        inspect(next.id)
+        inspect(target.id, pinned)
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [index, rows, selected, inspect])
+  }, [index, rows, selected, inspect, pinned, previous, next])
   if (!rows.length) return <NothingMatched />
-  const previous = rows[index - 1],
-    next = rows[index + 1]
   return (
     <section
       className="panel waterfall"
@@ -130,6 +138,7 @@ export default function Waterfall({
           onRange={setRange}
           entries={rows}
           selectedIndex={index}
+          pinnedId={pinned}
           sort={sort}
           onSort={(key, multi) => setSort(nextSort(sort, key, multi))}
           range={range}
@@ -139,10 +148,12 @@ export default function Waterfall({
       {entry && (
         <RequestInspector
           entry={entry}
+          baseline={baseline}
+          rows={rows}
           snapshot={!!dataset.snapshot}
           onClose={() => inspect(null)}
-          previous={previous ? () => inspect(previous.id) : undefined}
-          next={next ? () => inspect(next.id) : undefined}
+          previous={previous ? () => inspect(previous.id, pinned) : undefined}
+          next={next ? () => inspect(next.id, pinned) : undefined}
         />
       )}
     </section>

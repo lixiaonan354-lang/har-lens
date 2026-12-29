@@ -1,0 +1,339 @@
+.inspector .inspector-content[data-comparing] {
+  padding-top: 2px;
+}
+.inspector [data-comparing] .inspector-tabs {
+  margin: 0 0 16px;
+}
+@media (max-width: 380px) {
+  .inspector .inspector-tabs {
+    gap: 0;
+  }
+  .inspector .inspector-tabs button {
+    font-size: 12px;
+    min-width: 0;
+  }
+}
+
+.waterfall [data-side='A'] {
+  --side-color: #e5e5e5;
+}
+.waterfall [data-side='B'] {
+  --side-color: #a5d5ff;
+}
+.waterfall .compare-badge,
+.waterfall .row-name .compare-badge:first-child {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--side-color);
+  color: #18191b;
+  font: 650 12px var(--font-sans);
+}
+.waterfall .request-row[data-side] {
+  box-shadow: inset 3px 0 var(--side-color);
+}
+.request-row[data-side='A']:not([aria-pressed='true']) {
+  background: #303030;
+}
+
+.compare-head,
+.compare-name,
+.compare-search,
+.compare-option,
+.compare-copy,
+.compare-head p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.compare-head,
+.compare-option {
+  justify-content: space-between;
+}
+.compare-head h3 {
+  font-size: clamp(19px, 5.4vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.compare-head p,
+.compare-picker p,
+.compare-copy span,
+.compare-hint {
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.compare-head p {
+  margin-top: 5px;
+}
+.compare-result .increase {
+  color: #ff9d98;
+}
+.compare-result .decrease {
+  color: #6adcb8;
+}
+.compare-swap {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: #fafafa;
+  background: #353535;
+  transition: background 0.16s;
+}
+.compare-swap svg {
+  transition: transform 0.3s var(--spring);
+}
+.compare-swap:active svg {
+  transform: rotate(180deg);
+}
+.compare-chart {
+  margin: 16px 0;
+}
+.compare-chart button {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  text-align: left;
+  padding: 4px 0;
+  border-radius: 6px;
+}
+.compare-name {
+  color: #eee;
+}
+.compare-name b,
+.compare-option b {
+  display: block;
+  font-weight: 540;
+  font-size: 14px;
+}
+.compare-number {
+  flex-shrink: 0;
+  font: 11px var(--font-mono);
+  color: var(--color-muted);
+}
+.compare-name svg {
+  flex: none;
+  color: var(--side-color);
+}
+.compare-name strong,
+.compare-option strong {
+  font: 500 12.5px var(--font-mono);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.compare-track {
+  display: flex;
+  margin-top: 8px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 5px;
+  background-color: #333;
+}
+.compare-track i {
+  transition: width 0.28s cubic-bezier(0.22, 0.74, 0.35, 1);
+}
+
+.compare-metrics {
+  width: 100%;
+  text-align: right;
+  table-layout: fixed;
+  font: 12px var(--font-mono);
+}
+.compare-metrics th,
+.compare-metrics td {
+  border-bottom: 1px solid #383838;
+  padding: 9px 0;
+  overflow-wrap: anywhere;
+}
+.compare-metrics thead th {
+  color: var(--color-muted);
+  font-weight: 450;
+}
+.compare-metrics th:first-child {
+  width: 28%;
+  text-align: left;
+  font: 450 12.5px var(--font-sans);
+}
+.compare-metrics i,
+.compare-head p i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  flex: none;
+}
+.compare-metrics i {
+  margin-right: 7px;
+}
+.compare-hint {
+  margin-top: 10px;
+}
+.compare-copy {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 20px;
+}
+.compare-picker p {
+  font-size: 14px;
+  margin: 15px 0 10px;
+  color: var(--color-secondary);
+}
+.compare-search {
+  height: 44px;
+  padding: 0 14px;
+  background: #303030;
+  color: #b4b4b4;
+  border-radius: 14px;
+}
+.compare-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  color: #eee;
+  font-size: 16px;
+  background: none;
+  outline: none;
+}
+.compare-search:focus-within {
+  outline: 2px solid var(--color-accent);
+}
+.compare-option {
+  width: 100%;
+  padding: 11px 3px;
+  text-align: left;
+  border-bottom: 1px solid #383838;
+}
+.compare-option > span {
+  min-width: 0;
+}
+.compare-option small {
+  display: block;
+  font-size: 12px;
+  margin-top: 2px;
+  color: var(--color-muted);
+}
+@media (hover: hover) {
+  .compare-swap:hover {
+    background: #414141;
+  }
+  .compare-option:hover,
+  .compare-chart button:hover {
+    background: #292929;
+    box-shadow: 0 0 0 4px #292929;
+    border-radius: 8px;
+  }
+}
+@media (max-width: 440px) {
+  .compare-metrics {
+    font-size: clamp(10.5px, 2.94vw, 12px);
+  }
+  .compare-metrics th:first-child {
+    font-size: 11.5px;
+  }
+  .compare-metrics th,
+  .compare-metrics td {
+    padding: 9px 0 9px 3px;
+  }
+  .compare-metrics th:first-child {
+    padding-left: 0;
+  }
+  .compare-metrics i {
+    margin-right: 5px;
+  }
+  .compare-chart {
+    margin: 13px 0 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .compare-track i,
+  .compare-swap svg {
+    transition: none;
+  }
+}
+
+/* Dock the inspector on wide screens so A and B remain visible on the live time axis. */
+@media (min-width: 1025px) {
+  .stage:has(.inspector-content[data-comparing]) {
+    --compare-width: clamp(384px, 31vw, 474px);
+    padding-right: var(--compare-width);
+
+    .inspector {
+      width: var(--compare-width);
+    }
+    .filter-row,
+    .map-heading {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .search-box {
+      min-width: 150px;
+    }
+    .type-chips {
+      flex-wrap: wrap;
+      border: none;
+      padding: 0;
+    }
+    .map-actions {
+      margin-left: auto;
+    }
+    .page-markers {
+      flex-wrap: wrap;
+    }
+    .timeline-slot {
+      container-type: inline-size;
+    }
+    @media (max-width: 1700px) {
+      .type-chips {
+        order: 4;
+        width: 100%;
+      }
+      .input.small-sort {
+        display: inline-flex;
+        height: 29px;
+        font-size: 11px;
+        margin-left: auto;
+      }
+      .page-markers {
+        margin-left: 0;
+      }
+    }
+    @media (max-width: 1350px) {
+      .search-box kbd,
+      .header-actions button > span,
+      .workspace-head .btn span {
+        display: none;
+      }
+      .header-actions {
+        gap: 4px;
+      }
+    }
+    @container (width < 930px) {
+      .timeline-table {
+        --meta-width: 375px;
+        --columns: minmax(0, 1fr) 58px 76px 82px;
+      }
+      .col-startTimeMs,
+      .col-wait {
+        display: none;
+      }
+    }
+    @container (width < 680px) {
+      .timeline-table {
+        --meta-width: clamp(240px, 48%, 328px);
+        --columns: minmax(0, 1fr) 80px;
+      }
+      .col-status,
+      .col-transferSize {
+        display: none;
+      }
+    }
+  }
+}

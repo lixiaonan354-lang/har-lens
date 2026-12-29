@@ -35,9 +35,14 @@ For a two-file exercise, extract `HAR-Lens-Starter.zip`. In **Version Diff**, ch
 | [New to HAR?](https://lixiaonan354-lang.github.io/har-lens/?guide=1)                    | Follow the recording or file-finding steps. Download the six-request practice file and open it with the real importer. |
 | [Start showcase tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1)             | Walk through parsing, timing, fixes and comparison. Exiting restores your previous workspace.                          |
 | [Slow E-Commerce v1](https://lixiaonan354-lang.github.io/har-lens/?demo=slow)           | Inspect `recommendations`. Its 1.62 s wait accounts for most of the 2.05 s duration.                                   |
+| [Compare two requests](https://lixiaonan354-lang.github.io/har-lens/?demo=compare)      | See why the API takes 1.76 s less than the image despite a longer wait for its first byte.                             |
 | [Optimized E-Commerce v2](https://lixiaonan354-lang.github.io/har-lens/?demo=fast)      | Compare the smaller assets and cache headers.                                                                          |
 | [10,000-Request Stress Test](https://lixiaonan354-lang.github.io/har-lens/?demo=stress) | Scroll to the end, drag a time range and filter by host or resource type.                                              |
 | [Compare v1 and v2](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)            | Inspect renamed assets and export the Markdown report for a pull request.                                              |
+
+## Compare two requests
+
+In the waterfall, open a request and select **Compare** to pin it as A. Pick B from the table or search by path, domain or request number. Repeated paths appear first. Both bars share a time scale. Each difference is B minus A. Swap the pair to reverse the comparison or choose a different B. **Copy comparison** includes only labels and numbers, even when the Privacy Shield is off.
 
 ## Decide what to fix
 

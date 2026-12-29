@@ -1,11 +1,11 @@
 import { useTranslate } from '../../i18n/useLocale'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowUpRight, Columns2 } from 'lucide-react'
 import { bytes, categoryColor, categoryShort, duration } from '../../shared/format'
 import { useState } from 'react'
 import { demos, type DemoPreset } from './presets'
-import { summaries } from './metadata'
+import { summaries, samplePair, type OpenSample } from './metadata'
 
-export function TracePreview({ onOpen }: { onOpen: (demo: DemoPreset, id?: string) => void }) {
+export function TracePreview({ onOpen }: { onOpen: OpenSample }) {
   const tr = useTranslate()
 
   const [demo, choose] = useState<DemoPreset>(demos[0])
@@ -50,7 +50,7 @@ export function TracePreview({ onOpen }: { onOpen: (demo: DemoPreset, id?: strin
           <button
             key={index}
             className="trace-record"
-            onClick={() => onOpen(demo, row.id)}
+            onClick={() => onOpen(demo, { id: row.id })}
             title={tr('Inspect {0}', row.name)}
           >
             <span className="trace-name">
@@ -78,6 +78,9 @@ export function TracePreview({ onOpen }: { onOpen: (demo: DemoPreset, id?: strin
         <span>{tr('Connection & send')}</span>
         <span>{tr('Waiting')}</span>
         <span>{tr('Download')}</span>
+        <button className="compare-shortcut" onClick={() => onOpen(demo, samplePair(demo))}>
+          <Columns2 size={15} /> {tr('Compare requests')}
+        </button>
       </div>
     </section>
   )

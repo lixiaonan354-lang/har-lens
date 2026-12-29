@@ -4,7 +4,8 @@ import { Suspense, useDeferredValue, useEffect, useEffectEvent, useRef, useState
 import { lazyTool } from '../shared/lazyTool'
 import { useShowcase } from './useShowcase'
 import { Shortcuts } from './Shortcuts'
-import { demos, type DemoPreset } from '../features/demo/presets'
+import { demos } from '../features/demo/presets'
+import { samplePair, type OpenSample } from '../features/demo/metadata'
 import { LockKeyhole, ArrowUpRight, Keyboard } from 'lucide-react'
 import { AppHeader } from './AppHeader'
 import { Welcome } from './Welcome'
@@ -69,10 +70,10 @@ export function App() {
   const intake = useImport()
   const browse = () => fileInput.current?.click()
   const guide = useShowcase(intake)
-  async function openSample(demo: DemoPreset, id?: string) {
+  const openSample: OpenSample = async (demo, selection) => {
     if (await intake.loadDemo(demo)) {
       const state = useWorkspace.getState()
-      if (id) state.inspect(id)
+      if (selection) state.inspect(selection.id, selection.pinnedId)
       else state.navigate('waterfall')
     }
   }
@@ -87,6 +88,10 @@ export function App() {
       return
     }
     const preset = args.get('demo')
+    if (preset === 'compare') {
+      openSample(demos[0], samplePair(demos[0]))
+      return
+    }
     if (preset === 'diff') {
       void intake.compareDemo()
       return

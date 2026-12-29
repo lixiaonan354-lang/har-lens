@@ -13,6 +13,7 @@ type Original = Pick<
   | 'activeTab'
   | 'filters'
   | 'selectedEntryId'
+  | 'pinnedEntryId'
   | 'privacyShieldEnabled'
 >
 type Importer = ReturnType<typeof useImport>
@@ -32,6 +33,7 @@ function snapshot(): Original {
     activeTab,
     filters,
     selectedEntryId,
+    pinnedEntryId,
     privacyShieldEnabled,
   } = useWorkspace.getState()
   return {
@@ -41,6 +43,7 @@ function snapshot(): Original {
     activeTab,
     filters,
     selectedEntryId,
+    pinnedEntryId,
     privacyShieldEnabled,
   }
 }
@@ -55,6 +58,7 @@ export function useShowcase(intake: Importer) {
       activeTab: (['overview', 'waterfall', 'diagnostics', 'diff'] as const)[step] ?? 'overview',
       filters: defaults,
       privacyShieldEnabled: true,
+      pinnedEntryId: null,
       selectedEntryId:
         step === 1
           ? (baseline.entries.find((e) => e.pathname === '/v1/recommendations')?.id ?? null)

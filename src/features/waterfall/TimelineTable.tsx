@@ -32,6 +32,7 @@ interface Props {
   onRange: (range: TimeWindow) => void
   entries: NormalizedEntry[]
   selectedIndex: number
+  pinnedId: string | null
   sort: SortRule[]
   onSort: (key: SortField, multi: boolean) => void
   range: TimeWindow
@@ -43,18 +44,22 @@ const RequestRow = memo(function RequestRow({
   e,
   index,
   selected,
+  pinnedId,
 }: {
   e: NormalizedEntry
   index: number
   selected: boolean
+  pinnedId: string | null
 }) {
   const tr = useTranslate()
   const inspect = useWorkspace((s) => s.inspect)
+  const letter = pinnedId === e.id ? 'A' : pinnedId && selected ? 'B' : undefined
   return (
     <button
       className="request-row"
       aria-pressed={selected}
-      onClick={() => inspect(e.id)}
+      onClick={() => inspect(e.id, pinnedId)}
+      data-side={letter}
       data-index={index}
       tabIndex={-1}
       style={{ height: rowHeight }}
@@ -62,9 +67,13 @@ const RequestRow = memo(function RequestRow({
       <span className="sr-only">{tr('Inspect request')} </span>
       <span className="request-columns">
         <span className="row-name">
-          <span style={{ color: categoryColor[e.resourceCategory] }}>
-            {tr.label(categoryShort[e.resourceCategory])}
-          </span>
+          {letter ? (
+            <span className="compare-badge">{letter}</span>
+          ) : (
+            <span style={{ color: categoryColor[e.resourceCategory] }}>
+              {tr.label(categoryShort[e.resourceCategory])}
+            </span>
+          )}
           <span title={e.url}>{entryName(e)}</span>
         </span>
         <span className={'col-status status-' + Math.floor(e.status / 100)}>
@@ -175,6 +184,7 @@ function BarTooltip({
 export function TimelineTable({
   entries,
   selectedIndex,
+  pinnedId,
   sort,
   onSort,
   range,
@@ -293,6 +303,7 @@ export function TimelineTable({
                 e={e}
                 index={i + start}
                 selected={i + start === selectedIndex}
+                pinnedId={pinnedId}
               />
             ))}
             <canvas

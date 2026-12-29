@@ -26,11 +26,15 @@ import { useWorkspace } from '../../app/store/workspace'
 import { phaseInfo } from './timeline'
 import { safeCurl } from './curl'
 import { useInspectorSheet } from './useInspectorSheet'
+import { RequestCompare } from './RequestCompare'
+import './compare.css'
 
-const tabs = ['Timing', 'Headers', 'Summary'] as const
+const tabs = ['Timing', 'Headers', 'Summary', 'Compare'] as const
 type InspectorTab = (typeof tabs)[number]
 interface Props {
   entry: NormalizedEntry
+  baseline?: NormalizedEntry
+  rows: NormalizedEntry[]
   onClose: () => void
   previous?: () => void
   next?: () => void
@@ -168,10 +172,29 @@ function Summary({ entry: e, url }: { entry: NormalizedEntry; url: string }) {
   )
 }
 
-export function RequestInspector({ entry, onClose, previous, next, snapshot }: Props) {
+export function RequestInspector({
+  entry,
+  baseline,
+  rows,
+  onClose,
+  previous,
+  next,
+  snapshot,
+}: Props) {
   const tr = useTranslate()
 
-  const [tab, setTab] = useState<InspectorTab>('Timing')
+  const [detail, setDetail] = useState<Exclude<InspectorTab, 'Compare'>>('Timing')
+  const tab = baseline ? 'Compare' : detail
+  const inspect = useWorkspace((s) => s.inspect)
+  function selectTab(nextTab: InspectorTab) {
+    if (tab === nextTab) return
+    if (nextTab === 'Compare') {
+      inspect(entry.id, entry.id)
+    } else {
+      if (baseline) inspect(entry.id)
+      setDetail(nextTab)
+    }
+  }
   const panel = useRef<HTMLElement>(null)
   const { level, toggle: toggleLevel, handle } = useInspectorSheet(panel, onClose)
   const expanded = level === 'expanded'
@@ -189,8 +212,11 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
     }
   }, [])
   useLayoutEffect(() => {
-    if (panel.current) panel.current.scrollTop = 0
-  }, [entry.id])
+    if (!panel.current) return
+    panel.current.scrollTop = 0
+    // Choosing a suggestion unmounts the focused input or button.
+    if (document.activeElement === document.body) panel.current.focus({ preventScroll: true })
+  }, [entry.id, tab])
   return (
     <>
       <button
@@ -247,31 +273,39 @@ export function RequestInspector({ entry, onClose, previous, next, snapshot }: P
             </button>
           </div>
         </div>
-        <div className="inspector-content">
-          <div className="request-id" aria-live="polite" aria-atomic="true">
-            <span style={{ color: categoryColor[entry.resourceCategory] }}>
-              {tr.label(categoryShort[entry.resourceCategory])}
-            </span>
-            <h3>{entryName(entry)}</h3>
-          </div>
-          <span className="inspector-url">{fields.url}</span>
-          <div className="request-meta">
-            <span>{entry.method}</span>
-            <strong className={entry.status >= 400 || !entry.status ? 'text-danger' : 'text-teal'}>
-              {entry.status || tr('Failed')} {entry.statusText}
-            </strong>
-            <span>
-              {duration(entry.startTimeMs)} {tr('start')}
-            </span>
-          </div>
+        <div className="inspector-content" data-comparing={baseline ? '' : undefined}>
+          {!baseline && (
+            <>
+              <div className="request-id" aria-live="polite" aria-atomic="true">
+                <span style={{ color: categoryColor[entry.resourceCategory] }}>
+                  {tr.label(categoryShort[entry.resourceCategory])}
+                </span>
+                <h3>{entryName(entry)}</h3>
+              </div>
+              <span className="inspector-url">{fields.url}</span>
+              <div className="request-meta">
+                <span>{entry.method}</span>
+                <strong
+                  className={entry.status >= 400 || !entry.status ? 'text-danger' : 'text-teal'}
+                >
+                  {entry.status || tr('Failed')} {entry.statusText}
+                </strong>
+                <span>
+                  {duration(entry.startTimeMs)} {tr('start')}
+                </span>
+              </div>
+            </>
+          )}
           <div className="inspector-tabs">
             {tabs.map((t) => (
-              <button key={t} aria-pressed={tab === t} onClick={() => setTab(t)}>
+              <button key={t} aria-pressed={tab === t} onClick={() => selectTab(t)}>
                 {tr(t)}
               </button>
             ))}
           </div>
-          {tab === 'Timing' ? (
+          {baseline ? (
+            <RequestCompare baseline={baseline} entry={entry} rows={rows} />
+          ) : tab === 'Timing' ? (
             <Timing entry={entry} />
           ) : tab === 'Summary' ? (
             <Summary entry={entry} url={fields.url} />

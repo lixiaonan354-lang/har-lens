@@ -21,6 +21,7 @@ export interface WorkspaceState {
   privacyShieldEnabled: boolean
   filters: Filters
   selectedEntryId: string | null
+  pinnedEntryId: string | null
   recent: SessionInfo[]
   remember: boolean
   open: (dataset: HarDataset, tab?: WorkspaceTab) => void
@@ -31,10 +32,12 @@ export interface WorkspaceState {
   setRemember: (value: boolean) => void
   updateFilters: (patch: Partial<Filters>) => void
   clearFilters: () => void
-  inspect: (id: string | null) => void
+  inspect: (id: string | null, pinnedId?: string | null) => void
   isolate: (ids: string[]) => void
   refreshRecent: () => Promise<void>
 }
+
+const noInspection = { selectedEntryId: null, pinnedEntryId: null }
 
 export const useWorkspace = create<WorkspaceState>((set) => ({
   audit: standardAudit,
@@ -44,7 +47,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
   activeTab: 'overview',
   privacyShieldEnabled: true,
   filters: defaults,
-  selectedEntryId: null,
+  ...noInspection,
   recent: [],
   remember: false,
   open: (dataset, tab = 'overview') =>
@@ -52,7 +55,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
       audit: standardAudit,
       primaryDataset: dataset,
       comparisonDataset: null,
-      selectedEntryId: null,
+      ...noInspection,
       activeTab: tab,
       filters: defaults,
     }),
@@ -62,7 +65,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
       primaryDataset,
       comparisonDataset,
       activeTab: 'diff',
-      selectedEntryId: null,
+      ...noInspection,
       filters: primaryDataset === s.primaryDataset ? s.filters : defaults,
     })),
   close: () =>
@@ -71,21 +74,25 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
       primaryDataset: null,
       comparisonDataset: null,
       activeTab: 'overview',
-      selectedEntryId: null,
+      ...noInspection,
       filters: defaults,
     }),
-  navigate: (activeTab) => set({ activeTab, selectedEntryId: null }),
+  navigate: (activeTab) => set({ activeTab, ...noInspection }),
   toggleShield: () => set((s) => ({ privacyShieldEnabled: !s.privacyShieldEnabled })),
   setRemember: (remember) => set({ remember }),
-  updateFilters: (patch) =>
-    set((s) => ({ filters: { ...s.filters, ...patch }, selectedEntryId: null })),
-  clearFilters: () => set({ filters: defaults, selectedEntryId: null }),
-  inspect: (selectedEntryId) => set({ selectedEntryId, activeTab: 'waterfall' }),
+  updateFilters: (patch) => set((s) => ({ filters: { ...s.filters, ...patch }, ...noInspection })),
+  clearFilters: () => set({ filters: defaults, ...noInspection }),
+  inspect: (selectedEntryId, pinnedId = null) =>
+    set({
+      selectedEntryId,
+      pinnedEntryId: selectedEntryId === null ? null : pinnedId,
+      activeTab: 'waterfall',
+    }),
   isolate: (ids) =>
     set({
       filters: { ...defaults, onlyEntryIds: ids },
       activeTab: 'waterfall',
-      selectedEntryId: null,
+      ...noInspection,
     }),
   refreshRecent: async () => set({ recent: await listSessions() }),
 }))

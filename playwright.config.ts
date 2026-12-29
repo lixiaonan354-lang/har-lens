@@ -43,6 +43,7 @@ export default defineConfig({
       testMatch: [
         '**/root.spec.ts',
         '**/mobile.spec.ts',
+        '**/compare.spec.ts',
         '**/portable.spec.ts',
         '**/language.spec.ts',
         '**/guide.spec.ts',
