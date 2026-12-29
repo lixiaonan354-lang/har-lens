@@ -75,3 +75,7 @@ Precache only a build-time allowlist on explicit opt-in. Each directory and revi
 ## 012 · CARD-LANGUAGE — Keep localized presentation independent of captured data
 
 Resolve English or Simplified Chinese from the stored preference or the browser language. Read a compact dictionary locally and substitute only application-owned messages. Diagnostics reuse the selected profile and the same measured phase evidence. Human-readable Markdown follows the interface language while JSON and executable snippets retain a stable format. A locale change leaves the active dataset, filters, selection and simulation in place. Frosted surfaces are limited to overlays and navigation. Unsupported transparency and reduced-motion settings fall back to solid colors and immediate transitions. This keeps per-request work out of the language switch and avoids a full-screen blur while scrolling.
+
+## 013 · CARD-GUIDE — Teach the real file handoff
+
+Split recording and finding into two paths that share the same final steps. The illustrated guide is lazy loaded and creates a six-request HAR using only reserved domains. The final file picker calls the same parser worker as a normal import. The guide opens Overview only on success, so a broken practice attempt leaves a comparison intact. Keep recording instructions, filename, privacy and the success condition legible without relying on the diagram.

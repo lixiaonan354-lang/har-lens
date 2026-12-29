@@ -6,10 +6,11 @@ interface DialogProps {
   title: string
   onClose: () => void
   children: ReactNode
+  tools?: ReactNode
   className?: string
 }
 
-export function Dialog({ title, onClose, children, className = '' }: DialogProps) {
+export function Dialog({ title, onClose, children, tools, className = '' }: DialogProps) {
   const tr = useTranslate()
 
   const ref = useRef<HTMLDialogElement>(null)
@@ -35,6 +36,7 @@ export function Dialog({ title, onClose, children, className = '' }: DialogProps
       <div className="modal-body">
         <div className="flex items-center justify-between gap-3">
           <h2 id={titleId}>{title}</h2>
+          {tools}
           <button className="icon-btn" aria-label={tr('Close')} onClick={onClose}>
             <X />
           </button>

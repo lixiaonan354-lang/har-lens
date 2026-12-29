@@ -16,12 +16,14 @@ import { Dialog } from '../shared/Dialog'
 import './workspace.css'
 
 const VersionDiff = lazy(() => import('../features/diff/VersionDiff'))
+const ImportGuide = lazy(() => import('../features/guide/ImportGuide'))
 const Showcase = lazy(() => import('./Showcase'))
 
 export function App() {
   useDocumentLanguage()
   const tr = useTranslate()
 
+  const [showGuide, setShowGuide] = useState(false)
   const [help, setHelp] = useState(false)
   const fileInput = useRef<HTMLInputElement>(null)
   const [demosOpen, setDemosOpen] = useState(false)
@@ -45,6 +47,10 @@ export function App() {
   }
   const launch = useEffectEvent(() => {
     const args = new URLSearchParams(window.location.search)
+    if (args.get('guide') === '1') {
+      setShowGuide(true)
+      return
+    }
     if (args.get('tour') === '1') {
       void guide.start()
       return
@@ -173,6 +179,7 @@ export function App() {
             <Welcome
               tab={tab}
               onTour={guide.start}
+              onGuide={() => setShowGuide(true)}
               onOpen={openSample}
               onCompare={intake.compareDemo}
               onBrowse={browse}
@@ -190,7 +197,29 @@ export function App() {
           <Showcase tour={guide.tour} go={guide.go} exit={guide.exit} stress={guide.stress} />
         </Suspense>
       )}
-      {help && <Shortcuts close={() => setHelp(false)} />}
+      {help && (
+        <Shortcuts
+          close={() => setHelp(false)}
+          openGuide={() => {
+            setHelp(false)
+            setShowGuide(true)
+          }}
+        />
+      )}
+      {showGuide && (
+        <Suspense
+          fallback={
+            <Dialog title={tr('Opening guide…')} onClose={() => setShowGuide(false)}>
+              {null}
+            </Dialog>
+          }
+        >
+          <ImportGuide
+            onClose={() => setShowGuide(false)}
+            onFile={(file) => intake.loadFile(file, 'overview')}
+          />
+        </Suspense>
+      )}
       <footer className="site-footer">
         <span>
           <LockKeyhole size={14} /> {tr('Your data stays on this device')}

@@ -30,7 +30,7 @@ export function useImport() {
     invalidate()
     setProgress(null)
   }
-  async function run(task: ParseTask, slot?: ImportSlot, second?: ParseTask) {
+  async function run(task: ParseTask, slot?: ImportSlot | 'overview', second?: ParseTask) {
     cancel()
     const runId = version.current
     setError('')
@@ -50,6 +50,8 @@ export function useImport() {
         const target = await parse(second, 50)
         if (runId !== version.current) return false
         workspace.setPair(dataset, target.dataset)
+      } else if (slot === 'overview') {
+        workspace.open(dataset)
       } else if (slot || workspace.activeTab === 'diff') {
         const putBaseline = slot ? slot === 'baseline' : !workspace.primaryDataset
         workspace.setPair(
@@ -86,7 +88,7 @@ export function useImport() {
     } else setError('The saved recording is no longer available. Load the original HAR file again.')
     void refresh()
   }
-  function loadFile(file: File, slot?: ImportSlot) {
+  function loadFile(file: File, slot?: ImportSlot | 'overview') {
     if (!/\.(har|json)$/i.test(file.name)) {
       setError('Choose a .har or .json network recording.')
       return

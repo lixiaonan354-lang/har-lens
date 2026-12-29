@@ -1,7 +1,7 @@
 import { useTranslate } from '../i18n/useLocale'
 import { Dialog } from '../shared/Dialog'
 
-export function Shortcuts({ close }: { close: () => void }) {
+export function Shortcuts({ close, openGuide }: { close: () => void; openGuide: () => void }) {
   const tr = useTranslate()
 
   const keys = [
@@ -29,6 +29,9 @@ export function Shortcuts({ close }: { close: () => void }) {
           'Drag the timeline overview to zoom in. Shift-drag the selection to pan, or double-click to reset.',
         )}
       </p>
+      <button className="text-btn mt-4" onClick={openGuide}>
+        {tr('New to HAR?')}
+      </button>
     </Dialog>
   )
 }

@@ -1,5 +1,7 @@
-# CARD-LANGUAGE → CARD-GUIDE
+# CARD-GUIDE → CARD-VISUAL
 
-Branch `main`, implementation `checkpoint/card-language`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-guide`. See TASK_BOARD.md for commit IDs.
 
-The bilingual switcher is available from the app header, current inspector and tour. Typecheck, lint, unit tests, both builds, Chromium and WebKit language tests, reduced transparency and automated accessibility checks passed. The six primary views fit 18 sampled widths in both languages. Next replace the short text-only export instructions with a compact, illustrated novice guide. Keep the existing sample tour, avoid network requests and use the standard file importer for the practice file.
+The first-import lesson is available through New to HAR?, the shortcuts dialog and `?guide=1`. It supports Chromium-based browsers, desktop Safari and Firefox. The phone path starts by finding a file. `src/features/guide/lesson.ts` keeps the screen-reader descriptions and both translations together. `practice.ts` supplies a six-entry recording with 840 ms waiting on `/products`.
+
+Type checking, lint, 99 unit tests and production build passed. The eight guide cases passed in Chromium and WebKit. The automated accessibility scan covered three lesson steps and the main tools. The next card revisits the visual design after user feedback. Refine the diagrams, import surface and all four workspaces while retaining the workflow and tests. Then measure, package and document the final production build. Pages currently needs an owner to select GitHub Actions as its source.

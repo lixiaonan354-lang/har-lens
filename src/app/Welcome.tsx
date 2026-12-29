@@ -1,7 +1,6 @@
 import { useTranslate } from '../i18n/useLocale'
 import { BookOpen, FolderOpen, CirclePlay, GitCompareArrows } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
-import { Dialog } from '../shared/Dialog'
+import type { ReactNode } from 'react'
 import { TracePreview } from '../features/demo/TracePreview'
 import recording from './recording.svg'
 import type { WorkspaceTab } from './navigation'
@@ -16,6 +15,7 @@ export function Welcome({
   tab,
   children,
   onTour,
+  onGuide,
   onOpen,
   onCompare,
   onBrowse,
@@ -23,21 +23,21 @@ export function Welcome({
   tab: WorkspaceTab
   children: ReactNode
   onTour: () => void
+  onGuide: () => void
   onOpen: (id?: string) => void
   onCompare: () => void
   onBrowse: () => void
 }) {
   const tr = useTranslate()
 
-  const [help, setHelp] = useState(false)
   const apple = /Mac|iPad|iPhone/.test(navigator.platform)
   return (
     <div className="welcome">
       <div className="library-title">
         <h1>{tr.label(titles[tab])}</h1>
         <div className="welcome-actions">
-          <button className="help-link" onClick={() => setHelp(true)}>
-            <BookOpen size={16} /> {tr('How to export a HAR')}
+          <button className="help-link" onClick={onGuide} aria-haspopup="dialog">
+            <BookOpen size={16} /> {tr('New to HAR?')}
           </button>
           <button className="tour-btn" title={tr('Interactive showcase tour')} onClick={onTour}>
             <CirclePlay size={16} /> {tr('Start showcase tour')}
@@ -65,31 +65,6 @@ export function Welcome({
         </section>
       </div>
       <TracePreview onOpen={onOpen} />
-      {help && (
-        <Dialog title={tr('Export a HAR recording')} onClose={() => setHelp(false)}>
-          <ol className="steps">
-            <li>{tr('Open the page in Chrome, Edge or Safari on your computer.')}</li>
-            <li>
-              {tr('Open developer tools with')} <kbd>F12</kbd> {tr('or')} <kbd>⌥ ⌘ I</kbd>{' '}
-              {tr('and choose')} <strong>{tr('Network')}</strong>
-              {tr.language === 'zh-CN' ? '。' : '.'}
-            </li>
-            <li>{tr('Clear the log, reload the page, then wait for the requests to finish.')}</li>
-            <li>
-              {tr('Choose')} <strong>{tr('Export HAR (sanitized)')}</strong>{' '}
-              {tr('in Chrome or Edge, or')} <strong>{tr('Export')}</strong>{' '}
-              {tr('in Safari. In Firefox, right-click the request list and choose')}{' '}
-              <strong>{tr('Save All As HAR')}</strong>
-              {tr.language === 'zh-CN' ? '。' : '.'}
-            </li>
-          </ol>
-          <p className="subtle">
-            {tr(
-              'On iPhone or iPad, save the recording in Files and tap Browse files. Check for personal details before sharing a HAR.',
-            )}
-          </p>
-        </Dialog>
-      )}
     </div>
   )
 }
