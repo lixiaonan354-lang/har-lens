@@ -65,12 +65,6 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
       {tab === 'overview' && <Dashboard dataset={dataset} entries={entries} />}
       {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
       {tab === 'diagnostics' && <DiagnosticsPanel key={dataset.id} dataset={dataset} />}
-      {tab === 'diff' && (
-        <div className="empty-message panel">
-          <h2>Baseline loaded</h2>
-          <p>{dataset.name}</p>
-        </div>
-      )}
     </>
   )
 }

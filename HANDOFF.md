@@ -1,7 +1,7 @@
-# CARD-05 → CARD-06
+# CARD-06 → CARD-FINAL
 
-Branch `main`, implementation `checkpoint/card-05`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-06`. See TASK_BOARD.md for commit IDs.
 
-- Diagnostics, eight rule modules in a registry, transparent score deductions, deep links to the filtered waterfall, and masked Markdown and JSON exports are implemented.
-- All gates passed, 46 tests. Chromium verified a six-ID deep link, both downloads against their clipboard equivalents with Privacy Shield off, score change from 36 to 100, and widths from 320 to 1440 px. These are synthetic recordings.
-- CARD-06 should use diagnose for score deltas and reportUrl for safe PR summaries. Preserve the baseline when opening a comparison. Add explicit baseline and candidate slots and the one-click paired recording.
+- Version Diff has two independent slots, one-click paired demos, a dedicated matching worker, global deltas, phase comparisons, filters, configurable thresholds, pagination and PR-ready Markdown.
+- Four gates passed with 61 tests. Chromium checked swap, threshold changes, report contents and mobile layouts. It also paired 10,000 renamed scripts with their original versions. The single demo regression is the reviews endpoint, +184 ms waiting and +172 ms overall.
+- CARD-FINAL should add the four-step showcase, accessibility shortcuts, bundle splitting, repeatable browser tests and benchmark documentation, deployment and release notes. The source build uses relative assets. Check the finished app on a nested URL and on the deployed site.

@@ -15,6 +15,7 @@ export interface WorkspaceState {
   recent: SessionInfo[]
   remember: boolean
   open: (dataset: HarDataset, tab?: WorkspaceTab) => void
+  setPair: (primaryDataset: HarDataset | null, comparisonDataset: HarDataset | null) => void
   close: () => void
   navigate: (tab: WorkspaceTab) => void
   toggleShield: () => void
@@ -43,6 +44,14 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
       activeTab: tab,
       filters: defaults,
     }),
+  setPair: (primaryDataset, comparisonDataset) =>
+    set((s) => ({
+      primaryDataset,
+      comparisonDataset,
+      activeTab: 'diff',
+      selectedEntryId: null,
+      filters: primaryDataset === s.primaryDataset ? s.filters : defaults,
+    })),
   close: () =>
     set({
       primaryDataset: null,

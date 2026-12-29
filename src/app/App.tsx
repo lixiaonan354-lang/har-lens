@@ -1,3 +1,4 @@
+import VersionDiff from '../features/diff/VersionDiff'
 import { useRef, useState } from 'react'
 import { LockKeyhole, ArrowUpRight } from 'lucide-react'
 import { AppHeader } from './AppHeader'
@@ -36,7 +37,7 @@ export function App() {
         className={hover ? 'dragging' : ''}
         onDragOver={(e) => {
           e.preventDefault()
-          if (e.dataTransfer.types.includes('Files')) setHover(true)
+          if (tab !== 'diff' && e.dataTransfer.types.includes('Files')) setHover(true)
         }}
         onDragLeave={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHover(false)
@@ -80,7 +81,9 @@ export function App() {
             />
           </Dialog>
         )}
-        {dataset ? (
+        {tab === 'diff' ? (
+          <VersionDiff onDemo={intake.compareDemo} onFile={intake.loadFile} />
+        ) : dataset ? (
           <div className="workspace">
             <Workspace dataset={dataset} onBrowse={browse} />
           </div>
@@ -93,7 +96,7 @@ export function App() {
             </section>
           </Welcome>
         )}
-        <div className={dataset ? 'workspace' : 'welcome'}>
+        <div className={dataset || tab === 'diff' ? 'workspace' : 'welcome'}>
           <Sessions onRestore={intake.restore} onError={intake.setError} />
         </div>
       </main>
