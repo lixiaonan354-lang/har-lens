@@ -6,6 +6,8 @@
 
 **Find the request that got slower in a faster release.** Open a browser network recording, inspect the waterfall and compare two builds. The entire analysis runs on your device.
 
+**[Open HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [Take the four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Compare two releases](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
+
 [Portable HTML and videos](https://github.com/lixiaonan354-lang/har-lens/releases) · [中文使用指南](docs/README.zh-CN.md) · [Example comparison](docs/examples/comparison.md) · [Measurements](docs/BENCHMARKS.md)
 
 [Watch the 60-second investigation](docs/media/har-lens-demo-en.mp4) · [See the touch controls](docs/media/HAR-Lens-mobile.mp4)
@@ -14,7 +16,7 @@
 
 ## A regression hidden by the page total
 
-Open **Compare v1 and v2**. The sample store's recorded span falls from **4.71 s to 2.25 s**. Its transfer size drops from 7.48 MB to 1.78 MB. One request gets slower.
+Open [Compare v1 and v2](https://lixiaonan354-lang.github.io/har-lens/?demo=diff). The sample store's recorded span falls from **4.71 s to 2.25 s**. Its transfer size drops from 7.48 MB to 1.78 MB. One request gets slower.
 
 Expand `/v1/products/204/reviews`. Waiting for the first byte took **184 ms longer**. Queueing took **12 ms less**. Together they explain the **172 ms** regression. The next step is to check server timings and cache hits. A HAR alone cannot identify a slow database query.
 
@@ -24,18 +26,18 @@ These are deterministic sample recordings. Try the same workflow with two [HAR 1
 
 ## Try it
 
-Download `HAR-Lens.html` from [Releases](https://github.com/lixiaonan354-lang/har-lens/releases) and open the saved file in a desktop browser, or [run the project locally](#run-locally). No account or test server is required to analyze files.
+[Open the live demo](https://lixiaonan354-lang.github.io/har-lens/) to explore the built-in samples. For offline use, download `HAR-Lens.html` from [Releases](https://github.com/lixiaonan354-lang/har-lens/releases) and open the saved file in a desktop browser, or [run the project locally](#run-locally). No account or test server is required to analyze files.
 
 For a two-file exercise, extract `HAR-Lens-Starter.zip`. In **Version Diff**, choose `har-lens-practice.har` as the baseline and `har-lens-practice-slower.har` as the target. Find the one request with a 200 ms regression. The included Markdown report shows how to verify the answer.
 
-| Start here                 | What to do                                                                                                             | URL suffix     |
-| -------------------------- | ---------------------------------------------------------------------------------------------------------------------- | -------------- |
-| New to HAR?                | Follow the recording or file-finding steps. Download the six-request practice file and open it with the real importer. | `?guide=1`     |
-| Start showcase tour        | Walk through parsing, timing, fixes and comparison. Exiting restores your previous workspace.                          | `?tour=1`      |
-| Slow E-Commerce v1         | Inspect `recommendations`. Its 1.62 s wait accounts for most of the 2.05 s duration.                                   | `?demo=slow`   |
-| Optimized E-Commerce v2    | Compare the smaller assets and cache headers.                                                                          | `?demo=fast`   |
-| 10,000-Request Stress Test | Scroll to the end, drag a time range and filter by host or resource type.                                              | `?demo=stress` |
-| Compare v1 and v2          | Inspect renamed assets and export the Markdown report for a pull request.                                              | `?demo=diff`   |
+| Open a live example                                                                     | What to do                                                                                                             |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [New to HAR?](https://lixiaonan354-lang.github.io/har-lens/?guide=1)                    | Follow the recording or file-finding steps. Download the six-request practice file and open it with the real importer. |
+| [Start showcase tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1)             | Walk through parsing, timing, fixes and comparison. Exiting restores your previous workspace.                          |
+| [Slow E-Commerce v1](https://lixiaonan354-lang.github.io/har-lens/?demo=slow)           | Inspect `recommendations`. Its 1.62 s wait accounts for most of the 2.05 s duration.                                   |
+| [Optimized E-Commerce v2](https://lixiaonan354-lang.github.io/har-lens/?demo=fast)      | Compare the smaller assets and cache headers.                                                                          |
+| [10,000-Request Stress Test](https://lixiaonan354-lang.github.io/har-lens/?demo=stress) | Scroll to the end, drag a time range and filter by host or resource type.                                              |
+| [Compare v1 and v2](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)            | Inspect renamed assets and export the Markdown report for a pull request.                                              |
 
 ## Decide what to fix
 
@@ -137,8 +139,8 @@ npm run benchmark
 
 ## Static deployment
 
-**GitHub Pages target** · `https://lixiaonan354-lang.github.io/har-lens/` once Pages is enabled.
+[HAR Lens on GitHub Pages](https://lixiaonan354-lang.github.io/har-lens/) runs from the `/har-lens/` subdirectory. Pushes to `main` run [CI](.github/workflows/ci.yml) before publishing. To redeploy a verified build manually, run [Deploy to GitHub Pages](https://github.com/lixiaonan354-lang/har-lens/actions/workflows/deploy.yml) on `main`.
 
-Select **Settings → Pages → Build and deployment → Source → GitHub Actions**. For the first deployment run [Deploy to GitHub Pages](https://github.com/lixiaonan354-lang/har-lens/actions/workflows/deploy.yml) on `main`. Later pushes to `main` run [CI](.github/workflows/ci.yml) before publishing. The workflow skips publication while Pages is disabled.
+For a fork, enable **Settings → Pages → Build and deployment → Source → GitHub Actions** before the first run. The workflow skips publication while Pages is disabled. Check that the **publish** job completed and follow the URL in the deployment summary.
 
 For another static host, serve `dist/` over HTTPS. [vercel.json](vercel.json) defines a Vite build for Vercel. Relative assets support both `/` and a project subdirectory. The browser tests exercise both paths.

@@ -2,7 +2,7 @@
 
 **Opening question** — The store loads in half the time. What happened to the reviews API?
 
-Use the built-in recordings. They are deterministic, use reserved domains and exercise the real workers. Avoid capturing personal tabs, a live HAR or clipboard contents. At 1600 × 900, leave a short strip below the app for captions. Wait for each figure to settle before pointing to a number.
+Open [HAR Lens](https://lixiaonan354-lang.github.io/har-lens/) and use the built-in recordings. They are deterministic, use reserved domains and exercise the real workers. Avoid capturing personal tabs, a live HAR or clipboard contents. At 1600 × 900, leave a short strip below the app for captions. Wait for each figure to settle before pointing to a number.
 
 | Seconds | On screen                                                                                              | Narration or caption                                                                                              |
 | ------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
@@ -18,7 +18,7 @@ Use the built-in recordings. They are deterministic, use reserved domains and ex
 | 50–57   | Expand the red `reviews` row. Hold on the timing deltas.                                               | Reviews slowed by 172 milliseconds. Waiting rose by 184, while queueing fell by 12. Check queries and cache hits. |
 | 57–60   | Choose **Export Diff Markdown**. End on the expanded row.                                              | Attach the comparison to a pull request after reviewing the paths.                                                |
 
-**For a live walkthrough**, start with `?tour=1` and use the four guided steps. The stress sample is optional. The diagnosis step uses the actual profile switcher, simulator and clipboard. Exit to restore the recording that was open before the tour.
+**For a live walkthrough**, [start the four-step tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1). The stress sample is optional. The diagnosis step uses the actual profile switcher, simulator and clipboard. Exit to restore the recording that was open before the tour.
 
 ## Screenshot checklist
 

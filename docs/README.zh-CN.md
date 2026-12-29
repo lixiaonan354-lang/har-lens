@@ -2,13 +2,15 @@
 
 HAR Lens 帮你看清一次网页加载中，每个请求的时间花在哪里。你可以打开自己的网络记录，也可以直接试用内置示例。所有分析都在当前浏览器完成。
 
+**[在线打开 HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)** · [新手图解](https://lixiaonan354-lang.github.io/har-lens/?guide=1) · [四步导览](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [版本对比示例](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
+
 [返回项目首页](../README.md) · [下载离线版和演示录像](https://github.com/lixiaonan354-lang/har-lens/releases) · [查看对比报告](examples/comparison.md)
 
 [40 秒手机操作](media/HAR-Lens-mobile.mp4) · [60 秒中文演示](media/har-lens-demo.mp4) · [练习文件参考答案](examples/practice.zh-CN.md)
 
 ## 第一次用，先试这 3 步
 
-1. 在电脑浏览器打开下载好的 `HAR-Lens.html`，或打开已经部署的网页。点右上角的地球图标，选择「简体中文」。
+1. 打开 [HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)。如果需要离线使用，可在电脑浏览器里打开下载好的 `HAR-Lens.html`。点右上角的地球图标，选择「简体中文」。
 2. 点「新手图解」→「下载练习文件」。浏览器会保存一个名为 `har-lens-practice.har` 的小文件。它只含 6 条模拟请求。
 3. 在图解里选「已有文件」，按提示找到刚才的文件。点「下一步」→「浏览文件」，选中它。看到概览显示 **6 条请求**，就说明导入成功。
 
@@ -36,15 +38,15 @@ HAR 是浏览器保存的一份网络活动记录。它可以包含网址、请�
 
 ## 想直接看项目能做什么
 
-- **功能导览**带你看解析、瀑布图、诊断和版本对比。退出时会回到你刚刚在看的数据。
+- **[功能导览](https://lixiaonan354-lang.github.io/har-lens/?tour=1)**带你看解析、瀑布图、诊断和版本对比。退出时会回到你刚刚在看的数据。
 - **诊断**里选择 v1 示例和「标准」，再点「应用全部快速优化」。当前 36 分，模拟后 57 分，预计少传输 2.03 MB。这是按规则推算的结果，实际效果要改完配置再录一次。
-- **对比 v1 和 v2** 能看到整个页面的请求跨度从 4.71 秒缩短到 2.25 秒。点开红色的 `reviews`，可以看到等待首字节增加了 184 毫秒，排队减少了 12 毫秒，所以这个接口总共慢了 172 毫秒。下一步可以去检查服务端耗时和缓存命中率。
+- **[对比 v1 和 v2](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)** 能看到整个页面的请求跨度从 4.71 秒缩短到 2.25 秒。点开红色的 `reviews`，可以看到等待首字节增加了 184 毫秒，排队减少了 12 毫秒，所以这个接口总共慢了 172 毫秒。下一步可以去检查服务端耗时和缓存命中率。
 
 ## 手势与离线使用
 
 从屏幕左边缘向右拖动可展开侧栏，也可以点左上角菜单。长按拖动可调整标签顺序。双指缩放瀑布图，双击复位。向下拖动窗口顶部的短横条可以收起详情和图解。点设置可减少动态效果。
 
-在 iPhone 或 iPad 上，用 Safari 打开 HTTPS 网页，点「分享」→「添加到主屏幕」。首次从图标启动时保持联网，打开「离线使用」并按提示保存。iOS 的文件预览器可能不执行本地 HTML 中的脚本，推荐使用网页。桌面端可以直接用离线 HTML。
+在 iPhone 或 iPad 上，用 Safari 打开 [HAR Lens](https://lixiaonan354-lang.github.io/har-lens/)，点「分享」→「添加到主屏幕」。首次从图标启动时保持联网，打开「离线使用」并按提示保存。iOS 的文件预览器可能不执行本地 HTML 中的脚本，推荐使用网页。桌面端可以直接用离线 HTML。
 
 ## 分享前请检查
 

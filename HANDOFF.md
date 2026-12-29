@@ -2,6 +2,8 @@
 
 Branch `main`, implementation `v1.0.0-showcase`. See TASK_BOARD.md for commit IDs.
 
+[Open HAR Lens](https://lixiaonan354-lang.github.io/har-lens/) · [Take the tour](https://lixiaonan354-lang.github.io/har-lens/?tour=1) · [Inspect a regression](https://lixiaonan354-lang.github.io/har-lens/?demo=diff)
+
 ## What ships
 
 HAR Lens is a local HAR 1.2 analyzer with an English and Simplified Chinese interface. The static web build uses React, TypeScript, Vite, Tailwind and Zustand. The landing page opens the import guide, real recordings, deterministic samples and a four-step tour. Use `?guide=1`, `?tour=1` or `?demo=diff` for a quick start. The desktop rail collapses. On touch screens the workspace slides aside and tabs can be reordered by holding and dragging. A short swipe scrolls the menu.
@@ -21,7 +23,9 @@ History and static asset caching are separate, opt-in features. The single-file 
 
 Use Node 24 and `npm ci`. Rebuild the web app before the portable file. Run `npx playwright install --with-deps chromium webkit` and `npx playwright test` for the browser suite. Run `npm run benchmark` on an idle machine before updating the recorded metrics. Use only synthetic data in screenshots and release fixtures.
 
-CI runs on pushes and pull requests. After verification on `main`, the Pages workflow deploys if Pages is enabled. For initial setup select GitHub Actions under Settings → Pages and run the deployment workflow on `main`. The repository integration could push code and tags but lacked permission to enable Pages at release preparation. The optional Vercel build serves `dist/`.
+GitHub Pages is enabled with GitHub Actions as its source. [The initial deployment](https://github.com/lixiaonan354-lang/har-lens/actions/runs/52512840839) published the site at `/har-lens/`. CI runs on pushes and pull requests. Verified pushes to `main` deploy automatically. For manual redeployment run the Pages workflow on `main`. Check that the publish job succeeded. A disabled site can skip that job while the overall workflow stays green. The optional Vercel build serves `dist/`.
+
+The `checkpoint/card-live` follow-up links the public app, tour, import guide and synthetic examples from the documentation. Seven public entry URLs returned HTTP 200. The HTML, JavaScript files, manifest, home-screen icon and service worker matched the local production build. Nine browser checks passed against the public site in fresh Chromium and WebKit contexts, including the practice file import. A separate direct-link check opened the tour and comparison in both languages and exercised the three workers offline in Chromium. Application code is unchanged.
 
 ### Release downloads
 

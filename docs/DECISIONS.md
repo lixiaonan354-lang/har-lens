@@ -93,3 +93,7 @@ During a tab drag, only displaced neighbors transition. At release the new order
 ## 016 · CARD-DISTRIBUTION — Rebuild from the release tag and review before publishing
 
 Separate construction from attachment. A read-only job checks out the tagged source, builds its portable page, derives two synthetic HARs from its six-request lesson and assembles the reviewed demo media. An isolated job with repository write access checks the files and attaches them only to an existing draft. It never runs the application build. A manual review remains between attachment and publication. Ordering the ZIP entries and fixing timestamps and permissions made it possible to compare two independent Linux builds byte for byte. This adds a small packaging script while keeping site bundles and raw captures out of Git.
+
+## 017 · CARD-LIVE — Make each demo a direct, verifiable link
+
+Keep the application at one static project path. The guide, tour and built-in examples use short, fixed query values, so a fresh visitor can open any of them without a server-side route or a shared HAR. The same shell serves each entry point. Validate the publish job and the public site's assets separately from CI, then exercise the public links in a fresh browser. This catches a skipped deployment or a broken worker path even when the build passes.
