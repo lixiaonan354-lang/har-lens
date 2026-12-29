@@ -17,6 +17,6 @@
 | CARD-GUIDE | L | Illustrated first-import walkthrough and safe practice file | Done | 24d0ab592df9c86c9027253a9e174ad702afe0b2 | checkpoint/card-guide |
 | CARD-VISUAL | H | Visual direction, monochrome surfaces, navigation and illustrated walkthrough | Done | 9f99bd9cc34d213e5e4a6eef85ac3cec563e6b4f | checkpoint/card-visual |
 | CARD-FINAL | H | Interactive fix tour, E2E, benchmarks and delivery | Done | 5f078bbdbf1ba58d7ea18c5a00c5ee74cd445d01 | v1.0.0-showcase |
-| CARD-DISTRIBUTION | L | Reproducible starter kit, demo media and draft release downloads | Done | checkpoint/card-distribution^{commit} | checkpoint/card-distribution |
+| CARD-DISTRIBUTION | L | Reproducible starter kit, demo media and draft release downloads | Done | 85aff041a0bd4727801217295c7d6336533789a6 | checkpoint/card-distribution |
 
 Each annotated tag identifies the implementation commit. The following documentation commit records its SHA to avoid self-referential hashes. Verify a local checkpoint with `git rev-parse checkpoint/card-01^{commit}` and compare it with `git ls-remote origin 'refs/tags/checkpoint/card-01^{}'`.
