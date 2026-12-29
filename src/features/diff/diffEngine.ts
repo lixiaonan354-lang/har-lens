@@ -1,3 +1,4 @@
+import { regressionHint } from './regression'
 import type { HarDataset, NormalizedEntry } from '../../shared/types/har'
 import { diagnose } from '../diagnostics/engine'
 import { matchRequests, type Match, type MatchOptions } from './matcher'
@@ -74,6 +75,16 @@ export function analyzePair(
   const time = delta(before?.durationMs ?? 0, after?.durationMs ?? 0)
   const size = delta(before?.transferSize ?? 0, after?.transferSize ?? 0)
   const kind: ChangeKind = !before ? 'added' : !after ? 'removed' : classify(time, size, thresholds)
+  const phases = before && after ? phaseDeltas(before, after) : null
+  const hint =
+    kind === 'regressed' && phases && before && after
+      ? regressionHint(
+          phases,
+          time.value > 0 && significant(time, thresholds.ms, thresholds.relative),
+          size.value,
+          before.hasWait && after.hasWait,
+        )
+      : null
   return {
     before,
     after,
@@ -81,7 +92,8 @@ export function analyzePair(
     size,
     kind,
     confidence: pair.confidence,
-    phases: before && after ? phaseDeltas(before, after) : null,
+    phases,
+    hint,
   }
 }
 export type DiffRow = ReturnType<typeof analyzePair>

@@ -28,6 +28,8 @@ it('labels isolated regressions even during an overall win and exports a safe PR
   const regression = buckets.regressed[0]!
   expect(regression.before?.pathname).toBe('/v1/products/204/reviews')
   expect(regression.time.value).toBe(172)
+  expect(regression.hint).toBe('TTFB +184 ms — check backend queries and cache misses.')
+  expect(rows.filter((r) => r.hint)).toHaveLength(1)
   expect(regression.phases).toEqual({
     ttfbDelta: 184,
     blockedDelta: -12,
@@ -45,5 +47,24 @@ it('labels isolated regressions even during an overall win and exports a safe PR
   expect(rows.find((r) => r.before?.pathname.includes('main.'))?.confidence).toBe('normalized')
   const text = diffMarkdown(comparison, rows, defaults, false)
   expect(text).toMatch(/reviews.*regressed.*\+184 ms/)
+  expect(text).toContain(regression.hint)
   expect(text).not.toMatch(/demo-session|secret|session=|Authorization|Cookie|privateFields/i)
+})
+
+it('prioritizes material size-only regressions and ignores incidental increases', async () => {
+  const a = await parseArchive(demoArchive('fast'), 'a')
+  const b = await parseArchive(demoArchive('fast'), 'b')
+  const target = b.entries[0]!
+  target.durationMs += 1
+  target.phases.wait += 1
+  target.transferSize += 20480
+  const comparison = compareDatasets(a, b)
+  const { buckets, rows } = buildRows(comparison, a, b, defaults)
+  expect(buckets.regressed[0]?.hint).toMatch(/Transfer grew by 20 KB/)
+  expect(buckets.unchanged.every((r) => r.hint === null)).toBe(true)
+  const report = diffMarkdown(comparison, rows, defaults, false)
+  expect(report).toContain('Transfer grew by 20 KB')
+  expect(
+    buildRows(comparison, a, b, { ...defaults, bytes: 40960 }).rows.every((r) => !r.hint),
+  ).toBe(true)
 })

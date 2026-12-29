@@ -1,7 +1,7 @@
-# CARD-05-ADDON → CARD-06-ADDON
+# CARD-06-ADDON → CARD-FINAL
 
-Branch `main`, implementation `checkpoint/card-05-addon`. See TASK_BOARD.md for commit IDs.
+Branch `main`, implementation `checkpoint/card-06-addon`. See TASK_BOARD.md for commit IDs.
 
-- Added three live profiles, an evidence-based advisor and a What-If simulator. Demo A contains synthetic Nginx, CloudFront, hashed assets and one mid-size catalog image. Its scores are 43 / 36 / 35 across Relaxed / Standard / Strict. With Standard, the two quick wins model a score of 57 and 2,133,536 bytes saved. These are estimates.
-- The four gates passed with 78 tests, including all 256 toggle combinations. Chromium verified clipboard parity with both downloads, URL-free AI context, exact 29-request cache drill-down, 14 viewport widths and profile switching on 10,000 entries.
-- CARD-06-ADDON should surface one phase-based hint for every regression in the table and Markdown. Preserve the original CARD-05 and CARD-06 tags. The final tour should reuse the live profile controls and the suggested snippet.
+- Every regression now has a one-line hint in the table, including collapsed rows, and the PR export reuses the same text. The demo reviews API shows +184 ms TTFB offset by −12 ms queuing. A size-only regression directs attention to the payload.
+- All four gates passed with 88 tests. Chromium checked the hint, export, filters, swapping, ten viewport widths and a 10,000-pair comparison with changed build hashes.
+- CARD-FINAL can now complete the tour with profile, simulation and copy controls, add the production browser suite, measure stress performance, finish static delivery and publish the release notes. The existing `?tour=1` route and lazy tabs are at the preview checkpoint. Keep all previous tags.

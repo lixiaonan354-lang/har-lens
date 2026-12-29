@@ -57,8 +57,8 @@ export function diffMarkdown(
       ' in the same metric. Origin matching ' +
       (ignoreOrigin ? 'disabled.' : 'enabled.'),
     '',
-    '| Request | Result | Match | Duration Δ | Transfer Δ | TTFB Δ |',
-    '| --- | --- | --- | ---: | ---: | ---: |',
+    '| Request | Result | Match | Duration Δ | Transfer Δ | TTFB Δ | Regression hint |',
+    '| --- | --- | --- | ---: | ---: | ---: | --- |',
   )
   for (const row of changed.slice(0, 50)) {
     const entry = row.after ?? row.before
@@ -73,12 +73,15 @@ export function diffMarkdown(
           row.confidence,
           signed(row.time.value, duration),
           signed(row.size.value, bytes),
-          row.phases ? signed(row.phases.ttfbDelta, duration) : '—',
+          row.phases && row.before?.hasWait && row.after?.hasWait
+            ? signed(row.phases.ttfbDelta, duration)
+            : '—',
+          row.hint ?? '—',
         ].join(' | ') +
         ' |',
     )
   }
-  if (!changed.length) lines.push('| No material changes | — | — | — | — | — |')
+  if (!changed.length) lines.push('| No material changes | — | — | — | — | — | — |')
   lines.push(
     '',
     'Shows up to 50 changes, regressions first. Headers, request bodies and query values are excluded. Review paths before sharing.',

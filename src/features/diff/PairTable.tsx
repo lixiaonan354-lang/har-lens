@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronLeft, ChevronRight, Search } from 'lucide-react'
+import { ChevronDown, ChevronLeft, ChevronRight, Search, Lightbulb } from 'lucide-react'
 import { bytes, count, duration, entryName } from '../../shared/format'
 import { phaseKeys, type NormalizedEntry } from '../../shared/types/har'
 import { phaseInfo } from '../waterfall/timeline'
@@ -136,6 +136,13 @@ function Pair({ row, initial }: { row: DiffRow; initial: boolean }) {
         <PairBars row={row} />
         <ChevronDown size={16} />
       </button>
+      {row.hint && (
+        <p className="regression-hint">
+          <Lightbulb size={15} />
+          <strong>Regression hint</strong>
+          <span>{row.hint}</span>
+        </p>
+      )}
       {open && <Details row={row} />}
     </div>
   )
