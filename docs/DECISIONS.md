@@ -17,3 +17,11 @@ Mask known credentials at ingestion. A separate in-memory field set enables expl
 Build deterministic archives in the worker and feed their JSON through the same parser used by uploads. This keeps 10,000 synthetic requests out of both the initial bundle and the main thread. Worker parsing time excludes fixture generation and transfer back to React.
 
 The workspace uses Zustand selectors. Build the filtered collection once per dataset and filter change. Match all active dimensions, but allow several resource types or HTTP statuses in each one. Searches use masked URLs. Retain the full recording's time axis when filtering the activity chart so two selections are comparable. A difference array counts overlapping requests in 92 bins in O(n + 92) time. Saving masked files locally is opt-in, and demos are ephemeral.
+
+## 004 · CARD-04 — One scroll position for rows and pixels
+
+A 40 CSS pixel row and one native scroll container drive both the React table and one right-hand Canvas. An eight-row overscan block on both sides absorbs small scrolls. The Canvas moves with the visible window, so scrolling within a block needs no redraw. Resize, DPR and scroll events are coalesced with requestAnimationFrame. Paint before layout commit is displayed to keep the bitmap and DOM synchronized. A second animation frame here could briefly show the old requests beside new rows.
+
+Zoom, hit testing and rendering use the same linear projection. CSS geometry is measured before rounding bitmap dimensions for the device pixel ratio. Drawing costs O(v × p + t) for v rendered rows, p phases and t ticks. The virtual DOM and backing bitmap depend on viewport size, not total row count. Sorting takes O(n log n) and the ordered copy takes O(n) space. Hold Shift while clicking another column to add a sort key.
+
+Copy uses only a masked HTTP(S) URL, a validated verb and a small allowlist of headers. It never includes the body or credential headers, regardless of the live inspection preference.

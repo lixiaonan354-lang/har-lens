@@ -1,3 +1,4 @@
+import Waterfall from '../features/waterfall/Waterfall'
 import { FileChartColumn, FileUp, ShieldAlert, ShieldCheck, X, Zap } from 'lucide-react'
 import { useFilteredEntries, useWorkspace } from './store/workspace'
 import { Dashboard } from '../features/dashboard/Dashboard'
@@ -10,7 +11,6 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
   const close = useWorkspace((s) => s.close)
   const tab = useWorkspace((s) => s.activeTab)
   const shield = useWorkspace((s) => s.privacyShieldEnabled)
-  const selected = useWorkspace((s) => s.selectedEntryId)
   const s = dataset.summary
   const masked = shield || dataset.snapshot
   const Shield = masked ? ShieldCheck : ShieldAlert
@@ -62,16 +62,7 @@ export function Workspace({ dataset, onBrowse }: { dataset: HarDataset; onBrowse
         <FilterBar dataset={dataset} matched={entries.length} />
       )}
       {tab === 'overview' && <Dashboard dataset={dataset} entries={entries} />}
-      {tab === 'waterfall' && (
-        <div className="empty-message panel">
-          <h2>Request timeline</h2>
-          <p>
-            {selected
-              ? entries.find((e) => e.id === selected)?.url
-              : count(entries.length) + ' requests selected'}
-          </p>
-        </div>
-      )}
+      {tab === 'waterfall' && <Waterfall dataset={dataset} key={dataset.id} entries={entries} />}
       {tab === 'diagnostics' && (
         <div className="empty-message panel">
           <h2>HTTP errors</h2>
