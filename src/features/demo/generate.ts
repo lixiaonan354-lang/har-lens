@@ -231,7 +231,10 @@ function storefront(fast: boolean): Spec[] {
         size: 54,
         status: 404,
       })
-    else specs.push(catalog(i, fast))
+    else if (i === 12 && !fast) {
+      // A mid-sized catalog image crosses the strict budget but passes the standard check.
+      specs.push({ ...catalog(i, false), size: 168400 })
+    } else specs.push(catalog(i, fast))
   }
   return specs
 }
@@ -266,6 +269,10 @@ function entry(spec: Spec, index: number, fast: boolean) {
     { name: 'Content-Type', value: mimeType },
     { name: 'Content-Length', value: String(bodySize) },
   ]
+  if (!fast) {
+    headers.push({ name: 'Server', value: 'nginx/1.24' })
+    if (domain === 'cdn') headers.push({ name: 'X-Cache', value: 'Miss from cloudfront' })
+  }
   if (compressed) headers.push({ name: 'Content-Encoding', value: fast ? 'br' : 'gzip' })
   if (fast || index % 3 !== 0)
     headers.push({

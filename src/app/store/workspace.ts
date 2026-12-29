@@ -1,3 +1,4 @@
+import type { Sensitivity } from '../../features/diagnostics/rules/profiles'
 import { useMemo } from 'react'
 import { create } from 'zustand'
 import { listSessions } from '../../features/parser/sessionStorage'
@@ -5,7 +6,15 @@ import type { HarDataset, SessionInfo } from '../../shared/types/har'
 import type { WorkspaceTab } from '../navigation'
 import { defaults, filterEntries, type Filters } from './filters'
 
+export interface AuditSettings {
+  sensitivity: Sensitivity
+  enabled: string[]
+}
+export const standardAudit: AuditSettings = { sensitivity: 'Standard', enabled: [] }
+
 export interface WorkspaceState {
+  audit: AuditSettings
+  setAudit: (audit: AuditSettings) => void
   primaryDataset: HarDataset | null
   comparisonDataset: HarDataset | null
   activeTab: WorkspaceTab
@@ -28,6 +37,8 @@ export interface WorkspaceState {
 }
 
 export const useWorkspace = create<WorkspaceState>((set) => ({
+  audit: standardAudit,
+  setAudit: (audit) => set({ audit }),
   primaryDataset: null,
   comparisonDataset: null,
   activeTab: 'overview',
@@ -38,6 +49,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
   remember: false,
   open: (dataset, tab = 'overview') =>
     set({
+      audit: standardAudit,
       primaryDataset: dataset,
       comparisonDataset: null,
       selectedEntryId: null,
@@ -46,6 +58,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
     }),
   setPair: (primaryDataset, comparisonDataset) =>
     set((s) => ({
+      audit: primaryDataset === s.primaryDataset ? s.audit : standardAudit,
       primaryDataset,
       comparisonDataset,
       activeTab: 'diff',
@@ -54,6 +67,7 @@ export const useWorkspace = create<WorkspaceState>((set) => ({
     })),
   close: () =>
     set({
+      audit: standardAudit,
       primaryDataset: null,
       comparisonDataset: null,
       activeTab: 'overview',

@@ -1,6 +1,8 @@
 import type { NormalizedEntry } from '../../../shared/types/har'
 import type { DiagnosticRule, Impact, RuleResult } from '../types'
 
+import { assetLimit, firstOrigin, handshake, hasBuildHash, profiles } from './profiles'
+
 type Entry = NormalizedEntry
 const sum = (items: Entry[], value: (e: Entry) => number) => items.reduce((n, e) => n + value(e), 0)
 function issue(
@@ -19,16 +21,18 @@ const slowServer: DiagnosticRule = {
   title: 'Slow server response',
   category: 'network',
   severity: 'critical',
-  evaluate({ entries }) {
-    const slow = entries.filter((e) => e.phases.wait > 600)
+  evaluate({ entries }, { waitMs } = profiles.Standard) {
+    const slow = entries.filter((e) => e.hasWait && e.phases.wait > waitMs)
     return issue(
       slow,
       {
-        value: sum(slow, (e) => e.phases.wait - 600),
+        value: sum(slow, (e) => e.phases.wait - waitMs),
         unit: 'ms',
-        label: 'combined wait above 600 ms',
+        label: 'combined wait above ' + waitMs + ' ms',
       },
-      'The wait for the first byte exceeded 600 ms. This includes network latency and server processing. Parallel waits may overlap.',
+      'The server wait exceeded ' +
+        waitMs +
+        ' ms after the request was sent. DNS, TCP and TLS are measured separately. Network latency can also contribute.',
       'Check the slowest endpoint in server traces. Review database work and consider a cache for responses that can be shared.',
     )
   },
@@ -62,35 +66,33 @@ const compression: DiagnosticRule = {
   },
 }
 
-const budget = (e: Entry) =>
-  e.resourceCategory === 'image'
-    ? 300 * 1024
-    : ['script', 'stylesheet'].includes(e.resourceCategory)
-      ? 250 * 1024
-      : Infinity
 const oversized: DiagnosticRule = {
   id: 'oversized',
   title: 'Oversized images and bundles',
   category: 'payload',
   severity: 'warning',
-  evaluate({ entries }) {
-    const targets = entries.filter((e) => e.transferSize > budget(e))
+  evaluate({ entries }, budget = profiles.Standard) {
+    const targets = entries.filter((e) => isSuccess(e) && e.transferSize > assetLimit(e, budget))
     return issue(
       targets,
       {
-        value: sum(targets, (e) => e.transferSize - budget(e)),
+        value: sum(targets, (e) => e.transferSize - assetLimit(e, budget)),
         unit: 'bytes',
         label: 'above asset budgets',
       },
-      'Images exceed 300 KB or JavaScript and CSS bundles exceed 250 KB over the network.',
+      'Images exceed ' +
+        budget.imageKiB +
+        ' KiB or JavaScript and CSS bundles exceed ' +
+        budget.bundleKiB +
+        ' KiB over the network.',
       'Resize the largest images for the displayed dimensions, encode as WebP or AVIF, and split route-specific code out of the initial bundle.',
     )
   },
 }
-function cached(value: string) {
+function cached(value: string, minimum: number) {
   if (/(?:^|,)\s*(?:no-cache|no-store)\b/i.test(value)) return false
   const age = /(?:^|,)\s*max-age\s*=\s*"?(\d+)/i.exec(value)
-  if (age) return Number(age[1]) > 0
+  if (age) return Number(age[1]) >= minimum
   return /(?:^|,)\s*immutable\b/i.test(value)
 }
 const caching: DiagnosticRule = {
@@ -98,12 +100,13 @@ const caching: DiagnosticRule = {
   title: 'Weak static caching',
   category: 'caching',
   severity: 'warning',
-  evaluate({ entries }) {
+  evaluate({ entries }, { hashedTtlSeconds } = profiles.Standard) {
     const targets = entries.filter(
       (e) =>
         isSuccess(e) &&
+        e.method === 'GET' &&
         ['script', 'stylesheet', 'image', 'font', 'media'].includes(e.resourceCategory) &&
-        !cached(e.cacheControl),
+        !cached(e.cacheControl, hasBuildHash(e.pathname) ? hashedTtlSeconds : 1),
     )
     return issue(
       targets,
@@ -112,7 +115,10 @@ const caching: DiagnosticRule = {
         unit: 'bytes',
         label: 'with weak cache directives',
       },
-      'Static files lack a positive max-age or immutable directive, or force revalidation. Private assets may need this behavior.',
+      'These files force revalidation, lack an explicit freshness lifetime or have a build hash with a lifetime below ' +
+        hashedTtlSeconds / 3600 +
+        (hashedTtlSeconds === 3600 ? ' hour.' : ' hours.') +
+        ' Private assets may need this policy.',
       'For public content-hashed assets use Cache-Control: public, max-age=31536000, immutable. Keep short lifetimes for unversioned resources.',
     )
   },
@@ -124,9 +130,14 @@ function repeats(rows: Entry[]) {
   for (const e of rows) {
     if ((e.method !== 'GET' && e.method !== 'HEAD') || !isSuccess(e) || !/^https?:/.test(e.url))
       continue
-    const url = new URL(e.privateFields?.url ?? e.url)
-    url.searchParams.sort()
-    const key = e.method + ' ' + url.href
+    const raw = e.url
+    let normalized = raw
+    if (raw.includes('?')) {
+      const url = new URL(raw)
+      url.searchParams.sort()
+      normalized = url.href
+    }
+    const key = e.method + ' ' + normalized
     if (seen.has(key)) targets.push(e)
     seen.add(key)
   }
@@ -142,7 +153,7 @@ const duplicates: DiagnosticRule = {
     return issue(
       targets,
       { value: sum(targets, (e) => e.transferSize), unit: 'bytes', label: 'in repeated transfers' },
-      'These successful GET or HEAD requests repeat an earlier method and URL. Only repeats are listed. Polling and explicit refreshes can be intentional.',
+      'These successful GET or HEAD requests repeat an earlier method and URL. Only repeats are listed. Masked parameter values, polling and intentional refreshes can produce false positives.',
       'Check request initiators. Share in-flight promises or reuse fresh responses when the returned content is identical.',
     )
   },
@@ -181,22 +192,33 @@ const blocking: DiagnosticRule = {
     )
   },
 }
-const connection = (e: Entry) => e.phases.dns + e.phases.connect + e.phases.ssl
 const overhead: DiagnosticRule = {
   id: 'overhead',
   title: 'Connection and protocol overhead',
   category: 'network',
   severity: 'info',
-  evaluate({ entries }) {
+  evaluate(dataset, { handshakeMs } = profiles.Standard) {
+    const { entries } = dataset
+    const origin = firstOrigin(dataset)
+    const attempts = new Map<string, number>()
+    for (const e of entries) {
+      if (e.origin !== origin && (e.phases.dns > 0 || e.phases.ssl > 0))
+        attempts.set(e.origin, (attempts.get(e.origin) ?? 0) + 1)
+    }
     const legacy = entries.filter((e) => e.protocol === 'http/1.1').length
     const frequent = legacy >= 6 && legacy >= entries.length * 0.25
     const targets = entries.filter(
-      (e) => connection(e) > 200 || (frequent && e.protocol === 'http/1.1'),
+      (e) =>
+        handshake(e) > handshakeMs ||
+        (frequent && e.protocol === 'http/1.1') ||
+        ((attempts.get(e.origin) ?? 0) >= 2 && (e.phases.dns > 0 || e.phases.ssl > 0)),
     )
     return issue(
       targets,
       { value: targets.length, unit: 'requests', label: 'worth checking' },
-      'DNS, TCP and TLS together took over 200 ms, or HTTP/1.1 accounts for at least six requests and 25% of the recording.',
+      'Handshake time exceeds ' +
+        handshakeMs +
+        ' ms, a cross-origin DNS or TLS setup repeats, or HTTP/1.1 accounts for at least six requests and 25% of the recording.',
       'Check HTTP/2 or HTTP/3 support. Reuse connections and preconnect only to essential third-party origins.',
     )
   },

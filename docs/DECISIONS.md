@@ -43,3 +43,19 @@ With bounded URL lengths and query counts, exact and normalized passes use expec
 ## 007 · CARD-PREVIEW — Preserve the active analysis while touring
 
 Hold a shallow snapshot of the current workspace in React while running deterministic samples through the real workers. This avoids duplicating large datasets or writing private values to disk. The original dataset stays in memory until the tour ends. A native dialog keeps keyboard focus on the current step. A mutation observer waits for lazy content, then a resize observer follows its geometry. Disconnect both when the step changes. A separate preview checkpoint preserves this work before integrating the new diagnostics brief.
+
+## 008 · CARD-05-ADDON — Rank fixes and bound overlapping estimates
+
+The three profiles apply eight checks to normalized metadata. TTFB means the HAR wait phase. DNS, TCP and TLS remain disjoint. Reused connections and absent waits contribute zero. Only successful static GETs enter the cache check. Hashed names are hints, so verify versioning before long-lived caching. A repeated GET or HEAD uses the masked, query-sorted URL, which keeps snapshots and live scores consistent but may merge calls differing only by a hidden value. A cross-origin connection need not be a separate company.
+
+| Sensitivity |   Wait |   Image | JS or CSS | Connection | Minimum hashed TTL |
+| ----------- | -----: | ------: | --------: | ---------: | -----------------: |
+| Relaxed     | 800 ms | 500 KiB |   350 KiB |     350 ms |             1 hour |
+| Standard    | 500 ms | 250 KiB |   200 KiB |     200 ms |              1 day |
+| Strict      | 250 ms | 120 KiB |   100 KiB |     100 ms |             7 days |
+
+For over 500 entries, send masked rows and selected stack signals in batches to a dedicated worker. Prepare all three plans once, then terminate it. The first paint costs more than a single check, but profile selection reuses the results. For fixed rule count and bounded query sizes, setup needs O(n) time and space. Sorting q query keys costs O(q log q). Rank quick wins before larger interventions and fine-tuning. Within each group, rank by estimated bytes, time and score gain. The AI context uses authored phrases and aggregates only. Markdown and JSON include reviewed paths, so check them before sharing.
+
+**What-If model.** Recalculate the four category scores after removing the selected findings. This handles saturation correctly. A score of 100 assumes all detected issues were resolved. Estimate 60% of the smaller of body or transfer for compression. For oversized assets, cap the overage at 45% of image transfer or 25% of bundle transfer. Scale receive time by the saved fraction. Model a half-warm cache for eligible public static requests and eliminate repeated transfers after the first. Discount half the excess wait, half the connection budget actually spent and 20% of a blocking request’s duration. Errors receive no speculative time or byte credit.
+
+Preserve the largest modeled byte reduction per request. If two fixes save 60 and 50 bytes, either covers the first 50 and only the larger covers the next 10. Aggregate those intervals by a bit mask of qualifying fixes. A switch inspects at most 255 nonempty masks for eight rules regardless of recording length. For elapsed time use the largest single estimated request reduction, capped by the recording span. This crude proxy cannot know dependencies, rendering work or LCP. Re-record under the same conditions before reporting results.

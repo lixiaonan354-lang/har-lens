@@ -7,6 +7,7 @@ import { useWorkspace, type WorkspaceState } from './store/workspace'
 
 type Original = Pick<
   WorkspaceState,
+  | 'audit'
   | 'primaryDataset'
   | 'comparisonDataset'
   | 'activeTab'
@@ -25,6 +26,7 @@ export interface TourState {
 
 function snapshot(): Original {
   const {
+    audit,
     primaryDataset,
     comparisonDataset,
     activeTab,
@@ -33,6 +35,7 @@ function snapshot(): Original {
     privacyShieldEnabled,
   } = useWorkspace.getState()
   return {
+    audit,
     primaryDataset,
     comparisonDataset,
     activeTab,

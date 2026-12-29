@@ -35,11 +35,11 @@ function check(id: string, ...parts: Partial<NormalizedEntry>[]) {
 }
 
 describe('diagnostic thresholds and evidence', () => {
-  it('detects slow TTFB above (not at) 600 ms', () => {
+  it('detects slow TTFB above (not at) 500 ms', () => {
     const item = check(
       'high-ttfb',
-      { phases: { ...good.phases, wait: 600 } },
-      { phases: { ...good.phases, wait: 651 } },
+      { phases: { ...good.phases, wait: 500 } },
+      { phases: { ...good.phases, wait: 551 } },
     )
     expect(item?.entryIds).toEqual(['1'])
     expect(item?.impact.value).toBe(51)
@@ -62,9 +62,9 @@ describe('diagnostic thresholds and evidence', () => {
     expect(
       check(
         'oversized',
-        { transferSize: 260 * 1024 },
-        { resourceCategory: 'image', transferSize: 300 * 1024 },
-        { resourceCategory: 'image', transferSize: 300 * 1024 + 1 },
+        { transferSize: 210 * 1024 },
+        { resourceCategory: 'image', transferSize: 250 * 1024 },
+        { resourceCategory: 'image', transferSize: 250 * 1024 + 1 },
       )?.impact.value,
     ).toBe(10241)
   })

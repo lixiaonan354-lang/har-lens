@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Copy } from 'lucide-react'
 
+import './copy.css'
+
 export function CopyButton({ label, getText }: { label: string; getText: () => string }) {
   const [status, setStatus] = useState('')
   const timeout = useRef<number | undefined>(undefined)
@@ -22,7 +24,10 @@ export function CopyButton({ label, getText }: { label: string; getText: () => s
         {label}
       </button>
       {status && (
-        <div role="status" className="copy-toast">
+        <div
+          role="status"
+          className={status.startsWith('Copied') ? 'copy-toast' : 'copy-toast blocked'}
+        >
           {status}
         </div>
       )}

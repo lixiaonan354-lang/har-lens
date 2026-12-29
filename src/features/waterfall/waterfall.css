@@ -477,19 +477,6 @@
 .inspector-shield.off {
   color: var(--color-warn);
 }
-.copy-toast {
-  position: fixed;
-  inset: auto 20px 20px auto;
-  padding: 12px 16px;
-  background: #25403c;
-  border: 1px solid #3d655b;
-  color: #abf8de;
-  box-shadow: 0 6px 30px #06071377;
-  z-index: 40;
-  font-size: 13px;
-  border-radius: 10px;
-  max-width: 90vw;
-}
 @media (max-width: 1140px) {
   .panel.waterfall {
     --meta-width: 470px;
